@@ -674,18 +674,19 @@
         KV7.writeString(KV7.KEYS.CURRENT_USER, me.displayName);
 
         // ⚠️ КРИТИЧНО: обновить player в памяти, иначе persistOnly() затрёт серверный сейв
+        const fresh = KV7.loadPlayer();
         if (typeof ctx !== 'undefined' && ctx && ctx.player) {
-          const fresh = KV7.loadPlayer();
           Object.assign(ctx.player, fresh.player);
           ctx.users = fresh.users;
           ctx.isGuestFallback = fresh.isGuestFallback;
           ctx.currentUsername = fresh.currentUsername;
           player = ctx.player;
-          if (typeof x === 'number') {
-            x = player.x;
-            y = player.y;
-          }
-          if (typeof getCellRecord === 'function' && typeof cell !== 'undefined') {
+        }
+        // ⚠️ Обновляем x, y из свежего player ВСЕГДА (даже если ctx ещё не создан)
+        if (typeof player !== 'undefined' && player) {
+          x = player.x;
+          y = player.y;
+          if (typeof cell !== 'undefined' && typeof getCellRecord === 'function') {
             try { cell = getCellRecord(x, y); } catch (_) {}
           }
           if (typeof render === 'function') {
@@ -1358,8 +1359,14 @@
     function grantSkillXp(kind, amount) { return KV7.grantSkillXp(player, kind, amount); }
 
     function persistOnly() {
+      // ⚠️ Если в пути — шлём toX, toY как x, y, чтобы сервер знал, куда идём
+      const snapshot = { ...player };
+      if (player.pendingMove && typeof player.pendingMove === 'object') {
+        snapshot.x = player.pendingMove.toX;
+        snapshot.y = player.pendingMove.toY;
+      }
       KV7.savePlayer(ctx, { cells });
-      KV7.apiSavePlayerDebounced(player);
+      KV7.apiSavePlayerDebounced(snapshot);
       KV7.broadcastStateChange('game');
     }
 
@@ -1918,7 +1925,9 @@
             type: 'auth',
             ticket,
             name: player.username,
-            x, y,
+            // ⚠️ Берём актуальные координаты из player, а не локальные x, y
+            x: player.x,
+            y: player.y,
             atk: player.atk
           });
         } catch (e) {
@@ -2030,6 +2039,9 @@
             const now = Date.now();
             const endsAt = Number(msg.endsAt) || now;
             runWithStableScroll(() => {
+              // ⚠️ Обновляем player.x/y сразу, чтобы persistOnly() не ушёл со старыми координатами
+              player.x = msg.x;
+              player.y = msg.y;
               player.pendingMove = {
                 toX: msg.x,
                 toY: msg.y,
