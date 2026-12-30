@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КВАДРАТ-7 — Вход</title>
+  <style>
+    body {
+      background: #080808; color: #e6e6e0;
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; margin: 0; padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 360px;
+      background: rgba(22, 22, 20, 0.86);
+      border: 1px solid rgba(217, 184, 108, 0.22);
+      border-radius: 8px; padding: 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    h1 { color: #d9b86c; font-size: 18px; margin: 0 0 14px; text-align: center; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 8px; text-align: center; cursor: pointer;
+      border-radius: 5px; border: 1px solid #3a3a35;
+      background: rgba(45, 45, 41, 0.9); color: #b5b5ad;
+      font-size: 13px; font-weight: 600;
+    }
+    .tab.active { background: #dcb865; border-color: #edd087; color: #141410; }
+    label { display: block; font-size: 12px; color: #b5b5ad; margin: 10px 0 4px; }
+    input {
+      width: 100%; height: 40px;
+      background: rgba(14, 14, 12, 0.9);
+      border: 1px solid #3a3a35; border-radius: 5px;
+      color: #e6e6e0; padding: 0 10px; font-size: 14px;
+      box-sizing: border-box; outline: none;
+    }
+    input:focus { border-color: #d9b86c; }
+    button.submit {
+      width: 100%; min-height: 42px; margin-top: 14px;
+      border-radius: 5px; border: 1px solid #edd087;
+      background: #dcb865; color: #141410;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    button.submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .msg { margin-top: 10px; font-size: 12px; color: #f3a6a2; min-height: 16px; text-align: center; }
+    .msg.ok { color: #9be0a4; }
+    .hint { margin-top: 12px; font-size: 11px; color: #7a7a72; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>КВАДРАТ-7</h1>
+    <div class="tabs">
+      <div class="tab active" data-tab="login">Вход</div>
+      <div class="tab" data-tab="register">Регистрация</div>
+    </div>
+    <form id="form">
+      <div id="reg-name-field" style="display:none;">
+        <label for="displayName">Ник</label>
+        <input id="displayName" type="text" maxlength="32" autocomplete="nickname" />
+      </div>
+      <label for="email">Email</label>
+      <input id="email" type="email" required autocomplete="email" />
+      <label for="password">Пароль</label>
+      <input id="password" type="password" required minlength="8" autocomplete="current-password" />
+      <button class="submit" type="submit" id="submitBtn">Войти</button>
+    </form>
+    <div class="msg" id="msg"></div>
+    <div class="hint">Гостевой режим остаётся доступен — просто закройте эту страницу.</div>
+  </div>
+
+  <script>
+    let mode = 'login';
+    const form = document.getElementById('form');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('submitBtn');
+    const regNameField = document.getElementById('reg-name-field');
+    const passwordInput = document.getElementById('password');
+
+    document.querySelectorAll('.tab').forEach((t) => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
+        t.classList.add('active');
+        mode = t.dataset.tab;
+        regNameField.style.display = mode === 'register' ? 'block' : 'none';
+        btn.textContent = mode === 'register' ? 'Создать аккаунт' : 'Войти';
+        passwordInput.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+        msg.textContent = ''; msg.className = 'msg';
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = ''; msg.className = 'msg';
+      btn.disabled = true;
+
+      const email = document.getElementById('email').value.trim();
+      const password = passwordInput.value;
+      const displayName = document.getElementById('displayName').value.trim();
+
+      const url = mode === 'register' ? '/api/register' : '/api/login';
+      const body = mode === 'register'
+        ? { email, password, displayName }
+        : { email, password };
+
+      try {
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          credentials: 'include'
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          const map = {
+            bad_email: 'Некорректный email.',
+            weak_password: 'Пароль минимум 8 символов.',
+            email_taken: 'Такой email уже зарегистрирован.',
+            invalid_credentials: 'Неверный email или пароль.'
+          };
+          msg.textContent = map[data.error] || 'Ошибка: ' + (data.error || r.status);
+          return;
+        }
+        msg.className = 'msg ok';
+        msg.textContent = mode === 'register' ? 'Аккаунт создан. Переходим…' : 'Вход выполнен. Переходим…';
+        setTimeout(() => { window.location.href = 'game.html'; }, 500);
+      } catch (err) {
+        msg.textContent = 'Сеть недоступна. Попробуйте позже.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
