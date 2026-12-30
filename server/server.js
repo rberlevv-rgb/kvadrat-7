@@ -1,6 +1,7 @@
 /* ============================================================
    КВАДРАТ-7 — WebSocket server (этап 7.5)
    + авторизация: register / login / auth по токену.
+   + atk берётся из Turso (players) по display_name.
    ============================================================ */
 'use strict';
 
@@ -10,7 +11,7 @@ const cookieParser = require('cookie-parser');
 const { WebSocketServer } = require('ws');
 const crypto = require('crypto');
 const { makeAuthRouter } = require('./auth');
-const { initDb } = require('./db');
+const { initDb, db } = require('./db');
 
 const PORT = process.env.PORT || 8080;
 
@@ -25,11 +26,7 @@ app.use(express.static(path.join(__dirname, '..')));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
-// ---------- Диагностика Turso ----------
 console.log('[db] URL set:', Boolean(process.env.TURSO_DATABASE_URL));
-console.log('[db] URL value:', process.env.TURSO_DATABASE_URL
-  ? process.env.TURSO_DATABASE_URL.slice(0, 40) + '...'
-  : 'MISSING');
 console.log('[db] Token set:', Boolean(process.env.TURSO_AUTH_TOKEN));
 
 initDb()
@@ -178,6 +175,23 @@ function computeMoveDuration(p, toX, toY) {
 
 const SEARCH_DURATION = 2500;
 
+async function loadAtkForName(displayName) {
+  try {
+    const r = await db.execute({
+      sql: 'SELECT u.id, p.data FROM users u LEFT JOIN players p ON p.user_id = u.id WHERE u.display_name = ?',
+      args: [displayName]
+    });
+    if (r.rows.length === 0) return null;
+    const data = r.rows[0].data;
+    if (!data) return null;
+    const parsed = JSON.parse(data);
+    const atk = Number(parsed.atk);
+    return Number.isFinite(atk) ? Math.max(1, Math.min(100, atk)) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 wss.on('connection', (ws, req) => {
   const id = makeId();
   const player = {
@@ -264,8 +278,15 @@ wss.on('connection', (ws, req) => {
         }
         if (Number.isFinite(Number(msg.x))) p.x = Number(msg.x);
         if (Number.isFinite(Number(msg.y))) p.y = Number(msg.y);
-        if (Number.isFinite(Number(msg.atk))) p.atk = Number(msg.atk);
         broadcast({ type: 'player-moved', id, x: p.x, y: p.y, endsAt: Date.now() }, id);
+
+        // Асинхронно подтягиваем atk из Turso
+        loadAtkForName(p.name).then((atk) => {
+          if (atk != null && players.has(id)) {
+            const cur = players.get(id);
+            cur.atk = atk;
+          }
+        }).catch(() => {});
         break;
       }
 
@@ -392,7 +413,8 @@ wss.on('connection', (ws, req) => {
       case 'cell-attack': {
         const cx = Number(msg.x);
         const cy = Number(msg.y);
-        const atk = Math.max(1, Math.min(999, Number(msg.atk) || 15));
+        // atk берём из серверного состояния p.atk, а не от клиента
+        const atk = Math.max(1, Math.min(100, Number(p.atk) || 15));
         if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
         if (p.x !== cx || p.y !== cy) {
           send(ws, { type: 'action-rejected', reason: 'not-on-cell' });

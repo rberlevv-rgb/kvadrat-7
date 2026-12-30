@@ -168,6 +168,22 @@ function makeAuthRouter() {
       if (!player || typeof player !== 'object')
         return res.status(400).json({ error: 'bad_player' });
 
+      const hp = Number(player.hp);
+      const maxHp = Number(player.maxHp);
+      const atk = Number(player.atk);
+      const money = Number(player.money);
+      const x = Number(player.x);
+      const y = Number(player.y);
+
+      if (!Number.isFinite(hp) || hp < 0) return res.status(400).json({ error: 'bad_hp' });
+      if (!Number.isFinite(maxHp) || maxHp < 1 || maxHp > 500) return res.status(400).json({ error: 'bad_maxHp' });
+      if (hp > maxHp) return res.status(400).json({ error: 'hp_over_max' });
+      if (!Number.isFinite(atk) || atk < 1 || atk > 100) return res.status(400).json({ error: 'bad_atk' });
+      if (!Number.isFinite(money) || money < 0 || money > 1000000) return res.status(400).json({ error: 'bad_money' });
+      if (!Number.isFinite(x) || x < 0 || x >= 100) return res.status(400).json({ error: 'bad_x' });
+      if (!Number.isFinite(y) || y < 0 || y >= 100) return res.status(400).json({ error: 'bad_y' });
+      if (!Array.isArray(player.bag) || player.bag.length > 12) return res.status(400).json({ error: 'bad_bag' });
+
       const data = JSON.stringify(player);
       if (data.length > 20000)
         return res.status(413).json({ error: 'player_too_large' });
