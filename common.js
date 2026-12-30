@@ -36,36 +36,79 @@
     } catch (_) {}
   }
 
+  // ⚠️ Различаем: 401/403 -> null (точно не залогинен),
+  //               5xx/сеть -> undefined (неизвестно, не редиректим)
   async function apiMe() {
     try {
       const r = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
-      if (!r.ok) return null;
+      if (r.status === 401 || r.status === 403) return null;
+      if (!r.ok) throw new Error(`api_me_${r.status}`);
       return await r.json();
-    } catch (_) { return null; }
+    } catch (e) {
+      console.warn('[KV7] apiMe error:', e && e.message);
+      return undefined;
+    }
   }
 
   async function apiGetPlayer() {
     try {
       const r = await fetch(`${API_BASE}/api/player`, { credentials: 'include' });
-      if (!r.ok) return null;
+      if (r.status === 401 || r.status === 403) return null;
+      if (!r.ok) throw new Error(`api_player_${r.status}`);
       const data = await r.json();
       return data.player || null;
-    } catch (_) { return null; }
+    } catch (e) {
+      console.warn('[KV7] apiGetPlayer error:', e && e.message);
+      return undefined;
+    }
   }
 
   let _savePlayerTimer = null;
+  let _pendingSave = null;
+
   function apiSavePlayerDebounced(player) {
+    _pendingSave = player;
     if (_savePlayerTimer) clearTimeout(_savePlayerTimer);
     _savePlayerTimer = setTimeout(async () => {
+      _pendingSave = null;
       try {
-        await fetch(`${API_BASE}/api/player`, {
+        const r = await fetch(`${API_BASE}/api/player`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ player }),
           credentials: 'include'
         });
-      } catch (_) {}
+        if (!r.ok) console.warn('[KV7] save failed:', r.status);
+      } catch (e) {
+        console.warn('[KV7] save error:', e && e.message);
+      }
     }, 1500);
+  }
+
+  // ⚠️ Синхронный flush при уходе со страницы (pagehide / visibilitychange)
+  function flushPendingSave() {
+    if (!_pendingSave) return;
+    const player = _pendingSave;
+    _pendingSave = null;
+    if (_savePlayerTimer) { clearTimeout(_savePlayerTimer); _savePlayerTimer = null; }
+
+    const body = JSON.stringify({ player });
+    if (navigator.sendBeacon) {
+      try {
+        const blob = new Blob([body], { type: 'application/json' });
+        navigator.sendBeacon(`${API_BASE}/api/player`, blob);
+        return;
+      } catch (_) {}
+    }
+    try {
+      fetch(`${API_BASE}/api/player`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        credentials: 'include',
+        keepalive: true
+      });
+    } catch (_) {}
   }
 
   async function apiGameTicket() {
@@ -74,10 +117,14 @@
         method: 'POST',
         credentials: 'include'
       });
-      if (!r.ok) return null;
+      if (r.status === 401 || r.status === 403) return null;
+      if (!r.ok) throw new Error(`api_ticket_${r.status}`);
       const data = await r.json();
       return data.ticket || null;
-    } catch (_) { return null; }
+    } catch (e) {
+      console.warn('[KV7] apiGameTicket error:', e && e.message);
+      return null;
+    }
   }
 
   const KEYS = {
@@ -186,6 +233,13 @@
     if (!('weapon' in p.equipment)) p.equipment.weapon = null;
     if (!('armor' in p.equipment)) p.equipment.armor = null;
     if (!('device' in p.equipment)) p.equipment.device = null;
+    // ⚠️ equipment[slot] должен быть объектом или null
+    for (const slot of ['weapon', 'armor', 'device']) {
+      const v = p.equipment[slot];
+      if (v !== null && (typeof v !== 'object' || Array.isArray(v))) {
+        p.equipment[slot] = null;
+      }
+    }
     if (!p.skills || typeof p.skills !== 'object') p.skills = {};
     p.skills.search = Math.max(1, Math.min(CONST.MAX_SKILL_LEVEL, Number(p.skills.search) || 1));
     p.skills.searchXp = Math.max(0, Number(p.skills.searchXp) || 0);
@@ -444,7 +498,7 @@
   global.KV7 = {
     KEYS, CONST, API_BASE,
     apiRegister, apiLogin, apiLogout, apiMe,
-    apiGetPlayer, apiSavePlayerDebounced, apiGameTicket,
+    apiGetPlayer, apiSavePlayerDebounced, flushPendingSave, apiGameTicket,
     isStorageAvailable,
     readJson, writeJson, readString, writeString, removeKey,
     escapeHtml, nameSafe, isAdjacentOrSame,
