@@ -258,7 +258,8 @@
       justify-content: center;
       font-size: 11px;
       color: var(--muted);
-      text-decoration: none;
+      user-select: none;
+      pointer-events: none;
     }
 
     .mcell.active {
@@ -275,7 +276,6 @@
 
     .mcell.locked {
       opacity: 0.32;
-      cursor: not-allowed;
     }
 
     .radio-log {
@@ -375,6 +375,7 @@
     const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
     const CELLS_KEY = 'kvadrat7_cells_v1';
     const RADIO_KEY = 'kvadrat7_radio_v1';
+    const NOTICE_KEY = 'kvadrat7_notice_v1';
 
     const MAP_SIZE = 5;
     const BAG_CAPACITY = 12;
@@ -423,6 +424,24 @@
       } catch (_) {
         storageAvailable = false;
       }
+    }
+
+    function setOnceNotice(text) {
+      try { sessionStorage.setItem(NOTICE_KEY, text); } catch (_) {}
+    }
+
+    function consumeOnceNotice() {
+      try {
+        const text = sessionStorage.getItem(NOTICE_KEY) || '';
+        if (text) sessionStorage.removeItem(NOTICE_KEY);
+        return text;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function clearOnceNotice() {
+      try { sessionStorage.removeItem(NOTICE_KEY); } catch (_) {}
     }
 
     function nameSafe(s) {
@@ -480,9 +499,11 @@
 
     let x = baseX;
     let y = baseY;
+    let onceNotice = '';
 
     if ((hasParamX || hasParamY) && !isAdjacentOrSame(clampedX, clampedY, baseX, baseY)) {
-      player.lastMsg = `Переход в [${clampedX}, ${clampedY}] заблокирован: можно идти только на соседнюю клетку.`;
+      onceNotice = `Переход в [${clampedX}, ${clampedY}] заблокирован: можно идти только на соседнюю клетку.`;
+      setOnceNotice(onceNotice);
       player.x = baseX;
       player.y = baseY;
       if (!isGuestFallback && currentUsername) {
@@ -531,6 +552,7 @@
     }
 
     function persistAndReload(msg, targetX = x, targetY = y) {
+      clearOnceNotice();
       player.lastMsg = msg;
       player.x = targetX;
       player.y = targetY;
@@ -570,6 +592,7 @@
       const item = player.bag[idx];
       if (!item) return;
       if (cell.loot) {
+        clearOnceNotice();
         player.lastMsg = 'На клетке уже есть предмет — сначала поднимите его.';
         persistOnly();
         render();
@@ -641,6 +664,8 @@
     function render() {
       const sectorName = (SECTOR_NAMES[y] && SECTOR_NAMES[y][x]) || 'Сектор КВАДРАТ-7';
       const storageNote = !storageAvailable ? ' • локальное хранилище ограничено' : '';
+      const activeNotice = onceNotice || consumeOnceNotice();
+      onceNotice = '';
 
       document.getElementById('player-legend').textContent = `Рейдер: ${player.username}`;
       document.getElementById('faction-badge').textContent = `Фракция: ${player.faction}`;
@@ -649,7 +674,7 @@
       document.getElementById('ui-maxhp').textContent = player.maxHp;
       document.getElementById('ui-atk').textContent = player.atk;
       document.getElementById('ui-money').textContent = player.money;
-      document.getElementById('log').textContent = player.lastMsg;
+      document.getElementById('log').textContent = activeNotice || player.lastMsg;
 
       const box = document.getElementById('cell-content');
       box.innerHTML = '';
@@ -704,6 +729,7 @@
           btnTake.textContent = 'В рюкзак';
           btnTake.onclick = () => {
             if (player.bag.length >= BAG_CAPACITY) {
+              clearOnceNotice();
               player.lastMsg = 'Рюкзак полон — освободите слот.';
               persistOnly();
               render();
@@ -742,6 +768,7 @@
           el.style.opacity = '';
           el.style.pointerEvents = '';
           el.href = `game.html?x=${nx}&y=${ny}`;
+          el.onclick = () => clearOnceNotice();
         }
       };
       link('btn-n', x, y - 1);
@@ -749,6 +776,7 @@
       link('btn-w', x - 1, y);
       link('btn-e', x + 1, y);
       document.getElementById('btn-stay').href = `game.html?x=${x}&y=${y}`;
+      document.getElementById('btn-stay').onclick = () => clearOnceNotice();
 
       const mapEl = document.getElementById('minimap');
       mapEl.innerHTML = '';
@@ -756,20 +784,11 @@
         for (let mx = 0; mx < MAP_SIZE; mx++) {
           const isCurrent = mx === x && my === y;
           const isAdj = !isCurrent && isAdjacentOrSame(mx, my, x, y);
-
-          if (isCurrent || isAdj) {
-            const a = document.createElement('a');
-            a.className = 'mcell' + (isCurrent ? ' active' : ' adj');
-            a.href = `game.html?x=${mx}&y=${my}`;
-            a.textContent = isCurrent ? 'Я' : `${mx},${my}`;
-            mapEl.appendChild(a);
-          } else {
-            const span = document.createElement('span');
-            span.className = 'mcell locked';
-            span.textContent = `${mx},${my}`;
-            span.setAttribute('aria-disabled', 'true');
-            mapEl.appendChild(span);
-          }
+          const span = document.createElement('span');
+          span.className = 'mcell' + (isCurrent ? ' active' : isAdj ? ' adj' : ' locked');
+          span.textContent = isCurrent ? 'Я' : `${mx},${my}`;
+          span.setAttribute('aria-disabled', 'true');
+          mapEl.appendChild(span);
         }
       }
     }
