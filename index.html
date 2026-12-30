@@ -383,9 +383,12 @@
     </div>
   </div>
 
+  <script src="common.js"></script>
   <script>
-    const USERS_KEY = 'kvadrat7_users_v1';
-    const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
+    const USERS_KEY = KV7.KEYS.USERS;
+    const CURRENT_USER_KEY = KV7.KEYS.CURRENT_USER;
+
+    const nameSafe = KV7.escapeHtml;
 
     const DOCS = {
       lore: {
@@ -467,16 +470,14 @@
     const profileView = document.getElementById('profile-view');
     const profileInfo = document.getElementById('profile-info');
 
-    // Защита от случайного редиректа в цикле
     let isNavigating = false;
 
     function getUsers() {
-      try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }
-      catch (_) { return {}; }
+      return KV7.readJson(USERS_KEY, {});
     }
 
     function saveUsers(users) {
-      try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (_) {}
+      KV7.writeJson(USERS_KEY, users);
     }
 
     function setMsg(text, isErr = false) {
@@ -503,8 +504,7 @@
     }
 
     function renderProfile() {
-      let name = null;
-      try { name = localStorage.getItem(CURRENT_USER_KEY); } catch (_) {}
+      const name = KV7.readString(CURRENT_USER_KEY);
       const users = getUsers();
       const user = name ? users[name] : null;
 
@@ -517,9 +517,9 @@
       authView.classList.add('hidden');
       profileView.classList.remove('hidden');
       profileInfo.innerHTML =
-        `<div><b>Позывной:</b> ${user.username}</div>` +
-        `<div><b>Фракция:</b> ${user.faction}</div>` +
-        `<div><b>HP:</b> ${user.hp}/${user.maxHp} | <b>Урон:</b> ${user.atk} | <b>Осколки:</b> ${user.money} ◈</div>`;
+        `<div><b>Позывной:</b> ${nameSafe(user.username)}</div>` +
+        `<div><b>Фракция:</b> ${nameSafe(user.faction)}</div>` +
+        `<div><b>HP:</b> ${Number(user.hp) || 0}/${Number(user.maxHp) || 0} | <b>Урон:</b> ${Number(user.atk) || 0} | <b>Осколки:</b> ${Number(user.money) || 0} ◈</div>`;
     }
 
     btnSecondary.addEventListener('click', () => {
@@ -528,7 +528,7 @@
 
     forgotLink.addEventListener('click', (e) => {
       e.preventDefault();
-      setMsg('В локальной версии пароли хранятся в браузере (localStorage).');
+      setMsg('В локальной версии пароли хранятся в браузере (localStorage). Восстановление недоступно.');
     });
 
     document.getElementById('auth-form').addEventListener('submit', (e) => {
@@ -546,31 +546,20 @@
 
       if (mode === 'reg') {
         if (users[username]) return setMsg('Этот позывной уже занят.', true);
-        let maxHp = 100, atk = 15, money = 20;
-        if (faction === 'Контур') maxHp = 120;
-        if (faction === 'Искры') atk = 18;
-        if (faction === 'Тень') money = 100;
 
-        users[username] = {
-          username,
-          password,
-          faction,
-          hp: maxHp,
-          maxHp,
-          atk,
-          money,
-          x: 0,
-          y: 0,
-          bag: [],
-          createdAt: Date.now()
-        };
+        // Используем фабрику из common.js — полный объект игрока
+        const newPlayer = KV7.createDefaultPlayer(username, faction);
+        newPlayer.password = password;
+        newPlayer.createdAt = Date.now();
+
+        users[username] = newPlayer;
         saveUsers(users);
-        try { localStorage.setItem(CURRENT_USER_KEY, username); } catch (_) {}
+        KV7.writeString(CURRENT_USER_KEY, username);
         renderProfile();
       } else {
         const user = users[username];
         if (!user || user.password !== password) return setMsg('Неверный позывной или пароль.', true);
-        try { localStorage.setItem(CURRENT_USER_KEY, username); } catch (_) {}
+        KV7.writeString(CURRENT_USER_KEY, username);
         renderProfile();
       }
     });
@@ -580,11 +569,10 @@
       if (isNavigating) return;
       isNavigating = true;
 
-      let name = null;
       let startX = 0;
       let startY = 0;
       try {
-        name = localStorage.getItem(CURRENT_USER_KEY);
+        const name = KV7.readString(CURRENT_USER_KEY);
         const users = getUsers();
         const u = name && users[name];
         if (u) {
@@ -593,11 +581,14 @@
         }
       } catch (_) {}
 
+      // Страховка: если навигация не удалась — разблокируем кнопку
+      setTimeout(() => { isNavigating = false; }, 1500);
+
       window.location.assign(`game.html?x=${startX}&y=${startY}`);
     });
 
     document.getElementById('btn-logout').addEventListener('click', () => {
-      try { localStorage.removeItem(CURRENT_USER_KEY); } catch (_) {}
+      KV7.removeKey(CURRENT_USER_KEY);
       setMode('login');
       renderProfile();
     });
