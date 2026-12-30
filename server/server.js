@@ -1,7 +1,6 @@
 /* ============================================================
    КВАДРАТ-7 — WebSocket server (этап 7.5)
-   + авторизация: register / login / auth по токену.
-   + atk берётся из Turso (players) по display_name.
+   + авторизация через game-ticket (JWT).
    ============================================================ */
 'use strict';
 
@@ -10,7 +9,8 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const { WebSocketServer } = require('ws');
 const crypto = require('crypto');
-const { makeAuthRouter } = require('./auth');
+const jwt = require('jsonwebtoken');
+const { makeAuthRouter, GAME_JWT_SECRET } = require('./auth');
 const { initDb, db } = require('./db');
 
 const PORT = process.env.PORT || 8080;
@@ -28,6 +28,7 @@ const wss = new WebSocketServer({ server });
 
 console.log('[db] URL set:', Boolean(process.env.TURSO_DATABASE_URL));
 console.log('[db] Token set:', Boolean(process.env.TURSO_AUTH_TOKEN));
+console.log('[jwt] Secret set:', Boolean(process.env.GAME_JWT_SECRET));
 
 initDb()
   .then(() => {
@@ -44,15 +45,10 @@ const SPAWN_INTERVAL_MS = 30000;
 
 const players = new Map();
 const cells = new Map();
-const accounts = new Map();
 let nextId = 1;
 
 function makeId() {
   return `p${nextId++}_${Math.random().toString(36).slice(2, 6)}`;
-}
-
-function makeToken() {
-  return crypto.randomBytes(24).toString('hex');
 }
 
 function cellKey(x, y) { return `${x},${y}`; }
@@ -175,11 +171,11 @@ function computeMoveDuration(p, toX, toY) {
 
 const SEARCH_DURATION = 2500;
 
-async function loadAtkForName(displayName) {
+async function loadAtkForUserId(userId) {
   try {
     const r = await db.execute({
-      sql: 'SELECT u.id, p.data FROM users u LEFT JOIN players p ON p.user_id = u.id WHERE u.display_name = ?',
-      args: [displayName]
+      sql: 'SELECT data FROM players WHERE user_id = ?',
+      args: [userId]
     });
     if (r.rows.length === 0) return null;
     const data = r.rows[0].data;
@@ -199,6 +195,8 @@ wss.on('connection', (ws, req) => {
     ws,
     name: 'Гость',
     username: null,
+    userId: null,
+    authed: false,
     x: 0,
     y: 0,
     atk: 15,
@@ -208,24 +206,15 @@ wss.on('connection', (ws, req) => {
   };
   players.set(id, player);
 
-  console.log(`[+] ${id} подключился. Всего: ${players.size}`);
+  const authTimeout = setTimeout(() => {
+    if (!player.authed) {
+      try { ws.close(4001, 'auth_timeout'); } catch (_) {}
+    }
+  }, 5000);
 
-  send(ws, {
-    type: 'welcome',
-    id,
-    players: Array.from(players.values()).map((p) => ({
-      id: p.id, name: p.name, x: p.x, y: p.y,
-      pendingMove: p.pendingMove,
-      pendingSearch: p.pendingSearch
-    })),
-    cells: Array.from(cells.entries()).map(([key, c]) => ({
-      key, lastSpawn: c.lastSpawn, loot: c.loot, monster: c.monster
-    }))
-  });
+  console.log(`[+] ${id} подключился (ожидает auth). Всего: ${players.size}`);
 
-  broadcast({ type: 'player-joined', id, name: player.name, x: player.x, y: player.y }, id);
-
-  ws.on('message', (data) => {
+  ws.on('message', async (data) => {
     let msg;
     try { msg = JSON.parse(data.toString()); } catch (_) { return; }
     if (!msg || typeof msg !== 'object') return;
@@ -233,60 +222,64 @@ wss.on('connection', (ws, req) => {
     const p = players.get(id);
     if (!p) return;
 
-    switch (msg.type) {
-      case 'register': {
-        const username = String(msg.username || '').trim().slice(0, 32);
-        const password = String(msg.password || '');
-        if (username.length < 2) { send(ws, { type: 'auth-fail', reason: 'username-short' }); return; }
-        if (password.length < 4) { send(ws, { type: 'auth-fail', reason: 'password-short' }); return; }
-        if (accounts.has(username)) { send(ws, { type: 'auth-fail', reason: 'username-taken' }); return; }
+    if (!p.authed && msg.type !== 'auth') {
+      send(ws, { type: 'auth-error', reason: 'auth_required' });
+      return;
+    }
 
-        const token = makeToken();
-        accounts.set(username, { password, token, createdAt: Date.now() });
-        send(ws, { type: 'auth-ok', token, username });
-        break;
-      }
-      case 'login': {
-        const username = String(msg.username || '').trim().slice(0, 32);
-        const password = String(msg.password || '');
-        const acc = accounts.get(username);
-        if (!acc || acc.password !== password) {
-          send(ws, { type: 'auth-fail', reason: 'bad-credentials' });
-          return;
-        }
-        send(ws, { type: 'auth-ok', token: acc.token, username });
-        break;
-      }
+    switch (msg.type) {
       case 'auth': {
-        const token = String(msg.token || '');
-        if (!token) { send(ws, { type: 'auth-fail', reason: 'no-token' }); return; }
-        let found = null;
-        for (const [uname, acc] of accounts) {
-          if (acc.token === token) { found = uname; break; }
+        const ticket = String(msg.ticket || '');
+        if (!ticket) { send(ws, { type: 'auth-error', reason: 'no-ticket' }); return; }
+        try {
+          const payload = jwt.verify(ticket, GAME_JWT_SECRET);
+          const userId = Number(payload.sub);
+          if (!Number.isFinite(userId)) { send(ws, { type: 'auth-error', reason: 'bad-sub' }); return; }
+
+          const u = await db.execute({
+            sql: 'SELECT id, display_name FROM users WHERE id = ?',
+            args: [userId]
+          });
+          if (u.rows.length === 0) { send(ws, { type: 'auth-error', reason: 'user_not_found' }); return; }
+
+          const user = u.rows[0];
+          p.userId = userId;
+          p.username = user.display_name;
+          p.name = user.display_name;
+          p.authed = true;
+          clearTimeout(authTimeout);
+
+          const atk = await loadAtkForUserId(userId);
+          if (atk != null) p.atk = atk;
+
+          send(ws, { type: 'auth-ok', id });
+
+          send(ws, {
+            type: 'welcome',
+            id,
+            players: Array.from(players.values())
+              .filter((pl) => pl.authed)
+              .map((pl) => ({
+                id: pl.id, name: pl.name, x: pl.x, y: pl.y,
+                pendingMove: pl.pendingMove,
+                pendingSearch: pl.pendingSearch
+              })),
+            cells: Array.from(cells.entries()).map(([key, c]) => ({
+              key, lastSpawn: c.lastSpawn, loot: c.loot, monster: c.monster
+            }))
+          });
+          broadcast({ type: 'player-joined', id, name: p.name, x: p.x, y: p.y }, id);
+        } catch (e) {
+          send(ws, { type: 'auth-error', reason: 'bad-ticket' });
+          try { ws.close(4003, 'bad_ticket'); } catch (_) {}
         }
-        if (!found) { send(ws, { type: 'auth-fail', reason: 'bad-token' }); return; }
-        p.username = found;
-        p.name = found;
-        send(ws, { type: 'auth-ok', username: found });
-        broadcast({ type: 'player-renamed', id, name: found }, id);
         break;
       }
+
       case 'hello': {
-        if (typeof msg.name === 'string' && msg.name.trim()) {
-          p.name = msg.name.trim().slice(0, 32);
-          broadcast({ type: 'player-renamed', id, name: p.name }, id);
-        }
         if (Number.isFinite(Number(msg.x))) p.x = Number(msg.x);
         if (Number.isFinite(Number(msg.y))) p.y = Number(msg.y);
         broadcast({ type: 'player-moved', id, x: p.x, y: p.y, endsAt: Date.now() }, id);
-
-        // Асинхронно подтягиваем atk из Turso
-        loadAtkForName(p.name).then((atk) => {
-          if (atk != null && players.has(id)) {
-            const cur = players.get(id);
-            cur.atk = atk;
-          }
-        }).catch(() => {});
         break;
       }
 
@@ -413,7 +406,6 @@ wss.on('connection', (ws, req) => {
       case 'cell-attack': {
         const cx = Number(msg.x);
         const cy = Number(msg.y);
-        // atk берём из серверного состояния p.atk, а не от клиента
         const atk = Math.max(1, Math.min(100, Number(p.atk) || 15));
         if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
         if (p.x !== cx || p.y !== cy) {
