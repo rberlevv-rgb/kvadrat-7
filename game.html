@@ -1465,7 +1465,11 @@
       const navSecEl = document.getElementById('nav-move-sec');
       if (navSecEl) navSecEl.textContent = leftSec;
       else if (statusEl) statusEl.innerHTML = `Переход → <b>[${pm.toX}, ${pm.toY}] (<span id="nav-move-sec">${leftSec}</span> с)</b>`;
-      if (leftMs <= 0) completePendingMove();
+      // ⚠️ Завершаем движение при leftMs <= 0 и выходим
+      if (leftMs <= 0) {
+        completePendingMove();
+        return;
+      }
     }
 
     function startMoveTimer() {
@@ -1482,6 +1486,13 @@
       clearMoveTimer();
       runWithStableScroll(() => {
         const res = KV7.finalizeMoveIfDue(player, Date.now());
+        // ⚠️ Принудительно сбрасываем pendingMove, даже если finalize не сработал
+        // (например, player-move-complete пришёл раньше endsAt)
+        if (player.pendingMove) {
+          player.x = pm.toX;
+          player.y = pm.toY;
+          player.pendingMove = null;
+        }
         x = player.x; y = player.y;
         cell = getCellRecord(x, y);
         const sector = getSectorInfo(x, y);
@@ -2074,10 +2085,8 @@
 
         case 'player-move-complete': {
           if (msg.id === myServerId) {
-            const pm = getActiveMove();
-            if (pm && pm.toX === msg.x && pm.toY === msg.y) {
-              completePendingMove();
-            }
+            // ⚠️ Не проверяем совпадение toX/toY — просто завершаем, даже если pendingMove уже сброшен
+            completePendingMove();
           }
           break;
         }
