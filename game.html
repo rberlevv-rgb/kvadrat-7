@@ -232,26 +232,15 @@
 
     .bag-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
-    .nav-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .nav-empty { visibility: hidden; }
-
     .radar-caption {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 12px;
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* Радар 5×5 с движущимся фоном 2D-локации */
     .radar-frame {
       position: relative;
       border-radius: 8px;
@@ -267,7 +256,6 @@
       padding: 6px;
     }
 
-    /* Мягкое затемнение по краям для тактического вида */
     .radar-frame::after {
       content: "";
       position: absolute;
@@ -325,6 +313,19 @@
       border: 1px dashed rgba(181, 181, 173, 0.22);
       color: rgba(181, 181, 173, 0.4);
     }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .nav-grid .btn {
+      margin-top: 0;
+    }
+
+    .nav-empty { visibility: hidden; }
 
     .radio-log {
       max-height: 120px;
@@ -394,6 +395,13 @@
 
     <fieldset class="box">
       <legend>Перемещение</legend>
+      <div class="radar-caption">
+        <span id="radar-caption">Радар 5×5</span>
+        <span id="radar-coords">[0, 0]</span>
+      </div>
+      <div class="radar-frame" id="radar-frame">
+        <div class="minimap" id="minimap"></div>
+      </div>
       <div class="nav-grid">
         <div class="nav-empty"></div>
         <button type="button" class="btn" id="btn-n">▲ С</button>
@@ -404,13 +412,6 @@
         <div class="nav-empty"></div>
         <button type="button" class="btn" id="btn-s">▼ Ю</button>
         <div class="nav-empty"></div>
-      </div>
-      <div class="radar-caption">
-        <span id="radar-caption">Радар 5×5</span>
-        <span id="radar-coords">[0, 0]</span>
-      </div>
-      <div class="radar-frame" id="radar-frame">
-        <div class="minimap" id="minimap"></div>
       </div>
     </fieldset>
 
@@ -435,7 +436,7 @@
 
     const MAP_SIZE = 100;
     const RADAR_RADIUS = 2; // 5x5 вокруг игрока
-    const BG_STEP_PX = 56;  // на сколько пикселей сдвигается фон за 1 шаг
+    const BG_STEP_PX = 56;
     const BAG_CAPACITY = 12;
     const SPAWN_INTERVAL_MS = 30000;
 
@@ -599,9 +600,9 @@
       y = clampedY;
       player.x = x;
       player.y = y;
-      const blockedNotice = consumeFlashMessage();
-      if (blockedNotice) {
-        currentLogMsg = blockedNotice;
+      const flashNotice = consumeFlashMessage();
+      if (flashNotice) {
+        currentLogMsg = flashNotice;
       }
     }
 
@@ -648,25 +649,24 @@
       render();
     }
 
-    // Плавный переход без перезагрузки страницы — фон радара скользит вслед за игроком
+    // Реальный переход с обновлением страницы для соседней клетки
     function moveTo(targetX, targetY) {
       if (targetX < 0 || targetY < 0 || targetX >= MAP_SIZE || targetY >= MAP_SIZE) return;
       if (!isAdjacentOrSame(targetX, targetY, x, y)) return;
 
       clearFlashMessage();
-      x = targetX;
-      y = targetY;
+      player.x = targetX;
+      player.y = targetY;
+      persistOnly();
+      window.location.href = `game.html?x=${targetX}&y=${targetY}`;
+    }
+
+    function stayAndRefresh() {
+      clearFlashMessage();
       player.x = x;
       player.y = y;
-      cell = ensureCellSpawn(x, y);
-      currentLogMsg = DEFAULT_CELL_MSG;
-
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', `game.html?x=${x}&y=${y}`);
-      }
-
       persistOnly();
-      render();
+      window.location.reload();
     }
 
     function pushRadio(author, text) {
@@ -792,17 +792,11 @@
         btnRevive.textContent = 'Возродиться на периметре [0,0]';
         btnRevive.onclick = () => {
           player.hp = player.maxHp;
-          x = 0;
-          y = 0;
           player.x = 0;
           player.y = 0;
-          cell = ensureCellSpawn(0, 0);
-          currentLogMsg = 'Медики периметра вернули вас в строй.';
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', 'game.html?x=0&y=0');
-          }
+          setFlashMessage('Медики периметра вернули вас в строй.');
           persistOnly();
-          render();
+          window.location.href = 'game.html?x=0&y=0';
         };
         dead.appendChild(btnRevive);
         box.appendChild(dead);
@@ -880,9 +874,8 @@
       bindNav('btn-s', x, y + 1);
       bindNav('btn-w', x - 1, y);
       bindNav('btn-e', x + 1, y);
-      document.getElementById('btn-stay').onclick = () => moveTo(x, y);
+      document.getElementById('btn-stay').onclick = stayAndRefresh;
 
-      // Сдвигаем 2D-фон радара пропорционально координатам игрока
       const radarFrame = document.getElementById('radar-frame');
       radarFrame.style.backgroundPosition = `${-x * BG_STEP_PX}px ${-y * BG_STEP_PX}px`;
 
