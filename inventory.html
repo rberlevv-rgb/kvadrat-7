@@ -131,9 +131,7 @@
       cursor: pointer;
     }
 
-    .tab:hover {
-      background: var(--dark-btn-hover);
-    }
+    .tab:hover { background: var(--dark-btn-hover); }
 
     .tab.active {
       background: var(--gold-btn);
@@ -303,10 +301,8 @@
     let x = player.x;
     let y = player.y;
 
-    // Восстановление pendingMove
     const restoredMove = player.hp > 0 ? KV7.getValidPendingMove(player, x, y) : null;
     if (restoredMove && Date.now() >= restoredMove.endsAt) {
-      // Завершаем через общую функцию — начисляется XP ориентирования
       const res = KV7.finalizeMoveIfDue(player, Date.now());
       x = player.x;
       y = player.y;
@@ -323,6 +319,7 @@
 
     function persistAll() {
       KV7.savePlayer(ctx, { cells });
+      KV7.broadcastStateChange('inventory');
     }
 
     function getActiveMove() {
@@ -373,7 +370,6 @@
     }
 
     function applyEquipEffect(item, sign) {
-      // sign = +1 надеть, -1 снять
       const val = (Number(item.val) || 0) * sign;
       if (item.slot === 'weapon') {
         player.atk = Math.max(1, player.atk + val);
@@ -381,45 +377,8 @@
         player.maxHp = Math.max(20, player.maxHp + val);
         player.hp = Math.min(player.hp, player.maxHp);
       }
-      // device — эффект применяется в game.html при расчёте времени
     }
 
-    function equipBagItem(idx, anchor) {
-      const item = player.bag[idx];
-      if (!item || player.hp <= 0) return;
-      if (item.type !== 'equip' || !item.slot) {
-        applyAction('Этот предмет нельзя надеть.', anchor);
-        return;
-      }
-      const slotKey = item.slot;
-      const current = player.equipment[slotKey];
-
-      // Если в слоте уже что-то есть — снимаем в рюкзак (нужно место)
-      if (current) {
-        if (player.bag.length >= CONST.BAG_CAPACITY) {
-          // Освобождаем слот текущего предмета: убираем надеваемый из рюкзака и кладём снятый
-          // Но проще: требуем свободный слот
-          applyAction('Рюкзак полон — освободите слот перед сменой снаряжения.', anchor);
-          return;
-        }
-        applyEquipEffect(current, -1);
-        player.bag.push({ ...current });
-        player.equipment[slotKey] = null;
-      }
-
-      // Убираем надеваемый предмет из рюкзака
-      player.bag.splice(idx, 1);
-      // Если при снятии старого предмета индекс сдвинулся — не важно, мы уже splice по idx до push
-      // Но push старого произошёл до splice — индекс мог сдвинуться. Исправим порядок:
-      // (переделано ниже)
-      player.equipment[slotKey] = { ...item };
-      applyEquipEffect(item, +1);
-
-      applyAction(`Надел «${item.name}» (${item.desc || ''}).`, anchor);
-    }
-
-    // Внимание: выше в equipBagItem есть нюанс с порядком splice/push.
-    // Перепишем корректно:
     function equipBagItemSafe(idx, anchor) {
       const item = player.bag[idx];
       if (!item || player.hp <= 0) return;
@@ -431,12 +390,8 @@
       const current = player.equipment[slotKey];
 
       if (current) {
-        // Снимаем текущий: кладём в рюкзак на место надеваемого
-        // 1) убираем надеваемый из рюкзака
         player.bag.splice(idx, 1);
-        // 2) снимаем эффект текущего
         applyEquipEffect(current, -1);
-        // 3) кладём текущий в рюкзак
         player.bag.push({ ...current });
         player.equipment[slotKey] = null;
       } else {
@@ -488,7 +443,6 @@
 
       const key = `${x},${y}`;
       if (!cells[key] || typeof cells[key] !== 'object') {
-        // НЕ сбрасываем lastSpawn — чтобы нельзя было обнулить кулдаун осмотра
         cells[key] = { lastSpawn: 0, monster: null, loot: null };
       }
       if (cells[key].loot) {
@@ -567,6 +521,41 @@
         listEl.appendChild(row);
       });
     }
+
+    /* ============================================================
+       СИНХРОНИЗАЦИЯ ВКЛАДОК
+       ============================================================ */
+
+    function syncFromStorage() {
+      const freshCtx = KV7.loadPlayer();
+      Object.assign(player, freshCtx.player);
+      ctx.users = freshCtx.users;
+      ctx.isGuestFallback = freshCtx.isGuestFallback;
+      ctx.currentUsername = freshCtx.currentUsername;
+
+      const freshCells = KV7.readJson(KEYS.CELLS, {});
+      Object.keys(cells).forEach((k) => { delete cells[k]; });
+      Object.assign(cells, freshCells);
+
+      x = player.x;
+      y = player.y;
+
+      if (getActiveMove()) {
+        if (moveTimerId === null) startMoveWatcher();
+      } else {
+        clearMoveTimer();
+      }
+
+      render();
+    }
+
+    KV7.onStateChange(() => {
+      try {
+        syncFromStorage();
+      } catch (e) {
+        console.error('[inventory] sync error:', e);
+      }
+    });
 
     const profileLink = document.querySelector('.top-bar a');
     if (profileLink) {
