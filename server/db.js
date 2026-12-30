@@ -23,6 +23,13 @@ async function initDb() {
       expires_at INTEGER NOT NULL
     )
   `);
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS players (
+      user_id INTEGER PRIMARY KEY,
+      data TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    )
+  `);
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`);
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at)`);
 }
