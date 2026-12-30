@@ -107,6 +107,41 @@
       cursor: pointer;
     }
 
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      border-radius: 6px;
+      border: 1px solid rgba(217, 184, 108, 0.28);
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .tab:hover {
+      background: var(--dark-btn-hover);
+    }
+
+    .tab.active {
+      background: var(--gold-btn);
+      border-color: #edd087;
+      color: #141410;
+      cursor: default;
+    }
+
     fieldset.box {
       background: var(--card);
       backdrop-filter: blur(8px);
@@ -217,22 +252,6 @@
       margin-top: 0;
       font-size: 12px;
     }
-
-    .bag-list { display: flex; flex-direction: column; gap: 6px; }
-
-    .bag-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-
-    .bag-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
     .radar-caption {
       font-size: 12px;
@@ -453,6 +472,11 @@
       <span class="muted" id="faction-badge" style="margin-top:0;"></span>
     </div>
 
+    <nav class="tabs" aria-label="Разделы">
+      <span class="tab active" aria-current="page">Сектор</span>
+      <a href="inventory.html" class="tab" id="tab-inventory">Рюкзак (0/12)</a>
+    </nav>
+
     <fieldset class="box">
       <legend id="player-legend">Рейдер</legend>
       <div class="meta" id="loc-info">Загрузка сектора...</div>
@@ -468,11 +492,6 @@
       <div class="log" id="log"></div>
       <div id="cell-content"></div>
       <div class="muted" id="spawn-timer"></div>
-    </fieldset>
-
-    <fieldset class="box">
-      <legend id="bag-legend">Рюкзак (0/12)</legend>
-      <div class="bag-list" id="bag-list"></div>
     </fieldset>
 
     <fieldset class="box" id="radar-box">
@@ -527,6 +546,7 @@
     const FLASH_KEY = 'kvadrat7_flash_v1';
     const FLASH_SEEN_KEY = 'kvadrat7_flash_seen_v1';
     const SCROLL_KEY = 'kvadrat7_scroll_v1';
+    const SECTOR_PAGE_KEY = 'kvadrat7_sector_page_v1';
     const DEFAULT_CELL_MSG = 'Сирена затихла. Вы в секторе КВАДРАТ-7.';
 
     const MAP_SIZE = 100;
@@ -535,6 +555,14 @@
     const SPAWN_INTERVAL_MS = 30000;
     const MOVE_TICK_MS = 80;
     const REGION_STEP = 6;
+
+    function rememberSectorPage() {
+      try {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        sessionStorage.setItem(SECTOR_PAGE_KEY, base);
+      } catch (_) {}
+    }
+    rememberSectorPage();
 
     const STALKER_ICON_SVG = `
       <svg class="stalker-icon" viewBox="0 0 32 32" aria-label="Сталкер" role="img">
@@ -1843,85 +1871,6 @@
       writeJson(RADIO_KEY, list.slice(-30));
     }
 
-    function useBagItem(idx, anchor) {
-      const item = player.bag[idx];
-      if (!item || player.hp <= 0) return;
-
-      if (item.type === 'heal') {
-        const before = player.hp;
-        player.hp = Math.min(player.maxHp, player.hp + item.val);
-        player.bag.splice(idx, 1);
-        applyAction(`Использовал ${item.name} (+${player.hp - before} HP).`, anchor);
-      } else if (item.type === 'money') {
-        player.money += item.val;
-        player.bag.splice(idx, 1);
-        applyAction(`Обналичил ${item.name} (+${item.val} ◈).`, anchor);
-      } else if (item.type === 'atk') {
-        player.atk += item.val;
-        player.bag.splice(idx, 1);
-        applyAction(`Усилил оружие: ${item.name} (+${item.val} к урону).`, anchor);
-      }
-    }
-
-    function dropBagItem(idx, anchor) {
-      if (getActiveMove()) return;
-      const item = player.bag[idx];
-      if (!item) return;
-      if (cell.loot) {
-        applyAction('На клетке уже есть предмет — сначала поднимите его.', anchor);
-        return;
-      }
-      player.bag.splice(idx, 1);
-      cell.loot = item;
-      applyAction(`Выбросил ${item.name} на клетку.`, anchor);
-    }
-
-    function renderBag() {
-      const bag = player.bag;
-      const isMoving = Boolean(getActiveMove());
-      const bagPenaltySec = ((bag.length * BAG_ITEM_PENALTY_MS) / 1000).toFixed(1);
-      const listEl = document.getElementById('bag-list');
-      document.getElementById('bag-legend').textContent = `Рюкзак (${bag.length}/${BAG_CAPACITY} • +${bagPenaltySec} с)`;
-      listEl.innerHTML = '';
-
-      if (!bag.length) {
-        const empty = document.createElement('div');
-        empty.className = 'muted';
-        empty.textContent = 'Рюкзак пуст.';
-        listEl.appendChild(empty);
-        return;
-      }
-
-      bag.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'bag-item';
-
-        const info = document.createElement('div');
-        info.innerHTML = `<b>${nameSafe(item.name)}</b><div class="muted" style="margin-top:2px;">${nameSafe(item.desc || '')}</div>`;
-
-        const actions = document.createElement('div');
-        actions.className = 'bag-actions';
-
-        const btnUse = document.createElement('button');
-        btnUse.className = 'btn btn-sm btn-loot';
-        btnUse.textContent = 'Использовать';
-        btnUse.disabled = player.hp <= 0;
-        btnUse.onclick = () => useBagItem(idx, row.closest('fieldset.box'));
-
-        const btnDrop = document.createElement('button');
-        btnDrop.className = 'btn btn-sm';
-        btnDrop.textContent = 'Выбросить';
-        btnDrop.disabled = isMoving;
-        btnDrop.onclick = () => dropBagItem(idx, row.closest('fieldset.box'));
-
-        actions.appendChild(btnUse);
-        actions.appendChild(btnDrop);
-        row.appendChild(info);
-        row.appendChild(actions);
-        listEl.appendChild(row);
-      });
-    }
-
     function renderRadio() {
       const list = readJson(RADIO_KEY, [
         { author: 'Пост-3', text: 'Сектор КВАДРАТ-7 открыт. Берегите Осколки.' }
@@ -1944,6 +1893,7 @@
       const terrainSec = (sector.terrainMs / 1000).toFixed(1);
       const storageNote = !storageAvailable ? ' • локальное хранилище ограничено' : '';
 
+      document.getElementById('tab-inventory').textContent = `Рюкзак (${player.bag.length}/${BAG_CAPACITY})`;
       document.getElementById('player-legend').textContent = `Рейдер: ${player.username}`;
       document.getElementById('faction-badge').textContent = `Фракция: ${player.faction}`;
       document.getElementById('loc-info').textContent = `${sector.name} • [${x}, ${y}] • рельеф ${terrainSec} с${storageNote}`;
@@ -2035,7 +1985,7 @@
             if (getActiveMove()) return;
             const anchor = div.closest('fieldset.box');
             if (player.bag.length >= BAG_CAPACITY) {
-              applyAction('Рюкзак полон — освободите слот.', anchor);
+              applyAction('Рюкзак полон — освободите слот на странице инвентаря.', anchor);
               return;
             }
             const name = l.name;
@@ -2055,7 +2005,6 @@
         }
       }
 
-      renderBag();
       renderRadio();
 
       const leftSec = Math.max(0, Math.ceil((SPAWN_INTERVAL_MS - (Date.now() - cell.lastSpawn)) / 1000));
@@ -2133,6 +2082,12 @@
         drawRadarCanvas(0, 0);
       }
     }
+
+    document.getElementById('tab-inventory').addEventListener('click', () => {
+      rememberSectorPage();
+      persistOnly();
+      saveScrollPosition();
+    });
 
     document.getElementById('btn-to-radar').addEventListener('click', () => {
       document.getElementById('radar-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
