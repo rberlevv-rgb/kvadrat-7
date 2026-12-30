@@ -244,50 +244,86 @@
     .radar-caption {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 10px;
-      margin-bottom: 4px;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Радар 5×5 с движущимся фоном 2D-локации */
+    .radar-frame {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(217, 184, 108, 0.4);
+      background-color: #141411;
+      background-image: url("sector-map-top.jpg");
+      background-repeat: repeat;
+      background-size: 560px 560px;
+      background-position: 0px 0px;
+      transition: background-position 0.28s ease-out;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75), 0 6px 18px rgba(0, 0, 0, 0.45);
+      padding: 6px;
+    }
+
+    /* Мягкое затемнение по краям для тактического вида */
+    .radar-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 42%, rgba(7, 7, 6, 0.62) 100%);
+      z-index: 1;
     }
 
     .minimap {
+      position: relative;
+      z-index: 2;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 4px;
-      margin-top: 4px;
     }
 
     .mcell {
       aspect-ratio: 1;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 4px;
+      background: rgba(12, 12, 10, 0.34);
+      border: 1px solid rgba(217, 184, 108, 0.2);
+      border-radius: 5px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 10px;
-      color: var(--muted);
+      font-weight: 500;
+      color: rgba(235, 235, 228, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
       user-select: none;
       pointer-events: none;
     }
 
     .mcell.active {
-      border-color: var(--gold);
-      background: rgba(217, 184, 108, 0.22);
-      color: var(--gold);
-      font-weight: 700;
+      border: 2px solid var(--gold);
+      background: rgba(217, 184, 108, 0.24);
+      color: #fff2c6;
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: 0 0 12px rgba(217, 184, 108, 0.45);
     }
 
     .mcell.adj {
-      border-color: rgba(217, 184, 108, 0.55);
-      color: var(--text);
+      border-color: rgba(217, 184, 108, 0.62);
+      background: rgba(217, 184, 108, 0.08);
+      color: #f4f4ec;
     }
 
     .mcell.locked {
-      opacity: 0.45;
+      opacity: 0.72;
     }
 
     .mcell.oob {
-      opacity: 0.14;
-      border-style: dashed;
+      background: rgba(6, 6, 5, 0.72);
+      border: 1px dashed rgba(181, 181, 173, 0.22);
+      color: rgba(181, 181, 173, 0.4);
     }
 
     .radio-log {
@@ -360,17 +396,22 @@
       <legend>Перемещение</legend>
       <div class="nav-grid">
         <div class="nav-empty"></div>
-        <a class="btn" id="btn-n" href="#">▲ С</a>
+        <button type="button" class="btn" id="btn-n">▲ С</button>
         <div class="nav-empty"></div>
-        <a class="btn" id="btn-w" href="#">◀ З</a>
-        <a class="btn" id="btn-stay" href="#">↻</a>
-        <a class="btn" id="btn-e" href="#">▶ В</a>
+        <button type="button" class="btn" id="btn-w">◀ З</button>
+        <button type="button" class="btn" id="btn-stay">↻</button>
+        <button type="button" class="btn" id="btn-e">▶ В</button>
         <div class="nav-empty"></div>
-        <a class="btn" id="btn-s" href="#">▼ Ю</a>
+        <button type="button" class="btn" id="btn-s">▼ Ю</button>
         <div class="nav-empty"></div>
       </div>
-      <div class="radar-caption" id="radar-caption">Радар 5×5</div>
-      <div class="minimap" id="minimap"></div>
+      <div class="radar-caption">
+        <span id="radar-caption">Радар 5×5</span>
+        <span id="radar-coords">[0, 0]</span>
+      </div>
+      <div class="radar-frame" id="radar-frame">
+        <div class="minimap" id="minimap"></div>
+      </div>
     </fieldset>
 
     <fieldset class="box">
@@ -394,6 +435,7 @@
 
     const MAP_SIZE = 100;
     const RADAR_RADIUS = 2; // 5x5 вокруг игрока
+    const BG_STEP_PX = 56;  // на сколько пикселей сдвигается фон за 1 шаг
     const BAG_CAPACITY = 12;
     const SPAWN_INTERVAL_MS = 30000;
 
@@ -564,27 +606,32 @@
     }
 
     const cells = readJson(CELLS_KEY, {});
-    const cellKey = `${x},${y}`;
-    if (!cells[cellKey] || typeof cells[cellKey] !== 'object') {
-      cells[cellKey] = { lastSpawn: 0, monster: null, loot: null };
-    }
-    const cell = cells[cellKey];
 
-    const now = Date.now();
-    const lastSpawn = Number(cell.lastSpawn) || 0;
-    if (now - lastSpawn >= SPAWN_INTERVAL_MS) {
-      cell.lastSpawn = now;
-      if (!cell.monster && Math.random() < 0.65) {
-        const tpl = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
-        cell.monster = { ...tpl, maxHp: tpl.hp };
+    function ensureCellSpawn(cx, cy) {
+      const key = `${cx},${cy}`;
+      if (!cells[key] || typeof cells[key] !== 'object') {
+        cells[key] = { lastSpawn: 0, monster: null, loot: null };
       }
-      if (!cell.loot && Math.random() < 0.72) {
-        const pool = player.faction === 'Свободные'
-          ? LOOT.concat(LOOT.filter((i) => i.rare))
-          : LOOT;
-        cell.loot = { ...pool[Math.floor(Math.random() * pool.length)] };
+      const c = cells[key];
+      const now = Date.now();
+      const lastSpawn = Number(c.lastSpawn) || 0;
+      if (now - lastSpawn >= SPAWN_INTERVAL_MS) {
+        c.lastSpawn = now;
+        if (!c.monster && Math.random() < 0.65) {
+          const tpl = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+          c.monster = { ...tpl, maxHp: tpl.hp };
+        }
+        if (!c.loot && Math.random() < 0.72) {
+          const pool = player.faction === 'Свободные'
+            ? LOOT.concat(LOOT.filter((i) => i.rare))
+            : LOOT;
+          c.loot = { ...pool[Math.floor(Math.random() * pool.length)] };
+        }
       }
+      return c;
     }
+
+    let cell = ensureCellSpawn(x, y);
 
     function persistOnly() {
       player.lastMsg = DEFAULT_CELL_MSG;
@@ -601,12 +648,25 @@
       render();
     }
 
+    // Плавный переход без перезагрузки страницы — фон радара скользит вслед за игроком
     function moveTo(targetX, targetY) {
+      if (targetX < 0 || targetY < 0 || targetX >= MAP_SIZE || targetY >= MAP_SIZE) return;
+      if (!isAdjacentOrSame(targetX, targetY, x, y)) return;
+
       clearFlashMessage();
-      player.x = targetX;
-      player.y = targetY;
+      x = targetX;
+      y = targetY;
+      player.x = x;
+      player.y = y;
+      cell = ensureCellSpawn(x, y);
+      currentLogMsg = DEFAULT_CELL_MSG;
+
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', `game.html?x=${x}&y=${y}`);
+      }
+
       persistOnly();
-      window.location.href = `game.html?x=${targetX}&y=${targetY}`;
+      render();
     }
 
     function pushRadio(author, text) {
@@ -732,8 +792,17 @@
         btnRevive.textContent = 'Возродиться на периметре [0,0]';
         btnRevive.onclick = () => {
           player.hp = player.maxHp;
-          setFlashMessage('Медики периметра вернули вас в строй.');
-          moveTo(0, 0);
+          x = 0;
+          y = 0;
+          player.x = 0;
+          player.y = 0;
+          cell = ensureCellSpawn(0, 0);
+          currentLogMsg = 'Медики периметра вернули вас в строй.';
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', 'game.html?x=0&y=0');
+          }
+          persistOnly();
+          render();
         };
         dead.appendChild(btnRevive);
         box.appendChild(dead);
@@ -801,36 +870,24 @@
       const leftSec = Math.max(0, Math.ceil((SPAWN_INTERVAL_MS - (Date.now() - cell.lastSpawn)) / 1000));
       document.getElementById('spawn-timer').textContent = `Окно следующего спавна на клетке: ${leftSec} сек.`;
 
-      const link = (id, nx, ny) => {
+      const bindNav = (id, nx, ny) => {
         const el = document.getElementById(id);
-        if (nx < 0 || ny < 0 || nx >= MAP_SIZE || ny >= MAP_SIZE) {
-          el.style.opacity = '0.3';
-          el.style.pointerEvents = 'none';
-          el.href = '#';
-          el.onclick = null;
-        } else {
-          el.style.opacity = '';
-          el.style.pointerEvents = '';
-          el.href = `game.html?x=${nx}&y=${ny}`;
-          el.onclick = (e) => {
-            e.preventDefault();
-            moveTo(nx, ny);
-          };
-        }
+        const disabled = nx < 0 || ny < 0 || nx >= MAP_SIZE || ny >= MAP_SIZE;
+        el.disabled = disabled;
+        el.onclick = disabled ? null : () => moveTo(nx, ny);
       };
-      link('btn-n', x, y - 1);
-      link('btn-s', x, y + 1);
-      link('btn-w', x - 1, y);
-      link('btn-e', x + 1, y);
-      const stayEl = document.getElementById('btn-stay');
-      stayEl.href = `game.html?x=${x}&y=${y}`;
-      stayEl.onclick = (e) => {
-        e.preventDefault();
-        moveTo(x, y);
-      };
+      bindNav('btn-n', x, y - 1);
+      bindNav('btn-s', x, y + 1);
+      bindNav('btn-w', x - 1, y);
+      bindNav('btn-e', x + 1, y);
+      document.getElementById('btn-stay').onclick = () => moveTo(x, y);
 
-      document.getElementById('radar-caption').textContent =
-        `Радар 5×5 • сектор ${MAP_SIZE}×${MAP_SIZE} (центр [${x}, ${y}])`;
+      // Сдвигаем 2D-фон радара пропорционально координатам игрока
+      const radarFrame = document.getElementById('radar-frame');
+      radarFrame.style.backgroundPosition = `${-x * BG_STEP_PX}px ${-y * BG_STEP_PX}px`;
+
+      document.getElementById('radar-caption').textContent = `Радар 5×5 • сектор ${MAP_SIZE}×${MAP_SIZE}`;
+      document.getElementById('radar-coords').textContent = `[${x}, ${y}]`;
 
       const mapEl = document.getElementById('minimap');
       mapEl.innerHTML = '';
