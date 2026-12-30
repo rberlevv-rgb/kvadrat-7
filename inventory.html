@@ -288,225 +288,41 @@
     </fieldset>
   </div>
 
+  <script src="common.js"></script>
   <script>
-    const USERS_KEY = 'kvadrat7_users_v1';
-    const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
-    const GUEST_KEY = 'kvadrat7_guest_v1';
-    const CELLS_KEY = 'kvadrat7_cells_v1';
-    const SCROLL_KEY = 'kvadrat7_scroll_v1';
-    const SECTOR_PAGE_KEY = 'kvadrat7_sector_page_v1';
-    const DEFAULT_CELL_MSG = 'Сирена затихла. Вы в секторе КВАДРАТ-7.';
+    const { KEYS, CONST } = KV7;
+    const { escapeHtml: nameSafe } = KV7;
 
-    const MAP_SIZE = 100;
-    const BAG_CAPACITY = 12;
-    const BAG_ITEM_PENALTY_MS = 150;
-    const MAX_MOVE_DURATION_MS = 3600 + BAG_CAPACITY * BAG_ITEM_PENALTY_MS;
-
-    let storageAvailable = true;
     let currentLogMsg = 'Выберите предмет для использования или сброса на текущую клетку.';
     let moveTimerId = null;
 
-    const primaryStorage = (() => {
-      try {
-        const testKey = '__kv7_test__';
-        localStorage.setItem(testKey, '1');
-        localStorage.removeItem(testKey);
-        return localStorage;
-      } catch (_) {
-        storageAvailable = false;
-      }
-      try {
-        const testKey = '__kv7_test__';
-        sessionStorage.setItem(testKey, '1');
-        sessionStorage.removeItem(testKey);
-        return sessionStorage;
-      } catch (_) {
-        return null;
-      }
-    })();
+    const ctx = KV7.loadPlayer();
+    const { player, isGuestFallback, currentUsername } = ctx;
+    const cells = KV7.readJson(KEYS.CELLS, {});
 
-    function readJson(key, fallback) {
-      if (!primaryStorage) return fallback;
-      try {
-        const raw = primaryStorage.getItem(key);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return parsed ?? fallback;
-      } catch (_) {
-        storageAvailable = false;
-        return fallback;
-      }
-    }
+    let x = player.x;
+    let y = player.y;
 
-    function writeJson(key, value) {
-      if (!primaryStorage) return;
-      try {
-        primaryStorage.setItem(key, JSON.stringify(value));
-      } catch (_) {
-        storageAvailable = false;
-      }
-    }
-
-    function readString(key) {
-      if (!primaryStorage) return null;
-      try {
-        return primaryStorage.getItem(key);
-      } catch (_) {
-        storageAvailable = false;
-        return null;
-      }
-    }
-
-    function nameSafe(s) {
-      return String(s ?? '').replace(/[<>&]/g, '');
-    }
-
-    function isAdjacentOrSame(nx, ny, cx, cy) {
-      return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
-    }
-
-    function getSectorBackUrl(tx, ty) {
-      let base = 'game.html';
-      try {
-        const saved = sessionStorage.getItem(SECTOR_PAGE_KEY);
-        if (saved) base = saved;
-      } catch (_) {}
-      try {
-        const url = new URL(base, window.location.href);
-        url.search = `?x=${tx}&y=${ty}`;
-        url.hash = '';
-        return url.toString();
-      } catch (_) {
-        return `game.html?x=${tx}&y=${ty}`;
-      }
-    }
-
-    function findVisibleAnchor(preferredEl) {
-      if (preferredEl && document.contains(preferredEl)) {
-        const r = preferredEl.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) {
-          return preferredEl;
-        }
-      }
-      const boxes = document.querySelectorAll('fieldset.box');
-      for (const box of boxes) {
-        const r = box.getBoundingClientRect();
-        if (r.top >= 0 && r.top < window.innerHeight) return box;
-      }
-      return null;
-    }
-
-    function runWithStableScroll(fn, preferredAnchor) {
-      const startScrollY = window.scrollY;
-      if (startScrollY <= 2) {
-        fn();
-        if (window.scrollY !== startScrollY) window.scrollTo(0, startScrollY);
-        return;
-      }
-      const anchor = findVisibleAnchor(preferredAnchor);
-      const beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
-      fn();
-      if (anchor && beforeTop !== null && document.contains(anchor)) {
-        const delta = anchor.getBoundingClientRect().top - beforeTop;
-        if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
-      } else if (Math.abs(window.scrollY - startScrollY) >= 1) {
-        window.scrollTo(0, startScrollY);
-      }
-    }
-
-    const currentUsername = readString(CURRENT_USER_KEY);
-    const users = readJson(USERS_KEY, {});
-    const hasRegisteredUser = Boolean(
-      currentUsername &&
-      Object.prototype.hasOwnProperty.call(users, currentUsername) &&
-      users[currentUsername] &&
-      typeof users[currentUsername] === 'object'
-    );
-
-    const isGuestFallback = !hasRegisteredUser;
-    let player = hasRegisteredUser
-      ? users[currentUsername]
-      : readJson(GUEST_KEY, null);
-
-    if (!player || typeof player !== 'object') {
-      player = {
-        username: currentUsername || 'Гость',
-        faction: 'Свободные',
-        hp: 100,
-        maxHp: 100,
-        atk: 15,
-        money: 0,
-        x: 0,
-        y: 0,
-        bag: [],
-        pendingMove: null,
-        lastMsg: DEFAULT_CELL_MSG
-      };
-    }
-
-    if (isGuestFallback) {
-      player.username = currentUsername || player.username || 'Гость';
-      player.faction = player.faction || 'Свободные';
-    }
-
-    player.bag = Array.isArray(player.bag) ? player.bag.slice(0, BAG_CAPACITY) : [];
-    player.maxHp = Number(player.maxHp) || 100;
-    player.hp = Number.isFinite(Number(player.hp)) ? Number(player.hp) : player.maxHp;
-    player.atk = Number(player.atk) || 15;
-    player.money = Number(player.money) || 0;
-
-    let x = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.x)) ? Number(player.x) : 0));
-    let y = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.y)) ? Number(player.y) : 0));
-    player.x = x;
-    player.y = y;
-
-    function getValidPendingMove(originX, originY) {
-      const pm = player.pendingMove;
-      if (!pm || typeof pm !== 'object') return null;
-      const toX = Number(pm.toX);
-      const toY = Number(pm.toY);
-      const startedAt = Number(pm.startedAt);
-      const endsAt = Number(pm.endsAt);
-      if (
-        !Number.isInteger(toX) || !Number.isInteger(toY) ||
-        toX < 0 || toY < 0 || toX >= MAP_SIZE || toY >= MAP_SIZE ||
-        !Number.isFinite(startedAt) || !Number.isFinite(endsAt) ||
-        endsAt <= startedAt ||
-        endsAt - startedAt > MAX_MOVE_DURATION_MS + 1000 ||
-        endsAt - Date.now() > MAX_MOVE_DURATION_MS + 1000
-      ) {
-        return null;
-      }
-      if (!isAdjacentOrSame(toX, toY, originX, originY) || (toX === originX && toY === originY)) {
-        return null;
-      }
-      return { toX, toY, startedAt, endsAt };
-    }
-
-    const restoredMove = player.hp > 0 ? getValidPendingMove(x, y) : null;
+    // Восстановление pendingMove
+    const restoredMove = player.hp > 0 ? KV7.getValidPendingMove(player, x, y) : null;
     if (restoredMove && Date.now() >= restoredMove.endsAt) {
-      x = restoredMove.toX;
-      y = restoredMove.toY;
-      player.x = x;
-      player.y = y;
-      player.pendingMove = null;
+      // Завершаем через общую функцию — начисляется XP ориентирования
+      const res = KV7.finalizeMoveIfDue(player, Date.now());
+      x = player.x;
+      y = player.y;
+      if (res.leveledOrient) {
+        currentLogMsg = `Переход завершён: вы на клетке [${x}, ${y}]. Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!`;
+      } else {
+        currentLogMsg = `Переход завершён: вы на клетке [${x}, ${y}].`;
+      }
     } else if (restoredMove) {
       player.pendingMove = restoredMove;
     } else {
       player.pendingMove = null;
     }
 
-    const cells = readJson(CELLS_KEY, {});
-
     function persistAll() {
-      player.lastMsg = DEFAULT_CELL_MSG;
-      if (!isGuestFallback && currentUsername) {
-        users[currentUsername] = player;
-        writeJson(USERS_KEY, users);
-      } else {
-        writeJson(GUEST_KEY, player);
-      }
-      writeJson(CELLS_KEY, cells);
+      KV7.savePlayer(ctx, { cells });
     }
 
     function getActiveMove() {
@@ -533,31 +349,114 @@
         }
         if (Date.now() >= cur.endsAt) {
           clearMoveTimer();
-          runWithStableScroll(() => {
-            x = cur.toX;
-            y = cur.toY;
-            player.x = x;
-            player.y = y;
-            player.pendingMove = null;
-            currentLogMsg = `Переход завершён: вы на клетке [${x}, ${y}].`;
+          KV7.runWithStableScroll(() => {
+            const res = KV7.finalizeMoveIfDue(player, Date.now());
+            x = player.x;
+            y = player.y;
+            if (res.moved) {
+              currentLogMsg = `Переход завершён: вы на клетке [${x}, ${y}].` +
+                (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '');
+            }
             persistAll();
             render();
           });
         }
-      }, 150);
+      }, CONST.MOVE_TICK_MS);
     }
 
     function applyAction(msg, anchor) {
-      runWithStableScroll(() => {
+      KV7.runWithStableScroll(() => {
         currentLogMsg = msg;
         persistAll();
         render();
       }, anchor);
     }
 
+    function applyEquipEffect(item, sign) {
+      // sign = +1 надеть, -1 снять
+      const val = (Number(item.val) || 0) * sign;
+      if (item.slot === 'weapon') {
+        player.atk = Math.max(1, player.atk + val);
+      } else if (item.slot === 'armor') {
+        player.maxHp = Math.max(20, player.maxHp + val);
+        player.hp = Math.min(player.hp, player.maxHp);
+      }
+      // device — эффект применяется в game.html при расчёте времени
+    }
+
+    function equipBagItem(idx, anchor) {
+      const item = player.bag[idx];
+      if (!item || player.hp <= 0) return;
+      if (item.type !== 'equip' || !item.slot) {
+        applyAction('Этот предмет нельзя надеть.', anchor);
+        return;
+      }
+      const slotKey = item.slot;
+      const current = player.equipment[slotKey];
+
+      // Если в слоте уже что-то есть — снимаем в рюкзак (нужно место)
+      if (current) {
+        if (player.bag.length >= CONST.BAG_CAPACITY) {
+          // Освобождаем слот текущего предмета: убираем надеваемый из рюкзака и кладём снятый
+          // Но проще: требуем свободный слот
+          applyAction('Рюкзак полон — освободите слот перед сменой снаряжения.', anchor);
+          return;
+        }
+        applyEquipEffect(current, -1);
+        player.bag.push({ ...current });
+        player.equipment[slotKey] = null;
+      }
+
+      // Убираем надеваемый предмет из рюкзака
+      player.bag.splice(idx, 1);
+      // Если при снятии старого предмета индекс сдвинулся — не важно, мы уже splice по idx до push
+      // Но push старого произошёл до splice — индекс мог сдвинуться. Исправим порядок:
+      // (переделано ниже)
+      player.equipment[slotKey] = { ...item };
+      applyEquipEffect(item, +1);
+
+      applyAction(`Надел «${item.name}» (${item.desc || ''}).`, anchor);
+    }
+
+    // Внимание: выше в equipBagItem есть нюанс с порядком splice/push.
+    // Перепишем корректно:
+    function equipBagItemSafe(idx, anchor) {
+      const item = player.bag[idx];
+      if (!item || player.hp <= 0) return;
+      if (item.type !== 'equip' || !item.slot) {
+        applyAction('Этот предмет нельзя надеть.', anchor);
+        return;
+      }
+      const slotKey = item.slot;
+      const current = player.equipment[slotKey];
+
+      if (current) {
+        // Снимаем текущий: кладём в рюкзак на место надеваемого
+        // 1) убираем надеваемый из рюкзака
+        player.bag.splice(idx, 1);
+        // 2) снимаем эффект текущего
+        applyEquipEffect(current, -1);
+        // 3) кладём текущий в рюкзак
+        player.bag.push({ ...current });
+        player.equipment[slotKey] = null;
+      } else {
+        player.bag.splice(idx, 1);
+      }
+
+      player.equipment[slotKey] = { ...item };
+      applyEquipEffect(item, +1);
+
+      applyAction(`Надел «${item.name}» (${item.desc || ''}).`, anchor);
+    }
+
     function useBagItem(idx, anchor) {
       const item = player.bag[idx];
       if (!item || player.hp <= 0) return;
+
+      if (item.type === 'equip') {
+        equipBagItemSafe(idx, anchor);
+        return;
+      }
 
       if (item.type === 'heal') {
         if (player.hp >= player.maxHp) {
@@ -589,7 +488,8 @@
 
       const key = `${x},${y}`;
       if (!cells[key] || typeof cells[key] !== 'object') {
-        cells[key] = { lastSpawn: Date.now(), monster: null, loot: null };
+        // НЕ сбрасываем lastSpawn — чтобы нельзя было обнулить кулдаун осмотра
+        cells[key] = { lastSpawn: 0, monster: null, loot: null };
       }
       if (cells[key].loot) {
         applyAction(`На клетке [${x}, ${y}] уже есть предмет — сначала поднимите его в секторе.`, anchor);
@@ -603,13 +503,13 @@
     function render() {
       const isMoving = Boolean(getActiveMove());
       const bag = player.bag;
-      const bagPenaltySec = ((bag.length * BAG_ITEM_PENALTY_MS) / 1000).toFixed(1);
-      const sectorUrl = getSectorBackUrl(x, y);
-      const storageNote = !storageAvailable ? ' • локальное хранилище ограничено' : '';
+      const bagPenaltySec = ((bag.length * CONST.BAG_ITEM_PENALTY_MS) / 1000).toFixed(1);
+      const sectorUrl = KV7.buildSectorUrl(x, y);
+      const storageNote = !KV7.isStorageAvailable() ? ' • локальное хранилище ограничено' : '';
 
       document.getElementById('tab-sector').href = sectorUrl;
       document.getElementById('btn-back-sector').href = sectorUrl;
-      document.getElementById('tab-inventory').textContent = `Рюкзак (${bag.length}/${BAG_CAPACITY})`;
+      document.getElementById('tab-inventory').textContent = `Рюкзак (${bag.length}/${CONST.BAG_CAPACITY})`;
 
       document.getElementById('player-legend').textContent = `Рейдер: ${player.username}`;
       document.getElementById('faction-badge').textContent = `Фракция: ${player.faction}`;
@@ -621,7 +521,7 @@
       document.getElementById('ui-atk').textContent = player.atk;
       document.getElementById('ui-money').textContent = player.money;
 
-      document.getElementById('bag-legend').textContent = `Содержимое рюкзака (${bag.length}/${BAG_CAPACITY})`;
+      document.getElementById('bag-legend').textContent = `Содержимое рюкзака (${bag.length}/${CONST.BAG_CAPACITY})`;
       document.getElementById('inv-log').textContent =
         player.hp <= 0
           ? 'Сигнал прерван — вернитесь в сектор для возрождения на периметре.'
@@ -650,7 +550,7 @@
 
         const btnUse = document.createElement('button');
         btnUse.className = 'btn btn-sm btn-loot';
-        btnUse.textContent = 'Использовать';
+        btnUse.textContent = item.type === 'equip' ? 'Надеть' : 'Использовать';
         btnUse.disabled = player.hp <= 0;
         btnUse.onclick = () => useBagItem(idx, row.closest('fieldset.box'));
 
@@ -671,7 +571,7 @@
     const profileLink = document.querySelector('.top-bar a');
     if (profileLink) {
       profileLink.addEventListener('click', () => {
-        try { sessionStorage.removeItem(SCROLL_KEY); } catch (_) {}
+        try { sessionStorage.removeItem(KEYS.SCROLL); } catch (_) {}
       });
     }
 
