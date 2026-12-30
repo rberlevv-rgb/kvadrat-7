@@ -309,21 +309,9 @@
     ];
 
     const TALENT_DEFS = [
-      {
-        key: 'pathfinder',
-        name: 'Следопыт',
-        desc: '-20% времени осмотра на природе (леса, поля, болота, карьеры)'
-      },
-      {
-        key: 'scavenger',
-        name: 'Мародёр',
-        desc: '-20% времени осмотра в застройке (посёлки, промзоны, бункеры, КПП)'
-      },
-      {
-        key: 'keenEye',
-        name: 'Острый глаз',
-        desc: '-15% времени любого осмотра и выше шанс редкой добычи'
-      }
+      { key: 'pathfinder', name: 'Следопыт', desc: '-20% времени осмотра на природе (леса, поля, болота, карьеры)' },
+      { key: 'scavenger', name: 'Мародёр', desc: '-20% времени осмотра в застройке (посёлки, промзоны, бункеры, КПП)' },
+      { key: 'keenEye', name: 'Острый глаз', desc: '-15% времени любого осмотра и выше шанс редкой добычи' }
     ];
 
     let equipMsg = 'Надеть найденное снаряжение можно во вкладке «Рюкзак».';
@@ -336,6 +324,7 @@
 
     function persistPlayer() {
       KV7.savePlayer(ctx);
+      KV7.broadcastStateChange('player');
     }
 
     function unequipSlot(slotKey, anchor) {
@@ -376,7 +365,7 @@
     }
 
     function render() {
-      const sectorUrl = KV7.buildSectorUrl(x, y);
+      const sectorUrl = KV7.buildSectorUrl(player.x, player.y);
       const storageNote = !KV7.isStorageAvailable() ? ' • локальное хранилище ограничено' : '';
 
       document.getElementById('faction-badge').textContent = `Фракция: ${player.faction}`;
@@ -384,7 +373,7 @@
       document.getElementById('tab-inventory').textContent = `Рюкзак (${player.bag.length}/${CONST.BAG_CAPACITY})`;
 
       document.getElementById('player-meta').textContent =
-        `Позывной: ${player.username} • Позиция: [${x}, ${y}]${storageNote}`;
+        `Позывной: ${player.username} • Позиция: [${player.x}, ${player.y}]${storageNote}`;
       document.getElementById('ui-hp').textContent = player.hp;
       document.getElementById('ui-maxhp').textContent = player.maxHp;
       document.getElementById('ui-atk').textContent = player.atk;
@@ -469,6 +458,27 @@
         talentsList.appendChild(row);
       });
     }
+
+    /* ============================================================
+       СИНХРОНИЗАЦИЯ ВКЛАДОК
+       ============================================================ */
+
+    function syncFromStorage() {
+      const freshCtx = KV7.loadPlayer();
+      Object.assign(player, freshCtx.player);
+      ctx.users = freshCtx.users;
+      ctx.isGuestFallback = freshCtx.isGuestFallback;
+      ctx.currentUsername = freshCtx.currentUsername;
+      render();
+    }
+
+    KV7.onStateChange(() => {
+      try {
+        syncFromStorage();
+      } catch (e) {
+        console.error('[player] sync error:', e);
+      }
+    });
 
     const profileLink = document.querySelector('.top-bar a');
     if (profileLink) {
