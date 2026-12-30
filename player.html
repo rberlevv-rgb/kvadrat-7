@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>КВАДРАТ-7 — Игрок</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --card: rgba(22, 22, 20, 0.86);
+      --panel: rgba(14, 14, 12, 0.9);
+      --border: #3a3a35;
+      --text: #e6e6e0;
+      --muted: #b5b5ad;
+      --gold: #d9b86c;
+      --gold-btn: #dcb865;
+      --gold-btn-hover: #e8c675;
+      --dark-btn: rgba(45, 45, 41, 0.9);
+      --dark-btn-hover: rgba(58, 58, 53, 0.96);
+      --loot-bg: rgba(31, 56, 36, 0.88);
+      --loot-border: #477850;
+      --loot-text: #9be0a4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      position: relative;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px 10px 28px;
+      overflow-x: hidden;
+    }
+
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(217, 184, 108, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%);
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(217, 184, 108, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 184, 108, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+    }
+
+    .bg-dust {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 15% 25%, rgba(217, 184, 108, 0.45), transparent),
+        radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(217, 184, 108, 0.35), transparent),
+        radial-gradient(1.2px 1.2px at 84% 72%, rgba(217, 184, 108, 0.3), transparent),
+        radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 40%, rgba(217, 184, 108, 0.28), transparent);
+      animation: driftDust 18s linear infinite alternate;
+    }
+
+    @keyframes driftDust {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
+      100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .top-bar a {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(217, 184, 108, 0.28);
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab:hover { background: var(--dark-btn-hover); }
+
+    .tab.active {
+      background: var(--gold-btn);
+      border-color: #edd087;
+      color: #141410;
+      cursor: default;
+    }
+
+    fieldset.box {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(217, 184, 108, 0.22);
+      border-radius: 6px;
+      padding: 12px 14px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    fieldset.box legend {
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 6px;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .stat b { color: var(--gold); }
+
+    .log {
+      font-size: 13px;
+      color: var(--text);
+      background: var(--panel);
+      border-left: 3px solid var(--gold);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .list { display: flex; flex-direction: column; gap: 6px; }
+
+    .row-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .row-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--dark-btn);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn:hover { background: var(--dark-btn-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: var(--gold-btn);
+      border-color: #edd087;
+      color: #141410;
+    }
+    .btn-gold:hover { background: var(--gold-btn-hover); }
+
+    .btn-loot {
+      background: var(--loot-bg);
+      border-color: var(--loot-border);
+      color: var(--loot-text);
+    }
+
+    .btn-sm {
+      width: auto;
+      min-height: 30px;
+      padding: 4px 9px;
+      margin-top: 0;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .muted { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="bg-scene"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-dust"></div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <a href="index.html">← Профиль / Вход</a>
+      <span class="muted" id="faction-badge" style="margin-top:0;"></span>
+    </div>
+
+    <nav class="tabs" aria-label="Разделы">
+      <a href="game.html" class="tab" id="tab-sector">Сектор</a>
+      <a href="inventory.html" class="tab" id="tab-inventory">Рюкзак (0/12)</a>
+      <span class="tab active" aria-current="page" id="tab-player">Игрок</span>
+    </nav>
+
+    <fieldset class="box">
+      <legend>Информация об игроке</legend>
+      <div class="meta" id="player-meta">Загрузка данных...</div>
+      <div class="stats">
+        <div class="stat">HP: <b id="ui-hp">100</b>/<span id="ui-maxhp">100</span></div>
+        <div class="stat">Урон: <b id="ui-atk">15</b></div>
+        <div class="stat">Осколки: <b id="ui-money">0</b> ◈</div>
+      </div>
+    </fieldset>
+
+    <fieldset class="box">
+      <legend>Снаряжение</legend>
+      <div class="log" id="equip-log">Надеть найденное снаряжение можно во вкладке «Рюкзак».</div>
+      <div class="list" id="equip-list"></div>
+    </fieldset>
+
+    <fieldset class="box">
+      <legend>Навыки и таланты</legend>
+      <div class="list" id="skills-list"></div>
+      <div class="muted" id="talent-points-line" style="margin:8px 0 6px;"></div>
+      <div class="list" id="talents-list"></div>
+    </fieldset>
+  </div>
+
+  <script>
+    const USERS_KEY = 'kvadrat7_users_v1';
+    const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
+    const GUEST_KEY = 'kvadrat7_guest_v1';
+    const SCROLL_KEY = 'kvadrat7_scroll_v1';
+    const SECTOR_PAGE_KEY = 'kvadrat7_sector_page_v1';
+    const DEFAULT_CELL_MSG = 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.';
+
+    const MAP_SIZE = 100;
+    const BAG_CAPACITY = 12;
+    const MAX_SKILL_LEVEL = 10;
+
+    const SLOT_DEFAULTS = [
+      { key: 'weapon', label: 'Оружие', fallbackName: 'ПМ-9 (штатное)', fallbackDesc: 'Базовое оружие рейдера' },
+      { key: 'armor', label: 'Броня', fallbackName: 'Куртка новичка (штатная)', fallbackDesc: 'Базовая защита корпуса' },
+      { key: 'device', label: 'Прибор', fallbackName: 'Без прибора', fallbackDesc: 'Свободный слот под детектор или компас' }
+    ];
+
+    const TALENT_DEFS = [
+      {
+        key: 'pathfinder',
+        name: 'Следопыт',
+        desc: '-20% времени осмотра на природе (леса, поля, болота, карьеры)'
+      },
+      {
+        key: 'scavenger',
+        name: 'Мародёр',
+        desc: '-20% времени осмотра в застройке (посёлки, промзоны, бункеры, КПП)'
+      },
+      {
+        key: 'keenEye',
+        name: 'Острый глаз',
+        desc: '-15% времени любого осмотра и выше шанс редкой добычи'
+      }
+    ];
+
+    let storageAvailable = true;
+    let equipMsg = 'Надеть найденное снаряжение можно во вкладке «Рюкзак».';
+
+    const primaryStorage = (() => {
+      try {
+        const testKey = '__kv7_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        return localStorage;
+      } catch (_) {
+        storageAvailable = false;
+      }
+      try {
+        const testKey = '__kv7_test__';
+        sessionStorage.setItem(testKey, '1');
+        sessionStorage.removeItem(testKey);
+        return sessionStorage;
+      } catch (_) {
+        return null;
+      }
+    })();
+
+    function readJson(key, fallback) {
+      if (!primaryStorage) return fallback;
+      try {
+        const raw = primaryStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (_) {
+        storageAvailable = false;
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      if (!primaryStorage) return;
+      try {
+        primaryStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {
+        storageAvailable = false;
+      }
+    }
+
+    function readString(key) {
+      if (!primaryStorage) return null;
+      try {
+        return primaryStorage.getItem(key);
+      } catch (_) {
+        storageAvailable = false;
+        return null;
+      }
+    }
+
+    function nameSafe(s) {
+      return String(s ?? '').replace(/[<>&]/g, '');
+    }
+
+    function getSectorBackUrl(tx, ty) {
+      let base = 'game.html';
+      try {
+        const saved = sessionStorage.getItem(SECTOR_PAGE_KEY);
+        if (saved) base = saved;
+      } catch (_) {}
+      try {
+        const url = new URL(base, window.location.href);
+        url.search = `?x=${tx}&y=${ty}`;
+        url.hash = '';
+        return url.toString();
+      } catch (_) {
+        return `game.html?x=${tx}&y=${ty}`;
+      }
+    }
+
+    function findVisibleAnchor(preferredEl) {
+      if (preferredEl && document.contains(preferredEl)) {
+        const r = preferredEl.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) return preferredEl;
+      }
+      const boxes = document.querySelectorAll('fieldset.box');
+      for (const box of boxes) {
+        const r = box.getBoundingClientRect();
+        if (r.top >= 0 && r.top < window.innerHeight) return box;
+      }
+      return null;
+    }
+
+    function runWithStableScroll(fn, preferredAnchor) {
+      const startScrollY = window.scrollY;
+      if (startScrollY <= 2) {
+        fn();
+        if (window.scrollY !== startScrollY) window.scrollTo(0, startScrollY);
+        return;
+      }
+      const anchor = findVisibleAnchor(preferredAnchor);
+      const beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
+      fn();
+      if (anchor && beforeTop !== null && document.contains(anchor)) {
+        const delta = anchor.getBoundingClientRect().top - beforeTop;
+        if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
+      } else if (Math.abs(window.scrollY - startScrollY) >= 1) {
+        window.scrollTo(0, startScrollY);
+      }
+    }
+
+    const currentUsername = readString(CURRENT_USER_KEY);
+    const users = readJson(USERS_KEY, {});
+    const hasRegisteredUser = Boolean(
+      currentUsername &&
+      Object.prototype.hasOwnProperty.call(users, currentUsername) &&
+      users[currentUsername] &&
+      typeof users[currentUsername] === 'object'
+    );
+
+    const isGuestFallback = !hasRegisteredUser;
+    let player = hasRegisteredUser
+      ? users[currentUsername]
+      : readJson(GUEST_KEY, null);
+
+    if (!player || typeof player !== 'object') {
+      player = {
+        username: currentUsername || 'Гость',
+        faction: 'Свободные',
+        hp: 100,
+        maxHp: 100,
+        atk: 15,
+        money: 0,
+        x: 0,
+        y: 0,
+        bag: [],
+        equipment: { weapon: null, armor: null, device: null },
+        skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
+        talents: { pathfinder: false, scavenger: false, keenEye: false },
+        talentPoints: 1,
+        pendingMove: null,
+        pendingSearch: null,
+        lastMsg: DEFAULT_CELL_MSG
+      };
+    }
+
+    if (isGuestFallback) {
+      player.username = currentUsername || player.username || 'Гость';
+      player.faction = player.faction || 'Свободные';
+    }
+
+    player.bag = Array.isArray(player.bag) ? player.bag.slice(0, BAG_CAPACITY) : [];
+    player.maxHp = Number(player.maxHp) || 100;
+    player.hp = Number.isFinite(Number(player.hp)) ? Number(player.hp) : player.maxHp;
+    player.atk = Number(player.atk) || 15;
+    player.money = Number(player.money) || 0;
+
+    if (!player.equipment || typeof player.equipment !== 'object') {
+      player.equipment = { weapon: null, armor: null, device: null };
+    }
+    if (!('weapon' in player.equipment)) player.equipment.weapon = null;
+    if (!('armor' in player.equipment)) player.equipment.armor = null;
+    if (!('device' in player.equipment)) player.equipment.device = null;
+
+    if (!player.skills || typeof player.skills !== 'object') player.skills = {};
+    player.skills.search = Math.max(1, Math.min(MAX_SKILL_LEVEL, Number(player.skills.search) || 1));
+    player.skills.searchXp = Math.max(0, Number(player.skills.searchXp) || 0);
+    player.skills.orient = Math.max(1, Math.min(MAX_SKILL_LEVEL, Number(player.skills.orient) || 1));
+    player.skills.orientXp = Math.max(0, Number(player.skills.orientXp) || 0);
+
+    if (!player.talents || typeof player.talents !== 'object') player.talents = {};
+    player.talents.pathfinder = Boolean(player.talents.pathfinder);
+    player.talents.scavenger = Boolean(player.talents.scavenger);
+    player.talents.keenEye = Boolean(player.talents.keenEye);
+    player.talentPoints = Number.isFinite(Number(player.talentPoints))
+      ? Math.max(0, Number(player.talentPoints))
+      : 1;
+
+    const x = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.x)) ? Number(player.x) : 0));
+    const y = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.y)) ? Number(player.y) : 0));
+    player.x = x;
+    player.y = y;
+
+    function persistPlayer() {
+      if (!isGuestFallback && currentUsername) {
+        users[currentUsername] = player;
+        writeJson(USERS_KEY, users);
+      } else {
+        writeJson(GUEST_KEY, player);
+      }
+    }
+
+    function unequipSlot(slotKey, anchor) {
+      const item = player.equipment[slotKey];
+      if (!item || player.hp <= 0) return;
+      if (player.bag.length >= BAG_CAPACITY) {
+        runWithStableScroll(() => {
+          equipMsg = 'Рюкзак полон — освободите слот перед снятием снаряжения.';
+          render();
+        }, anchor);
+        return;
+      }
+
+      runWithStableScroll(() => {
+        const val = Number(item.val) || 0;
+        if (slotKey === 'weapon') {
+          player.atk = Math.max(1, player.atk - val);
+        } else if (slotKey === 'armor') {
+          player.maxHp = Math.max(20, player.maxHp - val);
+          player.hp = Math.min(player.hp, player.maxHp);
+        }
+        player.equipment[slotKey] = null;
+        player.bag.push({ ...item });
+        equipMsg = `Снял «${item.name}» в рюкзак.`;
+        persistPlayer();
+        render();
+      }, anchor);
+    }
+
+    function unlockTalent(talentKey, anchor) {
+      if (player.talents[talentKey] || player.talentPoints <= 0) return;
+      runWithStableScroll(() => {
+        player.talents[talentKey] = true;
+        player.talentPoints -= 1;
+        persistPlayer();
+        render();
+      }, anchor);
+    }
+
+    function render() {
+      const sectorUrl = getSectorBackUrl(x, y);
+      const storageNote = !storageAvailable ? ' • локальное хранилище ограничено' : '';
+
+      document.getElementById('faction-badge').textContent = `Фракция: ${player.faction}`;
+      document.getElementById('tab-sector').href = sectorUrl;
+      document.getElementById('tab-inventory').textContent = `Рюкзак (${player.bag.length}/${BAG_CAPACITY})`;
+
+      document.getElementById('player-meta').textContent =
+        `Позывной: ${player.username} • Позиция: [${x}, ${y}]${storageNote}`;
+      document.getElementById('ui-hp').textContent = player.hp;
+      document.getElementById('ui-maxhp').textContent = player.maxHp;
+      document.getElementById('ui-atk').textContent = player.atk;
+      document.getElementById('ui-money').textContent = player.money;
+
+      document.getElementById('equip-log').textContent = equipMsg;
+      const equipList = document.getElementById('equip-list');
+      equipList.innerHTML = '';
+
+      SLOT_DEFAULTS.forEach((slot) => {
+        const equipped = player.equipment[slot.key];
+        const card = document.createElement('div');
+        card.className = 'row-card';
+
+        const info = document.createElement('div');
+        if (equipped) {
+          info.innerHTML = `<b>${nameSafe(slot.label)}:</b> ${nameSafe(equipped.name)}<div class="row-sub">${nameSafe(equipped.desc || '')}</div>`;
+        } else {
+          info.innerHTML = `<b>${nameSafe(slot.label)}:</b> <span style="color:var(--muted);">${nameSafe(slot.fallbackName)}</span><div class="row-sub">${nameSafe(slot.fallbackDesc)}</div>`;
+        }
+
+        card.appendChild(info);
+
+        if (equipped) {
+          const btnRemove = document.createElement('button');
+          btnRemove.type = 'button';
+          btnRemove.className = 'btn btn-sm';
+          btnRemove.textContent = 'Снять';
+          btnRemove.disabled = player.hp <= 0;
+          btnRemove.onclick = () => unequipSlot(slot.key, card.closest('fieldset.box'));
+          card.appendChild(btnRemove);
+        }
+
+        equipList.appendChild(card);
+      });
+
+      const skillsList = document.getElementById('skills-list');
+      skillsList.innerHTML = '';
+
+      const searchReq = player.skills.search * 3;
+      const orientReq = player.skills.orient * 5;
+      const searchBonus = (player.skills.search - 1) * 5;
+      const orientBonus = (player.skills.orient - 1) * 4;
+
+      const s1 = document.createElement('div');
+      s1.className = 'row-card';
+      s1.innerHTML =
+        `<div><b>Поиск</b> · ур. ${player.skills.search}/${MAX_SKILL_LEVEL}<div class="row-sub">Скорость осмотра: -${searchBonus}%</div></div>` +
+        `<span class="muted" style="margin-top:0;">${player.skills.search >= MAX_SKILL_LEVEL ? 'МАКС' : `${player.skills.searchXp}/${searchReq} оп.`}</span>`;
+      skillsList.appendChild(s1);
+
+      const s2 = document.createElement('div');
+      s2.className = 'row-card';
+      s2.innerHTML =
+        `<div><b>Ориентирование</b> · ур. ${player.skills.orient}/${MAX_SKILL_LEVEL}<div class="row-sub">Снижение сложности рельефа: -${orientBonus}%</div></div>` +
+        `<span class="muted" style="margin-top:0;">${player.skills.orient >= MAX_SKILL_LEVEL ? 'МАКС' : `${player.skills.orientXp}/${orientReq} оп.`}</span>`;
+      skillsList.appendChild(s2);
+
+      document.getElementById('talent-points-line').innerHTML =
+        `Свободные очки талантов: <b style="color:var(--gold);">${player.talentPoints}</b>`;
+
+      const talentsList = document.getElementById('talents-list');
+      talentsList.innerHTML = '';
+
+      TALENT_DEFS.forEach((t) => {
+        const owned = Boolean(player.talents[t.key]);
+        const row = document.createElement('div');
+        row.className = 'row-card';
+
+        const info = document.createElement('div');
+        info.innerHTML = `<b>${nameSafe(t.name)}</b><div class="row-sub">${nameSafe(t.desc)}</div>`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = owned ? 'btn btn-sm btn-loot' : 'btn btn-sm btn-gold';
+        btn.textContent = owned ? 'Изучен' : 'Изучить (1)';
+        btn.disabled = owned || player.talentPoints <= 0;
+        btn.onclick = () => unlockTalent(t.key, row.closest('fieldset.box'));
+
+        row.appendChild(info);
+        row.appendChild(btn);
+        talentsList.appendChild(row);
+      });
+    }
+
+    const profileLink = document.querySelector('.top-bar a');
+    if (profileLink) {
+      profileLink.addEventListener('click', () => {
+        try { sessionStorage.removeItem(SCROLL_KEY); } catch (_) {}
+      });
+    }
+
+    persistPlayer();
+    render();
+  </script>
+</body>
+</html>
