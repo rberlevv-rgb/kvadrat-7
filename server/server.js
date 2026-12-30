@@ -267,6 +267,10 @@ wss.on('connection', (ws, req) => {
           p.authed = true;
           clearTimeout(authTimeout);
 
+          // ⚠️ КРИТИЧНО: принимаем координаты от клиента (из player.x, player.y)
+          if (Number.isFinite(Number(msg.x))) p.x = Number(msg.x);
+          if (Number.isFinite(Number(msg.y))) p.y = Number(msg.y);
+
           const atk = await loadAtkForUserId(userId);
           if (atk != null) p.atk = atk;
 
