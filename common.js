@@ -1,14 +1,10 @@
 /* ============================================================
    КВАДРАТ-7 — общий модуль
-   Подключать ПЕРЕД основным скриптом на всех страницах:
-     <script src="common.js"></script>
-   Экспортирует глобальный объект KV7.
    ============================================================ */
 (function (global) {
   'use strict';
+
   /* ---------- API ---------- */
-  // Если фронт и API на одном домене — оставь пустую строку.
-  // Если API на другом — укажи 'https://kvadrat-7.onrender.com'.
   const API_BASE = '';
 
   async function apiRegister(email, password, displayName) {
@@ -50,6 +46,7 @@
       return null;
     }
   }
+
   /* ---------- Ключи хранилища ---------- */
   const KEYS = {
     USERS: 'kvadrat7_users_v1',
@@ -79,7 +76,7 @@
     DEFAULT_CELL_MSG: 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.'
   };
 
-  /* ---------- Хранилище (localStorage с fallback на sessionStorage) ---------- */
+  /* ---------- Хранилище ---------- */
   let storageAvailable = true;
   const primaryStorage = (() => {
     try {
@@ -100,9 +97,7 @@
     }
   })();
 
-  function isStorageAvailable() {
-    return storageAvailable;
-  }
+  function isStorageAvailable() { return storageAvailable; }
 
   function readJson(key, fallback) {
     if (!primaryStorage) return fallback;
@@ -111,47 +106,31 @@
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
       return parsed ?? fallback;
-    } catch (_) {
-      storageAvailable = false;
-      return fallback;
-    }
+    } catch (_) { storageAvailable = false; return fallback; }
   }
 
   function writeJson(key, value) {
     if (!primaryStorage) return;
-    try {
-      primaryStorage.setItem(key, JSON.stringify(value));
-    } catch (_) {
-      storageAvailable = false;
-    }
+    try { primaryStorage.setItem(key, JSON.stringify(value)); }
+    catch (_) { storageAvailable = false; }
   }
 
   function readString(key) {
     if (!primaryStorage) return null;
-    try {
-      return primaryStorage.getItem(key);
-    } catch (_) {
-      storageAvailable = false;
-      return null;
-    }
+    try { return primaryStorage.getItem(key); }
+    catch (_) { storageAvailable = false; return null; }
   }
 
   function writeString(key, value) {
     if (!primaryStorage) return;
-    try {
-      primaryStorage.setItem(key, String(value));
-    } catch (_) {
-      storageAvailable = false;
-    }
+    try { primaryStorage.setItem(key, String(value)); }
+    catch (_) { storageAvailable = false; }
   }
 
   function removeKey(key) {
     if (!primaryStorage) return;
-    try {
-      primaryStorage.removeItem(key);
-    } catch (_) {
-      storageAvailable = false;
-    }
+    try { primaryStorage.removeItem(key); }
+    catch (_) { storageAvailable = false; }
   }
 
   /* ---------- Безопасный HTML ---------- */
@@ -163,7 +142,6 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
-
   const nameSafe = escapeHtml;
 
   /* ---------- Утилиты ---------- */
@@ -171,7 +149,7 @@
     return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
   }
 
-  /* ---------- Игрок: загрузка/сохранение ---------- */
+  /* ---------- Игрок ---------- */
   function createDefaultPlayer(username, faction) {
     const f = faction || 'Свободные';
     let maxHp = 100, atk = 15, money = 20;
@@ -181,12 +159,8 @@
     return {
       username: username || 'Гость',
       faction: f,
-      hp: maxHp,
-      maxHp,
-      atk,
-      money,
-      x: 0,
-      y: 0,
+      hp: maxHp, maxHp, atk, money,
+      x: 0, y: 0,
       bag: [],
       equipment: { weapon: null, armor: null, device: null },
       skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
@@ -200,10 +174,8 @@
 
   function normalizePlayer(player, username) {
     const p = player && typeof player === 'object' ? player : createDefaultPlayer(username);
-
     p.username = p.username || username || 'Гость';
     p.faction = p.faction || 'Свободные';
-
     p.bag = Array.isArray(p.bag) ? p.bag.slice(0, CONST.BAG_CAPACITY) : [];
     p.maxHp = Number(p.maxHp) || 100;
     p.hp = Number.isFinite(Number(p.hp)) ? Number(p.hp) : p.maxHp;
@@ -211,26 +183,21 @@
     p.money = Number(p.money) || 0;
     p.x = Math.max(0, Math.min(CONST.MAP_SIZE - 1, Number.isFinite(Number(p.x)) ? Number(p.x) : 0));
     p.y = Math.max(0, Math.min(CONST.MAP_SIZE - 1, Number.isFinite(Number(p.y)) ? Number(p.y) : 0));
-
     if (!p.equipment || typeof p.equipment !== 'object') p.equipment = {};
     if (!('weapon' in p.equipment)) p.equipment.weapon = null;
     if (!('armor' in p.equipment)) p.equipment.armor = null;
     if (!('device' in p.equipment)) p.equipment.device = null;
-
     if (!p.skills || typeof p.skills !== 'object') p.skills = {};
     p.skills.search = Math.max(1, Math.min(CONST.MAX_SKILL_LEVEL, Number(p.skills.search) || 1));
     p.skills.searchXp = Math.max(0, Number(p.skills.searchXp) || 0);
     p.skills.orient = Math.max(1, Math.min(CONST.MAX_SKILL_LEVEL, Number(p.skills.orient) || 1));
     p.skills.orientXp = Math.max(0, Number(p.skills.orientXp) || 0);
-
     if (!p.talents || typeof p.talents !== 'object') p.talents = {};
     p.talents.pathfinder = Boolean(p.talents.pathfinder);
     p.talents.scavenger = Boolean(p.talents.scavenger);
     p.talents.keenEye = Boolean(p.talents.keenEye);
     p.talentPoints = Number.isFinite(Number(p.talentPoints)) ? Math.max(0, Number(p.talentPoints)) : 1;
-
     p.lastMsg = CONST.DEFAULT_CELL_MSG;
-
     return p;
   }
 
@@ -244,10 +211,7 @@
       typeof users[currentUsername] === 'object'
     );
     const isGuestFallback = !hasRegisteredUser;
-    let raw = hasRegisteredUser
-      ? users[currentUsername]
-      : readJson(KEYS.GUEST, null);
-
+    let raw = hasRegisteredUser ? users[currentUsername] : readJson(KEYS.GUEST, null);
     const player = normalizePlayer(raw, currentUsername);
     if (isGuestFallback) {
       player.username = currentUsername || player.username || 'Гость';
@@ -265,9 +229,7 @@
     } else {
       writeJson(KEYS.GUEST, player);
     }
-    if (extra && extra.cells) {
-      writeJson(KEYS.CELLS, extra.cells);
-    }
+    if (extra && extra.cells) writeJson(KEYS.CELLS, extra.cells);
   }
 
   /* ---------- Навыки ---------- */
@@ -303,18 +265,14 @@
   function getValidPendingMove(player, originX, originY) {
     const pm = player.pendingMove;
     if (!pm || typeof pm !== 'object') return null;
-    const toX = Number(pm.toX);
-    const toY = Number(pm.toY);
-    const startedAt = Number(pm.startedAt);
-    const endsAt = Number(pm.endsAt);
-    if (
-      !Number.isInteger(toX) || !Number.isInteger(toY) ||
+    const toX = Number(pm.toX); const toY = Number(pm.toY);
+    const startedAt = Number(pm.startedAt); const endsAt = Number(pm.endsAt);
+    if (!Number.isInteger(toX) || !Number.isInteger(toY) ||
       toX < 0 || toY < 0 || toX >= CONST.MAP_SIZE || toY >= CONST.MAP_SIZE ||
       !Number.isFinite(startedAt) || !Number.isFinite(endsAt) ||
       endsAt <= startedAt ||
       endsAt - startedAt > CONST.MAX_MOVE_DURATION_MS + 1000 ||
-      endsAt - Date.now() > CONST.MAX_MOVE_DURATION_MS + 1000
-    ) return null;
+      endsAt - Date.now() > CONST.MAX_MOVE_DURATION_MS + 1000) return null;
     if (!isAdjacentOrSame(toX, toY, originX, originY)) return null;
     if (toX === originX && toY === originY) return null;
     return { toX, toY, startedAt, endsAt };
@@ -323,17 +281,13 @@
   function getValidPendingSearch(player, curX, curY) {
     const ps = player.pendingSearch;
     if (!ps || typeof ps !== 'object') return null;
-    const sx = Number(ps.x);
-    const sy = Number(ps.y);
-    const startedAt = Number(ps.startedAt);
-    const endsAt = Number(ps.endsAt);
-    if (
-      sx !== curX || sy !== curY ||
+    const sx = Number(ps.x); const sy = Number(ps.y);
+    const startedAt = Number(ps.startedAt); const endsAt = Number(ps.endsAt);
+    if (sx !== curX || sy !== curY ||
       !Number.isFinite(startedAt) || !Number.isFinite(endsAt) ||
       endsAt <= startedAt ||
       endsAt - startedAt > CONST.MAX_SEARCH_DURATION_MS + 1000 ||
-      endsAt - Date.now() > CONST.MAX_SEARCH_DURATION_MS + 1000
-    ) return null;
+      endsAt - Date.now() > CONST.MAX_SEARCH_DURATION_MS + 1000) return null;
     return { x: sx, y: sy, startedAt, endsAt };
   }
 
@@ -343,30 +297,23 @@
     if ((now ?? Date.now()) < Number(pm.endsAt)) {
       return { moved: false, leveledOrient: false, x: player.x, y: player.y };
     }
-    const toX = Number(pm.toX);
-    const toY = Number(pm.toY);
+    const toX = Number(pm.toX); const toY = Number(pm.toY);
     player.pendingMove = null;
-    player.x = toX;
-    player.y = toY;
+    player.x = toX; player.y = toY;
     const leveledOrient = grantSkillXp(player, 'orient', 1);
     return { moved: true, leveledOrient, x: toX, y: toY };
   }
 
-  /* ---------- URL / навигация ---------- */
+  /* ---------- URL ---------- */
   function buildSectorUrl(tx, ty) {
     let base = 'game.html';
-    try {
-      const saved = sessionStorage.getItem(KEYS.SECTOR_PAGE);
-      if (saved) base = saved;
-    } catch (_) {}
+    try { const saved = sessionStorage.getItem(KEYS.SECTOR_PAGE); if (saved) base = saved; } catch (_) {}
     try {
       const url = new URL(base, window.location.href);
       url.search = `?x=${tx}&y=${ty}`;
       url.hash = '';
       return url.toString();
-    } catch (_) {
-      return `game.html?x=${tx}&y=${ty}`;
-    }
+    } catch (_) { return `game.html?x=${tx}&y=${ty}`; }
   }
 
   function rememberSectorPage() {
@@ -378,9 +325,7 @@
 
   /* ---------- Скролл ---------- */
   function saveScrollPosition() {
-    try {
-      sessionStorage.setItem(KEYS.SCROLL, String(Math.round(window.scrollY || 0)));
-    } catch (_) {}
+    try { sessionStorage.setItem(KEYS.SCROLL, String(Math.round(window.scrollY || 0))); } catch (_) {}
   }
 
   function restoreScrollPosition() {
@@ -429,16 +374,12 @@
     saveScrollPosition();
   }
 
-  /* ---------- Flash-сообщения между страницами ---------- */
-  function makeFlashId() {
-    return `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  }
+  /* ---------- Flash ---------- */
+  function makeFlashId() { return `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }
 
   function setFlashMessage(text) {
     if (!text) return;
-    try {
-      sessionStorage.setItem(KEYS.FLASH, JSON.stringify({ id: makeFlashId(), text }));
-    } catch (_) {}
+    try { sessionStorage.setItem(KEYS.FLASH, JSON.stringify({ id: makeFlashId(), text })); } catch (_) {}
   }
 
   function consumeFlashMessage() {
@@ -452,9 +393,7 @@
       if (data.id && seen === data.id) return '';
       if (data.id) sessionStorage.setItem(KEYS.FLASH_SEEN, data.id);
       return String(data.text);
-    } catch (_) {
-      return '';
-    }
+    } catch (_) { return ''; }
   }
 
   function clearFlashMessage() {
@@ -467,55 +406,27 @@
   /* ============================================================
      СИНХРОНИЗАЦИЯ ВКЛАДОК
      ============================================================ */
-
-  // Уникальный идентификатор вкладки (чтобы не реагировать на свои же сообщения)
   const TAB_ID = `tab_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-
-  // Источник (страница), от которой пришло последнее сообщение
   let currentSource = 'unknown';
-
-  // BroadcastChannel — основной канал
-  const channel = (typeof BroadcastChannel !== 'undefined')
-    ? new BroadcastChannel('kvadrat7_sync')
-    : null;
-
-  // Подписчики на изменения состояния
+  const channel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('kvadrat7_sync') : null;
   const stateListeners = new Set();
-
-  // Последняя известная сигнатура состояния (чтобы не рендерить дважды)
   let lastStateSignature = '';
 
   function computeStateSignature() {
-    // Сигнатура = хэш от users/guest/cells/radio в localStorage.
-    // Простое сравнение строк — достаточно для нашей задачи.
     try {
       const users = primaryStorage ? (primaryStorage.getItem(KEYS.USERS) || '') : '';
       const guest = primaryStorage ? (primaryStorage.getItem(KEYS.GUEST) || '') : '';
       const cells = primaryStorage ? (primaryStorage.getItem(KEYS.CELLS) || '') : '';
       const radio = primaryStorage ? (primaryStorage.getItem(KEYS.RADIO) || '') : '';
       return `${users.length}:${users.slice(-80)}|${guest.length}:${guest.slice(-80)}|${cells.length}:${cells.slice(-80)}|${radio.length}:${radio.slice(-80)}`;
-    } catch (_) {
-      return '';
-    }
+    } catch (_) { return ''; }
   }
 
-  /**
-   * Отправляет сигнал «состояние изменилось» другим вкладкам.
-   * @param {string} source — идентификатор страницы: 'game' | 'inventory' | 'player' | ...
-   */
   function broadcastStateChange(source) {
     const src = source || 'unknown';
     currentSource = src;
     const payload = { type: 'state-changed', source: src, tabId: TAB_ID, ts: Date.now() };
-
-    // 1) BroadcastChannel
-    if (channel) {
-      try { channel.postMessage(payload); } catch (_) {}
-    }
-
-    // 2) Fallback: storage event (если BroadcastChannel недоступен).
-    //    Пишем в специальный ключ — другие вкладки получат storage event.
-    //    Но только если BroadcastChannel нет, иначе будет дубль.
+    if (channel) { try { channel.postMessage(payload); } catch (_) {} }
     if (!channel && primaryStorage) {
       try {
         primaryStorage.setItem('kvadrat7_sync_ping', JSON.stringify(payload));
@@ -524,11 +435,6 @@
     }
   }
 
-  /**
-   * Подписка на изменения состояния из других вкладок.
-   * @param {function} handler — вызывается без аргументов (или с payload)
-   * @returns {function} — функция отписки
-   */
   function onStateChange(handler) {
     if (typeof handler !== 'function') return () => {};
     stateListeners.add(handler);
@@ -537,44 +443,30 @@
 
   function notifyStateListeners(payload) {
     const sig = computeStateSignature();
-    if (sig === lastStateSignature) return; // состояние не изменилось — не дёргаем
+    if (sig === lastStateSignature) return;
     lastStateSignature = sig;
     stateListeners.forEach((fn) => {
-      try { fn(payload); } catch (e) {
-        // Не даём одному слушателю сломать остальных
-        console.error('[KV7 sync] listener error:', e);
-      }
+      try { fn(payload); } catch (e) { console.error('[KV7 sync] listener error:', e); }
     });
   }
 
-  // Подписка на BroadcastChannel
   if (channel) {
     channel.addEventListener('message', (e) => {
       const data = e.data;
       if (!data || data.type !== 'state-changed') return;
-      if (data.tabId === TAB_ID) return; // своё же сообщение — игнорируем
+      if (data.tabId === TAB_ID) return;
       currentSource = data.source || 'unknown';
       notifyStateListeners(data);
     });
   }
 
-  // Fallback: storage event
   window.addEventListener('storage', (e) => {
     if (!e.key) return;
-    // Реагируем на изменения игровых ключей или на ping
     const isGameKey = e.key === KEYS.USERS || e.key === KEYS.GUEST ||
       e.key === KEYS.CELLS || e.key === KEYS.RADIO ||
       e.key === 'kvadrat7_sync_ping';
     if (!isGameKey) return;
-    // Если BroadcastChannel работает — он уже обработал сообщение,
-    // но storage event всё равно прилетит. Проверим: если это ping,
-    // и BroadcastChannel есть — игнорируем (дубль).
     if (channel && e.key === 'kvadrat7_sync_ping') return;
-    if (channel && e.key !== 'kvadrat7_sync_ping') {
-      // Сообщение от BroadcastChannel уже пришло (или придёт) — не дублируем.
-      // Но если BroadcastChannel по какой-то причине не сработал, storage event — страховка.
-      // Компромисс: обрабатываем, но notifyStateListeners сам отфильтрует по сигнатуре.
-    }
     notifyStateListeners({ type: 'state-changed', source: 'storage', via: 'storage' });
   });
 
@@ -584,24 +476,16 @@
     CONST,
     API_BASE,
     apiRegister, apiLogin, apiLogout, apiMe,
-    // storage
     isStorageAvailable,
     readJson, writeJson, readString, writeString, removeKey,
-    // html
     escapeHtml, nameSafe,
-    // utils
     isAdjacentOrSame,
-    // player
     createDefaultPlayer, normalizePlayer, loadPlayer, savePlayer,
     grantSkillXp,
     getValidPendingMove, getValidPendingSearch, finalizeMoveIfDue,
-    // url
     buildSectorUrl, rememberSectorPage,
-    // scroll
     saveScrollPosition, restoreScrollPosition, findVisibleAnchor, runWithStableScroll,
-    // flash
     setFlashMessage, consumeFlashMessage, clearFlashMessage,
-    // sync
     TAB_ID,
     broadcastStateChange,
     onStateChange,
