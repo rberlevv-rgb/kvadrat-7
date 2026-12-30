@@ -1,7 +1,6 @@
 /* ============================================================
    КВАДРАТ-7 — WebSocket server (этап 7.5)
    + авторизация: register / login / auth по токену.
-   Аккаунты в памяти (при перезапуске теряются — ок для прототипа).
    ============================================================ */
 'use strict';
 
@@ -11,6 +10,7 @@ const cookieParser = require('cookie-parser');
 const { WebSocketServer } = require('ws');
 const crypto = require('crypto');
 const { makeAuthRouter } = require('./auth');
+const { initDb } = require('./db');
 
 const PORT = process.env.PORT || 8080;
 
@@ -19,13 +19,18 @@ app.use(express.json({ limit: '64kb' }));
 app.use(cookieParser());
 app.use(makeAuthRouter());
 
-// Статика: если хочешь отдавать html с этого же сервера.
-// Если фронт лежит отдельно (GitHub Pages и т.п.) — эту строку можно убрать.
 const path = require('path');
 app.use(express.static(path.join(__dirname, '..')));
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
+
+// ---------- Диагностика Turso ----------
+console.log('[db] URL set:', Boolean(process.env.TURSO_DATABASE_URL));
+console.log('[db] URL value:', process.env.TURSO_DATABASE_URL
+  ? process.env.TURSO_DATABASE_URL.slice(0, 40) + '...'
+  : 'MISSING');
+console.log('[db] Token set:', Boolean(process.env.TURSO_AUTH_TOKEN));
 
 initDb()
   .then(() => {
@@ -33,7 +38,7 @@ initDb()
     server.listen(PORT, () => console.log(`[server] listening on ${PORT}`));
   })
   .catch((e) => {
-    console.error('[db] init failed:', e);
+    console.error('[db] init failed:', e && e.message ? e.message : e);
     process.exit(1);
   });
 
@@ -42,7 +47,7 @@ const SPAWN_INTERVAL_MS = 30000;
 
 const players = new Map();
 const cells = new Map();
-const accounts = new Map(); // username -> { password, token, createdAt }
+const accounts = new Map();
 let nextId = 1;
 
 function makeId() {
@@ -179,7 +184,7 @@ wss.on('connection', (ws, req) => {
     id,
     ws,
     name: 'Гость',
-    username: null,       // привязанный аккаунт (если авторизован)
+    username: null,
     x: 0,
     y: 0,
     atk: 15,
