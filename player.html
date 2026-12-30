@@ -297,17 +297,10 @@
     </fieldset>
   </div>
 
+  <script src="common.js"></script>
   <script>
-    const USERS_KEY = 'kvadrat7_users_v1';
-    const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
-    const GUEST_KEY = 'kvadrat7_guest_v1';
-    const SCROLL_KEY = 'kvadrat7_scroll_v1';
-    const SECTOR_PAGE_KEY = 'kvadrat7_sector_page_v1';
-    const DEFAULT_CELL_MSG = 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.';
-
-    const MAP_SIZE = 100;
-    const BAG_CAPACITY = 12;
-    const MAX_SKILL_LEVEL = 10;
+    const { KEYS, CONST } = KV7;
+    const nameSafe = KV7.escapeHtml;
 
     const SLOT_DEFAULTS = [
       { key: 'weapon', label: 'Оружие', fallbackName: 'ПМ-9 (штатное)', fallbackDesc: 'Базовое оружие рейдера' },
@@ -333,204 +326,30 @@
       }
     ];
 
-    let storageAvailable = true;
     let equipMsg = 'Надеть найденное снаряжение можно во вкладке «Рюкзак».';
 
-    const primaryStorage = (() => {
-      try {
-        const testKey = '__kv7_test__';
-        localStorage.setItem(testKey, '1');
-        localStorage.removeItem(testKey);
-        return localStorage;
-      } catch (_) {
-        storageAvailable = false;
-      }
-      try {
-        const testKey = '__kv7_test__';
-        sessionStorage.setItem(testKey, '1');
-        sessionStorage.removeItem(testKey);
-        return sessionStorage;
-      } catch (_) {
-        return null;
-      }
-    })();
+    const ctx = KV7.loadPlayer();
+    const { player, isGuestFallback, currentUsername } = ctx;
 
-    function readJson(key, fallback) {
-      if (!primaryStorage) return fallback;
-      try {
-        const raw = primaryStorage.getItem(key);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return parsed ?? fallback;
-      } catch (_) {
-        storageAvailable = false;
-        return fallback;
-      }
-    }
-
-    function writeJson(key, value) {
-      if (!primaryStorage) return;
-      try {
-        primaryStorage.setItem(key, JSON.stringify(value));
-      } catch (_) {
-        storageAvailable = false;
-      }
-    }
-
-    function readString(key) {
-      if (!primaryStorage) return null;
-      try {
-        return primaryStorage.getItem(key);
-      } catch (_) {
-        storageAvailable = false;
-        return null;
-      }
-    }
-
-    function nameSafe(s) {
-      return String(s ?? '').replace(/[<>&]/g, '');
-    }
-
-    function getSectorBackUrl(tx, ty) {
-      let base = 'game.html';
-      try {
-        const saved = sessionStorage.getItem(SECTOR_PAGE_KEY);
-        if (saved) base = saved;
-      } catch (_) {}
-      try {
-        const url = new URL(base, window.location.href);
-        url.search = `?x=${tx}&y=${ty}`;
-        url.hash = '';
-        return url.toString();
-      } catch (_) {
-        return `game.html?x=${tx}&y=${ty}`;
-      }
-    }
-
-    function findVisibleAnchor(preferredEl) {
-      if (preferredEl && document.contains(preferredEl)) {
-        const r = preferredEl.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) return preferredEl;
-      }
-      const boxes = document.querySelectorAll('fieldset.box');
-      for (const box of boxes) {
-        const r = box.getBoundingClientRect();
-        if (r.top >= 0 && r.top < window.innerHeight) return box;
-      }
-      return null;
-    }
-
-    function runWithStableScroll(fn, preferredAnchor) {
-      const startScrollY = window.scrollY;
-      if (startScrollY <= 2) {
-        fn();
-        if (window.scrollY !== startScrollY) window.scrollTo(0, startScrollY);
-        return;
-      }
-      const anchor = findVisibleAnchor(preferredAnchor);
-      const beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
-      fn();
-      if (anchor && beforeTop !== null && document.contains(anchor)) {
-        const delta = anchor.getBoundingClientRect().top - beforeTop;
-        if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
-      } else if (Math.abs(window.scrollY - startScrollY) >= 1) {
-        window.scrollTo(0, startScrollY);
-      }
-    }
-
-    const currentUsername = readString(CURRENT_USER_KEY);
-    const users = readJson(USERS_KEY, {});
-    const hasRegisteredUser = Boolean(
-      currentUsername &&
-      Object.prototype.hasOwnProperty.call(users, currentUsername) &&
-      users[currentUsername] &&
-      typeof users[currentUsername] === 'object'
-    );
-
-    const isGuestFallback = !hasRegisteredUser;
-    let player = hasRegisteredUser
-      ? users[currentUsername]
-      : readJson(GUEST_KEY, null);
-
-    if (!player || typeof player !== 'object') {
-      player = {
-        username: currentUsername || 'Гость',
-        faction: 'Свободные',
-        hp: 100,
-        maxHp: 100,
-        atk: 15,
-        money: 0,
-        x: 0,
-        y: 0,
-        bag: [],
-        equipment: { weapon: null, armor: null, device: null },
-        skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
-        talents: { pathfinder: false, scavenger: false, keenEye: false },
-        talentPoints: 1,
-        pendingMove: null,
-        pendingSearch: null,
-        lastMsg: DEFAULT_CELL_MSG
-      };
-    }
-
-    if (isGuestFallback) {
-      player.username = currentUsername || player.username || 'Гость';
-      player.faction = player.faction || 'Свободные';
-    }
-
-    player.bag = Array.isArray(player.bag) ? player.bag.slice(0, BAG_CAPACITY) : [];
-    player.maxHp = Number(player.maxHp) || 100;
-    player.hp = Number.isFinite(Number(player.hp)) ? Number(player.hp) : player.maxHp;
-    player.atk = Number(player.atk) || 15;
-    player.money = Number(player.money) || 0;
-
-    if (!player.equipment || typeof player.equipment !== 'object') {
-      player.equipment = { weapon: null, armor: null, device: null };
-    }
-    if (!('weapon' in player.equipment)) player.equipment.weapon = null;
-    if (!('armor' in player.equipment)) player.equipment.armor = null;
-    if (!('device' in player.equipment)) player.equipment.device = null;
-
-    if (!player.skills || typeof player.skills !== 'object') player.skills = {};
-    player.skills.search = Math.max(1, Math.min(MAX_SKILL_LEVEL, Number(player.skills.search) || 1));
-    player.skills.searchXp = Math.max(0, Number(player.skills.searchXp) || 0);
-    player.skills.orient = Math.max(1, Math.min(MAX_SKILL_LEVEL, Number(player.skills.orient) || 1));
-    player.skills.orientXp = Math.max(0, Number(player.skills.orientXp) || 0);
-
-    if (!player.talents || typeof player.talents !== 'object') player.talents = {};
-    player.talents.pathfinder = Boolean(player.talents.pathfinder);
-    player.talents.scavenger = Boolean(player.talents.scavenger);
-    player.talents.keenEye = Boolean(player.talents.keenEye);
-    player.talentPoints = Number.isFinite(Number(player.talentPoints))
-      ? Math.max(0, Number(player.talentPoints))
-      : 1;
-
-    const x = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.x)) ? Number(player.x) : 0));
-    const y = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.y)) ? Number(player.y) : 0));
-    player.x = x;
-    player.y = y;
+    const x = player.x;
+    const y = player.y;
 
     function persistPlayer() {
-      if (!isGuestFallback && currentUsername) {
-        users[currentUsername] = player;
-        writeJson(USERS_KEY, users);
-      } else {
-        writeJson(GUEST_KEY, player);
-      }
+      KV7.savePlayer(ctx);
     }
 
     function unequipSlot(slotKey, anchor) {
       const item = player.equipment[slotKey];
       if (!item || player.hp <= 0) return;
-      if (player.bag.length >= BAG_CAPACITY) {
-        runWithStableScroll(() => {
+      if (player.bag.length >= CONST.BAG_CAPACITY) {
+        KV7.runWithStableScroll(() => {
           equipMsg = 'Рюкзак полон — освободите слот перед снятием снаряжения.';
           render();
         }, anchor);
         return;
       }
 
-      runWithStableScroll(() => {
+      KV7.runWithStableScroll(() => {
         const val = Number(item.val) || 0;
         if (slotKey === 'weapon') {
           player.atk = Math.max(1, player.atk - val);
@@ -547,8 +366,8 @@
     }
 
     function unlockTalent(talentKey, anchor) {
-      if (player.talents[talentKey] || player.talentPoints <= 0) return;
-      runWithStableScroll(() => {
+      if (player.talents[talentKey] || player.talentPoints <= 0 || player.hp <= 0) return;
+      KV7.runWithStableScroll(() => {
         player.talents[talentKey] = true;
         player.talentPoints -= 1;
         persistPlayer();
@@ -557,12 +376,12 @@
     }
 
     function render() {
-      const sectorUrl = getSectorBackUrl(x, y);
-      const storageNote = !storageAvailable ? ' • локальное хранилище ограничено' : '';
+      const sectorUrl = KV7.buildSectorUrl(x, y);
+      const storageNote = !KV7.isStorageAvailable() ? ' • локальное хранилище ограничено' : '';
 
       document.getElementById('faction-badge').textContent = `Фракция: ${player.faction}`;
       document.getElementById('tab-sector').href = sectorUrl;
-      document.getElementById('tab-inventory').textContent = `Рюкзак (${player.bag.length}/${BAG_CAPACITY})`;
+      document.getElementById('tab-inventory').textContent = `Рюкзак (${player.bag.length}/${CONST.BAG_CAPACITY})`;
 
       document.getElementById('player-meta').textContent =
         `Позывной: ${player.username} • Позиция: [${x}, ${y}]${storageNote}`;
@@ -613,15 +432,15 @@
       const s1 = document.createElement('div');
       s1.className = 'row-card';
       s1.innerHTML =
-        `<div><b>Поиск</b> · ур. ${player.skills.search}/${MAX_SKILL_LEVEL}<div class="row-sub">Скорость осмотра: -${searchBonus}%</div></div>` +
-        `<span class="muted" style="margin-top:0;">${player.skills.search >= MAX_SKILL_LEVEL ? 'МАКС' : `${player.skills.searchXp}/${searchReq} оп.`}</span>`;
+        `<div><b>Поиск</b> · ур. ${player.skills.search}/${CONST.MAX_SKILL_LEVEL}<div class="row-sub">Скорость осмотра: -${searchBonus}%</div></div>` +
+        `<span class="muted" style="margin-top:0;">${player.skills.search >= CONST.MAX_SKILL_LEVEL ? 'МАКС' : `${player.skills.searchXp}/${searchReq} оп.`}</span>`;
       skillsList.appendChild(s1);
 
       const s2 = document.createElement('div');
       s2.className = 'row-card';
       s2.innerHTML =
-        `<div><b>Ориентирование</b> · ур. ${player.skills.orient}/${MAX_SKILL_LEVEL}<div class="row-sub">Снижение сложности рельефа: -${orientBonus}%</div></div>` +
-        `<span class="muted" style="margin-top:0;">${player.skills.orient >= MAX_SKILL_LEVEL ? 'МАКС' : `${player.skills.orientXp}/${orientReq} оп.`}</span>`;
+        `<div><b>Ориентирование</b> · ур. ${player.skills.orient}/${CONST.MAX_SKILL_LEVEL}<div class="row-sub">Снижение сложности рельефа: -${orientBonus}%</div></div>` +
+        `<span class="muted" style="margin-top:0;">${player.skills.orient >= CONST.MAX_SKILL_LEVEL ? 'МАКС' : `${player.skills.orientXp}/${orientReq} оп.`}</span>`;
       skillsList.appendChild(s2);
 
       document.getElementById('talent-points-line').innerHTML =
@@ -642,7 +461,7 @@
         btn.type = 'button';
         btn.className = owned ? 'btn btn-sm btn-loot' : 'btn btn-sm btn-gold';
         btn.textContent = owned ? 'Изучен' : 'Изучить (1)';
-        btn.disabled = owned || player.talentPoints <= 0;
+        btn.disabled = owned || player.talentPoints <= 0 || player.hp <= 0;
         btn.onclick = () => unlockTalent(t.key, row.closest('fieldset.box'));
 
         row.appendChild(info);
@@ -654,7 +473,7 @@
     const profileLink = document.querySelector('.top-bar a');
     if (profileLink) {
       profileLink.addEventListener('click', () => {
-        try { sessionStorage.removeItem(SCROLL_KEY); } catch (_) {}
+        try { sessionStorage.removeItem(KEYS.SCROLL); } catch (_) {}
       });
     }
 
