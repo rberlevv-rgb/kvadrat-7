@@ -268,6 +268,16 @@
       font-weight: 700;
     }
 
+    .mcell.adj {
+      border-color: rgba(217, 184, 108, 0.55);
+      color: var(--text);
+    }
+
+    .mcell.locked {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
     .radio-log {
       max-height: 120px;
       overflow-y: auto;
@@ -419,6 +429,10 @@
       return String(s ?? '').replace(/[<>&]/g, '');
     }
 
+    function isAdjacentOrSame(nx, ny, cx, cy) {
+      return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
+    }
+
     const currentUsername = (() => {
       try { return localStorage.getItem(CURRENT_USER_KEY); }
       catch (_) { storageAvailable = false; return null; }
@@ -453,14 +467,37 @@
       player.lastMsg = 'Сирена затихла. Вы в секторе КВАДРАТ-7.';
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const rawX = parseInt(params.get('x') ?? String(player.x ?? 0), 10);
-    const rawY = parseInt(params.get('y') ?? String(player.y ?? 0), 10);
-    const x = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(rawX) ? rawX : 0));
-    const y = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(rawY) ? rawY : 0));
+    const baseX = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.x)) ? Number(player.x) : 0));
+    const baseY = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.y)) ? Number(player.y) : 0));
 
-    player.x = x;
-    player.y = y;
+    const params = new URLSearchParams(window.location.search);
+    const hasParamX = params.has('x');
+    const hasParamY = params.has('y');
+    const rawX = parseInt(params.get('x') ?? String(baseX), 10);
+    const rawY = parseInt(params.get('y') ?? String(baseY), 10);
+    const clampedX = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(rawX) ? rawX : baseX));
+    const clampedY = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(rawY) ? rawY : baseY));
+
+    let x = baseX;
+    let y = baseY;
+
+    if ((hasParamX || hasParamY) && !isAdjacentOrSame(clampedX, clampedY, baseX, baseY)) {
+      player.lastMsg = `Переход в [${clampedX}, ${clampedY}] заблокирован: можно идти только на соседнюю клетку.`;
+      player.x = baseX;
+      player.y = baseY;
+      if (!isGuestFallback && currentUsername) {
+        users[currentUsername] = player;
+        writeJson(USERS_KEY, users);
+      }
+      if (window.location.search !== `?x=${baseX}&y=${baseY}`) {
+        window.location.replace(`game.html?x=${baseX}&y=${baseY}`);
+      }
+    } else {
+      x = clampedX;
+      y = clampedY;
+      player.x = x;
+      player.y = y;
+    }
 
     const cells = readJson(CELLS_KEY, {});
     const cellKey = `${x},${y}`;
@@ -702,6 +739,8 @@
           el.style.pointerEvents = 'none';
           el.href = '#';
         } else {
+          el.style.opacity = '';
+          el.style.pointerEvents = '';
           el.href = `game.html?x=${nx}&y=${ny}`;
         }
       };
@@ -715,11 +754,22 @@
       mapEl.innerHTML = '';
       for (let my = 0; my < MAP_SIZE; my++) {
         for (let mx = 0; mx < MAP_SIZE; mx++) {
-          const a = document.createElement('a');
-          a.className = 'mcell' + (mx === x && my === y ? ' active' : '');
-          a.href = `game.html?x=${mx}&y=${my}`;
-          a.textContent = mx === x && my === y ? 'Я' : `${mx},${my}`;
-          mapEl.appendChild(a);
+          const isCurrent = mx === x && my === y;
+          const isAdj = !isCurrent && isAdjacentOrSame(mx, my, x, y);
+
+          if (isCurrent || isAdj) {
+            const a = document.createElement('a');
+            a.className = 'mcell' + (isCurrent ? ' active' : ' adj');
+            a.href = `game.html?x=${mx}&y=${my}`;
+            a.textContent = isCurrent ? 'Я' : `${mx},${my}`;
+            mapEl.appendChild(a);
+          } else {
+            const span = document.createElement('span');
+            span.className = 'mcell locked';
+            span.textContent = `${mx},${my}`;
+            span.setAttribute('aria-disabled', 'true');
+            mapEl.appendChild(span);
+          }
         }
       }
     }
