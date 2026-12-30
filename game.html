@@ -270,10 +270,17 @@
     }
 
     .mcell.adj,
-    .mcell.locked,
+    .mcell.locked {
+      background: transparent;
+      border: none;
+    }
+
+    /* ⚠️ oob-клетки скрыты — сетка визуально заканчивается на последней доступной */
     .mcell.oob {
       background: transparent;
       border: none;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .mcell.active {
