@@ -1,10 +1,12 @@
-// auth.js — регистрация, вход, выход, проверка сессии, прогресс игрока (Turso / async)
+// auth.js — регистрация, вход, выход, сессия, прогресс, game-ticket (Turso / async)
 const crypto = require('node:crypto');
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const { db } = require('./db');
 
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 const COOKIE_NAME = 'sid';
+const GAME_JWT_SECRET = process.env.GAME_JWT_SECRET || 'dev-secret-change-me';
 
 const COOKIE_OPTS = {
   httpOnly: true,
@@ -144,7 +146,6 @@ function makeAuthRouter() {
     res.json({ id: req.user.id, email: req.user.email, displayName: req.user.display_name });
   });
 
-  // ---------- Прогресс игрока ----------
   router.get('/api/player', requireSession, async (req, res) => {
     try {
       const r = await db.execute({
@@ -206,7 +207,21 @@ function makeAuthRouter() {
     }
   });
 
+  router.post('/api/game-ticket', requireSession, (req, res) => {
+    try {
+      const ticket = jwt.sign(
+        { sub: req.user.id },
+        GAME_JWT_SECRET,
+        { expiresIn: '60s' }
+      );
+      res.json({ ticket, expiresIn: 60 });
+    } catch (e) {
+      console.error('[game-ticket]', e);
+      res.status(500).json({ error: 'server_error' });
+    }
+  });
+
   return router;
 }
 
-module.exports = { makeAuthRouter, requireSession, getUserBySession, COOKIE_NAME };
+module.exports = { makeAuthRouter, requireSession, getUserBySession, COOKIE_NAME, GAME_JWT_SECRET };
