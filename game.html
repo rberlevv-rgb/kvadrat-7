@@ -300,7 +300,6 @@
       100% { opacity: 1; transform: scale(1.08); }
     }
 
-    /* Тактическая панель управления игроком */
     .fixed-nav {
       position: fixed;
       left: 50%;
@@ -499,7 +498,6 @@
 
   <div class="wrap">
 
-
     <fieldset class="box">
       <legend id="sector-legend">Сектор</legend>
       <div class="meta" id="loc-info">Загрузка сектора...</div>
@@ -558,33 +556,45 @@
     </div>
   </div>
 
+  <script src="common.js"></script>
   <script>
-    const USERS_KEY = 'kvadrat7_users_v1';
-    const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
-    const GUEST_KEY = 'kvadrat7_guest_v1';
-    const CELLS_KEY = 'kvadrat7_cells_v1';
-    const RADIO_KEY = 'kvadrat7_radio_v1';
-    const FLASH_KEY = 'kvadrat7_flash_v1';
-    const FLASH_SEEN_KEY = 'kvadrat7_flash_seen_v1';
-    const SCROLL_KEY = 'kvadrat7_scroll_v1';
-    const SECTOR_PAGE_KEY = 'kvadrat7_sector_page_v1';
-    const DEFAULT_CELL_MSG = 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.';
+    const USERS_KEY = KV7.KEYS.USERS;
+    const CURRENT_USER_KEY = KV7.KEYS.CURRENT_USER;
+    const GUEST_KEY = KV7.KEYS.GUEST;
+    const CELLS_KEY = KV7.KEYS.CELLS;
+    const RADIO_KEY = KV7.KEYS.RADIO;
+    const FLASH_KEY = KV7.KEYS.FLASH;
+    const FLASH_SEEN_KEY = KV7.KEYS.FLASH_SEEN;
+    const SCROLL_KEY = KV7.KEYS.SCROLL;
+    const SECTOR_PAGE_KEY = KV7.KEYS.SECTOR_PAGE;
+    const DEFAULT_CELL_MSG = KV7.CONST.DEFAULT_CELL_MSG;
 
-    const MAP_SIZE = 100;
-    const RADAR_RADIUS = 2; // 5x5 вокруг игрока
-    const BAG_CAPACITY = 12;
-    const SPAWN_INTERVAL_MS = 30000;
-    const MOVE_TICK_MS = 80;
-    const REGION_STEP = 6;
-    const MAX_SKILL_LEVEL = 10;
+    const MAP_SIZE = KV7.CONST.MAP_SIZE;
+    const RADAR_RADIUS = KV7.CONST.RADAR_RADIUS;
+    const BAG_CAPACITY = KV7.CONST.BAG_CAPACITY;
+    const SPAWN_INTERVAL_MS = KV7.CONST.SPAWN_INTERVAL_MS;
+    const MOVE_TICK_MS = KV7.CONST.MOVE_TICK_MS;
+    const REGION_STEP = KV7.CONST.REGION_STEP;
+    const MAX_SKILL_LEVEL = KV7.CONST.MAX_SKILL_LEVEL;
 
-    function rememberSectorPage() {
-      try {
-        const base = window.location.href.split('?')[0].split('#')[0];
-        sessionStorage.setItem(SECTOR_PAGE_KEY, base);
-      } catch (_) {}
-    }
-    rememberSectorPage();
+    const readJson = KV7.readJson;
+    const writeJson = KV7.writeJson;
+    const readString = KV7.readString;
+
+    const nameSafe = KV7.escapeHtml;
+    const isAdjacentOrSame = KV7.isAdjacentOrSame;
+
+    const buildPageUrl = KV7.buildSectorUrl;
+    const saveScrollPosition = KV7.saveScrollPosition;
+    const restoreScrollPosition = KV7.restoreScrollPosition;
+    const findVisibleAnchor = KV7.findVisibleAnchor;
+    const runWithStableScroll = KV7.runWithStableScroll;
+
+    const setFlashMessage = KV7.setFlashMessage;
+    const consumeFlashMessage = KV7.consumeFlashMessage;
+    const clearFlashMessage = KV7.clearFlashMessage;
+
+    KV7.rememberSectorPage();
 
     const STALKER_ICON_SVG = `
       <svg class="stalker-icon" viewBox="0 0 32 32" aria-label="Сталкер" role="img">
@@ -660,10 +670,10 @@
 
     const BIOME_WEIGHTED_INDICES = [0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
 
-    const BAG_ITEM_PENALTY_MS = 150;
+    const BAG_ITEM_PENALTY_MS = KV7.CONST.BAG_ITEM_PENALTY_MS;
     const MAX_TERRAIN_MS = Math.max(...BIOME_GROUPS.map((b) => b.terrainMs));
     const MAX_MOVE_DURATION_MS = MAX_TERRAIN_MS + BAG_CAPACITY * BAG_ITEM_PENALTY_MS;
-    const MAX_SEARCH_DURATION_MS = 5000;
+    const MAX_SEARCH_DURATION_MS = KV7.CONST.MAX_SEARCH_DURATION_MS;
 
     function hash2D(a, b, salt = 0) {
       let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(salt, 1442695041)) | 0;
@@ -1524,291 +1534,31 @@
       return { ...weightedPool[Math.floor(Math.random() * weightedPool.length)] };
     }
 
-    let storageAvailable = true;
     let currentLogMsg = DEFAULT_CELL_MSG;
     let moveTimerId = null;
     let searchTimerId = null;
     let cooldownTimerId = null;
 
-    const primaryStorage = (() => {
-      try {
-        const testKey = '__kv7_test__';
-        localStorage.setItem(testKey, '1');
-        localStorage.removeItem(testKey);
-        return localStorage;
-      } catch (_) {
-        storageAvailable = false;
-      }
-      try {
-        const testKey = '__kv7_test__';
-        sessionStorage.setItem(testKey, '1');
-        sessionStorage.removeItem(testKey);
-        return sessionStorage;
-      } catch (_) {
-        return null;
-      }
-    })();
+    const ctx = KV7.loadPlayer();
+    const { player, users, currentUsername, isGuestFallback } = ctx;
 
-    function readJson(key, fallback) {
-      if (!primaryStorage) return fallback;
-      try {
-        const raw = primaryStorage.getItem(key);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return parsed ?? fallback;
-      } catch (_) {
-        storageAvailable = false;
-        return fallback;
-      }
-    }
-
-    function writeJson(key, value) {
-      if (!primaryStorage) return;
-      try {
-        primaryStorage.setItem(key, JSON.stringify(value));
-      } catch (_) {
-        storageAvailable = false;
-      }
-    }
-
-    function readString(key) {
-      if (!primaryStorage) return null;
-      try {
-        return primaryStorage.getItem(key);
-      } catch (_) {
-        storageAvailable = false;
-        return null;
-      }
-    }
-
-    function buildPageUrl(tx, ty) {
-      const url = new URL(window.location.href);
-      url.search = `?x=${tx}&y=${ty}`;
-      url.hash = '';
-      return url.toString();
-    }
-
-    function saveScrollPosition() {
-      try {
-        sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY || 0)));
-      } catch (_) {}
-    }
-
-    function restoreScrollPosition() {
-      try {
-        const raw = sessionStorage.getItem(SCROLL_KEY);
-        if (raw === null) return;
-        const saved = Number(raw);
-        if (Number.isFinite(saved) && saved >= 0) {
-          window.scrollTo(0, saved);
-        }
-      } catch (_) {}
-    }
-
-    function findVisibleAnchor(preferredEl) {
-      if (preferredEl && document.contains(preferredEl)) {
-        const r = preferredEl.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) {
-          return preferredEl;
-        }
-      }
-      const boxes = document.querySelectorAll('fieldset.box');
-      for (const box of boxes) {
-        const r = box.getBoundingClientRect();
-        if (r.top >= 0 && r.top < window.innerHeight) {
-          return box;
-        }
-      }
-      for (const box of boxes) {
-        const r = box.getBoundingClientRect();
-        if (r.bottom > 24 && r.top < window.innerHeight) {
-          return box;
-        }
-      }
-      return null;
-    }
-
-    function runWithStableScroll(fn, preferredAnchor) {
-      const startScrollY = window.scrollY;
-      if (startScrollY <= 2) {
-        fn();
-        if (window.scrollY !== startScrollY) {
-          window.scrollTo(0, startScrollY);
-        }
-        saveScrollPosition();
-        return;
-      }
-
-      const anchor = findVisibleAnchor(preferredAnchor);
-      const beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
-
-      fn();
-
-      if (anchor && beforeTop !== null && document.contains(anchor)) {
-        const afterTop = anchor.getBoundingClientRect().top;
-        const delta = afterTop - beforeTop;
-        if (Math.abs(delta) >= 1) {
-          window.scrollBy(0, delta);
-        }
-      } else if (Math.abs(window.scrollY - startScrollY) >= 1) {
-        window.scrollTo(0, startScrollY);
-      }
-      saveScrollPosition();
-    }
-
-    function makeFlashId() {
-      return `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    }
-
-    function setFlashMessage(text) {
-      if (!text) return;
-      try {
-        sessionStorage.setItem(FLASH_KEY, JSON.stringify({ id: makeFlashId(), text }));
-      } catch (_) {}
-    }
-
-    function consumeFlashMessage() {
-      try {
-        const raw = sessionStorage.getItem(FLASH_KEY);
-        sessionStorage.removeItem(FLASH_KEY);
-        if (!raw) return '';
-        const data = JSON.parse(raw);
-        if (!data || !data.text) return '';
-        const seen = sessionStorage.getItem(FLASH_SEEN_KEY);
-        if (data.id && seen === data.id) return '';
-        if (data.id) sessionStorage.setItem(FLASH_SEEN_KEY, data.id);
-        return String(data.text);
-      } catch (_) {
-        return '';
-      }
-    }
-
-    function clearFlashMessage() {
-      try {
-        sessionStorage.removeItem(FLASH_KEY);
-        sessionStorage.removeItem(FLASH_SEEN_KEY);
-      } catch (_) {}
-    }
-
-    function nameSafe(s) {
-      return String(s ?? '').replace(/[<>&]/g, '');
-    }
-
-    function isAdjacentOrSame(nx, ny, cx, cy) {
-      return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
-    }
-
-    const currentUsername = readString(CURRENT_USER_KEY);
-    const users = readJson(USERS_KEY, {});
-    const hasRegisteredUser = Boolean(
-      currentUsername &&
-      Object.prototype.hasOwnProperty.call(users, currentUsername) &&
-      users[currentUsername] &&
-      typeof users[currentUsername] === 'object'
-    );
-
-    const isGuestFallback = !hasRegisteredUser;
-    let player = hasRegisteredUser
-      ? users[currentUsername]
-      : readJson(GUEST_KEY, null);
-
-    if (!player || typeof player !== 'object') {
-      player = {
-        username: currentUsername || 'Гость',
-        faction: 'Свободные',
-        hp: 100,
-        maxHp: 100,
-        atk: 15,
-        money: 0,
-        x: 0,
-        y: 0,
-        bag: [],
-        equipment: { weapon: null, armor: null, device: null },
-        skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
-        talents: { pathfinder: false, scavenger: false, keenEye: false },
-        talentPoints: 1,
-        pendingMove: null,
-        pendingSearch: null,
-        lastMsg: DEFAULT_CELL_MSG
-      };
-    }
-
-    if (isGuestFallback) {
-      player.username = currentUsername || player.username || 'Гость';
-      player.faction = player.faction || 'Свободные';
-    }
-
-    player.bag = Array.isArray(player.bag) ? player.bag.slice(0, BAG_CAPACITY) : [];
-    player.maxHp = Number(player.maxHp) || 100;
-    player.hp = Number.isFinite(Number(player.hp)) ? Number(player.hp) : player.maxHp;
-    player.atk = Number(player.atk) || 15;
-    player.money = Number(player.money) || 0;
-    player.lastMsg = DEFAULT_CELL_MSG;
-
-    if (!player.equipment || typeof player.equipment !== 'object') {
-      player.equipment = { weapon: null, armor: null, device: null };
-    }
-    if (!('weapon' in player.equipment)) player.equipment.weapon = null;
-    if (!('armor' in player.equipment)) player.equipment.armor = null;
-    if (!('device' in player.equipment)) player.equipment.device = null;
-
-    if (!player.skills || typeof player.skills !== 'object') player.skills = {};
-    player.skills.search = Math.max(1, Math.min(MAX_SKILL_LEVEL, Number(player.skills.search) || 1));
-    player.skills.searchXp = Math.max(0, Number(player.skills.searchXp) || 0);
-    player.skills.orient = Math.max(1, Math.min(MAX_SKILL_LEVEL, Number(player.skills.orient) || 1));
-    player.skills.orientXp = Math.max(0, Number(player.skills.orientXp) || 0);
-
-    if (!player.talents || typeof player.talents !== 'object') player.talents = {};
-    player.talents.pathfinder = Boolean(player.talents.pathfinder);
-    player.talents.scavenger = Boolean(player.talents.scavenger);
-    player.talents.keenEye = Boolean(player.talents.keenEye);
-    player.talentPoints = Number.isFinite(Number(player.talentPoints))
-      ? Math.max(0, Number(player.talentPoints))
-      : 1;
-
-    let baseX = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.x)) ? Number(player.x) : 0));
-    let baseY = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.y)) ? Number(player.y) : 0));
+    let baseX = player.x;
+    let baseY = player.y;
 
     function getValidPendingMove(originX, originY) {
-      const pm = player.pendingMove;
-      if (!pm || typeof pm !== 'object') return null;
-      const toX = Number(pm.toX);
-      const toY = Number(pm.toY);
-      const startedAt = Number(pm.startedAt);
-      const endsAt = Number(pm.endsAt);
-      if (
-        !Number.isInteger(toX) || !Number.isInteger(toY) ||
-        toX < 0 || toY < 0 || toX >= MAP_SIZE || toY >= MAP_SIZE ||
-        !Number.isFinite(startedAt) || !Number.isFinite(endsAt) ||
-        endsAt <= startedAt ||
-        endsAt - startedAt > MAX_MOVE_DURATION_MS + 1000 ||
-        endsAt - Date.now() > MAX_MOVE_DURATION_MS + 1000
-      ) {
-        return null;
-      }
-      if (!isAdjacentOrSame(toX, toY, originX, originY) || (toX === originX && toY === originY)) {
-        return null;
-      }
-      return { toX, toY, startedAt, endsAt };
+      return KV7.getValidPendingMove(player, originX, originY);
     }
 
     function getValidPendingSearch(curX, curY) {
-      const ps = player.pendingSearch;
-      if (!ps || typeof ps !== 'object') return null;
-      const sx = Number(ps.x);
-      const sy = Number(ps.y);
-      const startedAt = Number(ps.startedAt);
-      const endsAt = Number(ps.endsAt);
-      if (
-        sx !== curX || sy !== curY ||
-        !Number.isFinite(startedAt) || !Number.isFinite(endsAt) ||
-        endsAt <= startedAt ||
-        endsAt - startedAt > MAX_SEARCH_DURATION_MS + 1000 ||
-        endsAt - Date.now() > MAX_SEARCH_DURATION_MS + 1000
-      ) {
-        return null;
-      }
-      return { x: sx, y: sy, startedAt, endsAt };
+      return KV7.getValidPendingSearch(player, curX, curY);
+    }
+
+    function grantSkillXp(kind, amount) {
+      return KV7.grantSkillXp(player, kind, amount);
+    }
+
+    function persistOnly() {
+      KV7.savePlayer(ctx, { cells });
     }
 
     let x = baseX;
@@ -1818,15 +1568,15 @@
     const restoredMove = player.hp > 0 ? getValidPendingMove(baseX, baseY) : null;
 
     if (restoredMove && Date.now() >= restoredMove.endsAt) {
-      baseX = restoredMove.toX;
-      baseY = restoredMove.toY;
+      const res = KV7.finalizeMoveIfDue(player, Date.now());
+      baseX = player.x;
+      baseY = player.y;
       x = baseX;
       y = baseY;
-      player.x = x;
-      player.y = y;
-      player.pendingMove = null;
       player.pendingSearch = null;
-      currentLogMsg = `Прибыл в ${getSectorInfo(x, y).name} [${x}, ${y}]. Нажмите «Осмотреться».`;
+      currentLogMsg = `Прибыл в ${getSectorInfo(x, y).name} [${x}, ${y}].` +
+        (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '') +
+        ` Нажмите «Осмотреться».`;
       if (window.location.search !== `?x=${x}&y=${y}`) {
         try {
           history.replaceState(null, '', buildPageUrl(x, y));
@@ -1900,45 +1650,6 @@
       if (!c) return true;
       const last = Number(c.lastSpawn) || 0;
       return Date.now() - last >= SPAWN_INTERVAL_MS;
-    }
-
-    function grantSkillXp(kind, amount) {
-      if (kind === 'search') {
-        if (player.skills.search >= MAX_SKILL_LEVEL) return false;
-        player.skills.searchXp += amount;
-        const req = player.skills.search * 3;
-        if (player.skills.searchXp >= req) {
-          player.skills.searchXp -= req;
-          player.skills.search += 1;
-          player.talentPoints += 1;
-          return true;
-        }
-        return false;
-      }
-      if (kind === 'orient') {
-        if (player.skills.orient >= MAX_SKILL_LEVEL) return false;
-        player.skills.orientXp += amount;
-        const req = player.skills.orient * 5;
-        if (player.skills.orientXp >= req) {
-          player.skills.orientXp -= req;
-          player.skills.orient += 1;
-          player.talentPoints += 1;
-          return true;
-        }
-        return false;
-      }
-      return false;
-    }
-
-    function persistOnly() {
-      player.lastMsg = DEFAULT_CELL_MSG;
-      if (!isGuestFallback && currentUsername) {
-        users[currentUsername] = player;
-        writeJson(USERS_KEY, users);
-      } else {
-        writeJson(GUEST_KEY, player);
-      }
-      writeJson(CELLS_KEY, cells);
     }
 
     function applyAction(msg, preferredAnchor) {
@@ -2030,18 +1741,15 @@
         return;
       }
       clearMoveTimer();
-      player.pendingMove = null;
 
       runWithStableScroll(() => {
-        x = pm.toX;
-        y = pm.toY;
-        player.x = x;
-        player.y = y;
+        const res = KV7.finalizeMoveIfDue(player, Date.now());
+        x = player.x;
+        y = player.y;
         cell = getCellRecord(x, y);
-        const leveledOrient = grantSkillXp('orient', 1);
         const sector = getSectorInfo(x, y);
         currentLogMsg = `Прибыл в ${sector.name} [${x}, ${y}].` +
-          (leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '');
+          (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '');
         persistOnly();
         try {
           history.replaceState(null, '', buildPageUrl(x, y));
@@ -2204,10 +1912,15 @@
       writeJson(RADIO_KEY, list.slice(-30));
     }
 
+    let lastRadioSignature = '';
     function renderRadio() {
       const list = readJson(RADIO_KEY, [
         { author: 'Пост-3', text: 'Сектор КВАДРАТ-7 открыт. Берегите Осколки.' }
       ]);
+      const sig = list.map((e) => `${e.author}\u0000${e.text}`).join('\u0001');
+      if (sig === lastRadioSignature) return;
+      lastRadioSignature = sig;
+
       const box = document.getElementById('radio-log');
       box.innerHTML = '';
       list.forEach((entry) => {
@@ -2219,17 +1932,33 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    let cooldownCellKey = '';
     function ensureCooldownWatcher() {
+      const cellKey = cell ? `${x},${y}` : '';
+      const needWatcher = cell && !canSearchCell(cell) && !getActiveSearch() && !getActiveMove();
+
+      if (!needWatcher) {
+        if (cooldownTimerId !== null) {
+          clearInterval(cooldownTimerId);
+          cooldownTimerId = null;
+        }
+        cooldownCellKey = '';
+        return;
+      }
+
+      if (cooldownTimerId !== null && cooldownCellKey === cellKey) return;
+
       if (cooldownTimerId !== null) {
         clearInterval(cooldownTimerId);
         cooldownTimerId = null;
       }
-      if (!cell || canSearchCell(cell) || getActiveSearch() || getActiveMove()) return;
+      cooldownCellKey = cellKey;
 
       cooldownTimerId = setInterval(() => {
         if (!cell || getActiveSearch() || getActiveMove()) {
           clearInterval(cooldownTimerId);
           cooldownTimerId = null;
+          cooldownCellKey = '';
           return;
         }
         const leftSec = Math.max(0, Math.ceil((SPAWN_INTERVAL_MS - (Date.now() - cell.lastSpawn)) / 1000));
@@ -2237,6 +1966,7 @@
         if (leftSec <= 0) {
           clearInterval(cooldownTimerId);
           cooldownTimerId = null;
+          cooldownCellKey = '';
           render();
         } else if (timerEl) {
           timerEl.textContent = `Повторный осмотр сектора через ${leftSec} сек.`;
@@ -2255,7 +1985,7 @@
       const terrainSec = (sector.terrainMs / 1000).toFixed(1);
       const searchDetails = getSearchTimeDetails(x, y);
       const searchSecText = (searchDetails.totalMs / 1000).toFixed(1);
-      const storageNote = !storageAvailable ? ' • локальное хранилище ограничено' : '';
+      const storageNote = !KV7.isStorageAvailable() ? ' • локальное хранилище ограничено' : '';
 
       document.getElementById('nav-link-bag').textContent = `🎒 Рюкзак ${player.bag.length}/${BAG_CAPACITY}`;
       document.getElementById('sector-legend').textContent = `${sector.name} [${x}, ${y}]`;
@@ -2484,9 +2214,9 @@
     }
 
     const saveBeforeLeave = () => {
-      rememberSectorPage();
+      KV7.rememberSectorPage();
       persistOnly();
-      saveScrollPosition();
+      KV7.saveScrollPosition();
     };
     document.getElementById('nav-link-bag').addEventListener('click', saveBeforeLeave);
     document.getElementById('nav-link-player').addEventListener('click', saveBeforeLeave);
@@ -2513,11 +2243,11 @@
       scrollSaveScheduled = true;
       requestAnimationFrame(() => {
         scrollSaveScheduled = false;
-        saveScrollPosition();
+        KV7.saveScrollPosition();
       });
     }, { passive: true });
 
-    window.addEventListener('pagehide', saveScrollPosition);
+    window.addEventListener('pagehide', KV7.saveScrollPosition);
     window.addEventListener('resize', () => {
       cachedMapKey = '';
       if (!radarAnim) drawRadarCanvas(0, 0);
