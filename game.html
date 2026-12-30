@@ -481,6 +481,7 @@
     const RADIO_KEY = 'kvadrat7_radio_v1';
     const FLASH_KEY = 'kvadrat7_flash_v1';
     const FLASH_SEEN_KEY = 'kvadrat7_flash_seen_v1';
+    const SCROLL_KEY = 'kvadrat7_scroll_v1';
     const DEFAULT_CELL_MSG = 'Сирена затихла. Вы в секторе КВАДРАТ-7.';
 
     const MAP_SIZE = 100;
@@ -581,6 +582,74 @@
       url.search = `?x=${tx}&y=${ty}`;
       url.hash = '';
       return url.toString();
+    }
+
+    function saveScrollPosition() {
+      try {
+        sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY || 0)));
+      } catch (_) {}
+    }
+
+    function restoreScrollPosition() {
+      try {
+        const raw = sessionStorage.getItem(SCROLL_KEY);
+        if (raw === null) return;
+        const saved = Number(raw);
+        if (Number.isFinite(saved) && saved >= 0) {
+          window.scrollTo(0, saved);
+        }
+      } catch (_) {}
+    }
+
+    function findVisibleAnchor(preferredEl) {
+      if (preferredEl && document.contains(preferredEl)) {
+        const r = preferredEl.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) {
+          return preferredEl;
+        }
+      }
+      const boxes = document.querySelectorAll('fieldset.box');
+      for (const box of boxes) {
+        const r = box.getBoundingClientRect();
+        if (r.top >= 0 && r.top < window.innerHeight) {
+          return box;
+        }
+      }
+      for (const box of boxes) {
+        const r = box.getBoundingClientRect();
+        if (r.bottom > 24 && r.top < window.innerHeight) {
+          return box;
+        }
+      }
+      return null;
+    }
+
+    function runWithStableScroll(fn, preferredAnchor) {
+      const startScrollY = window.scrollY;
+      if (startScrollY <= 2) {
+        fn();
+        if (window.scrollY !== startScrollY) {
+          window.scrollTo(0, startScrollY);
+        }
+        saveScrollPosition();
+        return;
+      }
+
+      const anchor = findVisibleAnchor(preferredAnchor);
+      const beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
+
+      fn();
+
+      if (anchor && beforeTop !== null && document.contains(anchor)) {
+        const afterTop = anchor.getBoundingClientRect().top;
+        const delta = afterTop - beforeTop;
+        if (Math.abs(delta) >= 1) {
+          window.scrollBy(0, delta);
+        }
+      } else if (Math.abs(window.scrollY - startScrollY) >= 1) {
+        window.scrollTo(0, startScrollY);
+      }
+      saveScrollPosition();
     }
 
     function makeFlashId() {
@@ -749,29 +818,44 @@
       writeJson(CELLS_KEY, cells);
     }
 
-    function applyAction(msg) {
-      currentLogMsg = msg || DEFAULT_CELL_MSG;
-      persistOnly();
-      render();
+    function applyAction(msg, preferredAnchor) {
+      runWithStableScroll(() => {
+        currentLogMsg = msg || DEFAULT_CELL_MSG;
+        persistOnly();
+        render();
+      }, preferredAnchor);
     }
 
     function moveTo(targetX, targetY) {
       if (targetX < 0 || targetY < 0 || targetX >= MAP_SIZE || targetY >= MAP_SIZE) return;
       if (!isAdjacentOrSame(targetX, targetY, x, y)) return;
 
-      clearFlashMessage();
-      player.x = targetX;
-      player.y = targetY;
-      persistOnly();
-      window.location.href = buildPageUrl(targetX, targetY);
+      runWithStableScroll(() => {
+        clearFlashMessage();
+        x = targetX;
+        y = targetY;
+        player.x = targetX;
+        player.y = targetY;
+        currentLogMsg = DEFAULT_CELL_MSG;
+        cell = ensureCellSpawn(x, y);
+        persistOnly();
+        try {
+          history.replaceState(null, '', buildPageUrl(x, y));
+        } catch (_) {}
+        render();
+      });
     }
 
     function stayAndRefresh() {
-      clearFlashMessage();
-      player.x = x;
-      player.y = y;
-      persistOnly();
-      window.location.reload();
+      runWithStableScroll(() => {
+        clearFlashMessage();
+        player.x = x;
+        player.y = y;
+        currentLogMsg = DEFAULT_CELL_MSG;
+        cell = ensureCellSpawn(x, y);
+        persistOnly();
+        render();
+      });
     }
 
     function pushRadio(author, text) {
@@ -782,7 +866,7 @@
       writeJson(RADIO_KEY, list.slice(-30));
     }
 
-    function useBagItem(idx) {
+    function useBagItem(idx, anchor) {
       const item = player.bag[idx];
       if (!item || player.hp <= 0) return;
 
@@ -790,28 +874,28 @@
         const before = player.hp;
         player.hp = Math.min(player.maxHp, player.hp + item.val);
         player.bag.splice(idx, 1);
-        applyAction(`Использовал ${item.name} (+${player.hp - before} HP).`);
+        applyAction(`Использовал ${item.name} (+${player.hp - before} HP).`, anchor);
       } else if (item.type === 'money') {
         player.money += item.val;
         player.bag.splice(idx, 1);
-        applyAction(`Обналичил ${item.name} (+${item.val} ◈).`);
+        applyAction(`Обналичил ${item.name} (+${item.val} ◈).`, anchor);
       } else if (item.type === 'atk') {
         player.atk += item.val;
         player.bag.splice(idx, 1);
-        applyAction(`Усилил оружие: ${item.name} (+${item.val} к урону).`);
+        applyAction(`Усилил оружие: ${item.name} (+${item.val} к урону).`, anchor);
       }
     }
 
-    function dropBagItem(idx) {
+    function dropBagItem(idx, anchor) {
       const item = player.bag[idx];
       if (!item) return;
       if (cell.loot) {
-        applyAction('На клетке уже есть предмет — сначала поднимите его.');
+        applyAction('На клетке уже есть предмет — сначала поднимите его.', anchor);
         return;
       }
       player.bag.splice(idx, 1);
       cell.loot = item;
-      applyAction(`Выбросил ${item.name} на клетку.`);
+      applyAction(`Выбросил ${item.name} на клетку.`, anchor);
     }
 
     function renderBag() {
@@ -842,12 +926,12 @@
         btnUse.className = 'btn btn-sm btn-loot';
         btnUse.textContent = 'Использовать';
         btnUse.disabled = player.hp <= 0;
-        btnUse.onclick = () => useBagItem(idx);
+        btnUse.onclick = () => useBagItem(idx, row.closest('fieldset.box'));
 
         const btnDrop = document.createElement('button');
         btnDrop.className = 'btn btn-sm';
         btnDrop.textContent = 'Выбросить';
-        btnDrop.onclick = () => dropBagItem(idx);
+        btnDrop.onclick = () => dropBagItem(idx, row.closest('fieldset.box'));
 
         actions.appendChild(btnUse);
         actions.appendChild(btnDrop);
@@ -896,12 +980,21 @@
         btnRevive.className = 'btn btn-danger';
         btnRevive.textContent = 'Возродиться на периметре [0,0]';
         btnRevive.onclick = () => {
-          player.hp = player.maxHp;
-          player.x = 0;
-          player.y = 0;
-          setFlashMessage('Медики периметра вернули вас в строй.');
-          persistOnly();
-          window.location.href = buildPageUrl(0, 0);
+          const anchor = dead.closest('fieldset.box');
+          runWithStableScroll(() => {
+            player.hp = player.maxHp;
+            x = 0;
+            y = 0;
+            player.x = 0;
+            player.y = 0;
+            currentLogMsg = 'Медики периметра вернули вас в строй.';
+            cell = ensureCellSpawn(0, 0);
+            persistOnly();
+            try {
+              history.replaceState(null, '', buildPageUrl(0, 0));
+            } catch (_) {}
+            render();
+          }, anchor);
         };
         dead.appendChild(btnRevive);
         box.appendChild(dead);
@@ -915,6 +1008,7 @@
           btnAtk.className = 'btn btn-danger';
           btnAtk.textContent = 'Атаковать';
           btnAtk.onclick = () => {
+            const anchor = div.closest('fieldset.box');
             m.hp -= player.atk;
             if (m.hp <= 0) {
               const name = m.name;
@@ -922,11 +1016,10 @@
               cell.monster = null;
               player.money += reward;
               pushRadio('Система', `${player.username} зачистил клетку [${x},${y}] от «${name}».`);
-              renderRadio();
-              applyAction(`Цель устранена: ${name} (+${reward} ◈).`);
+              applyAction(`Цель устранена: ${name} (+${reward} ◈).`, anchor);
             } else {
               player.hp = Math.max(0, player.hp - m.atk);
-              applyAction(`Удар по ${nameSafe(m.name)} (-${player.atk}). В ответ получено -${m.atk} HP.`);
+              applyAction(`Удар по ${nameSafe(m.name)} (-${player.atk}). В ответ получено -${m.atk} HP.`, anchor);
             }
           };
           div.appendChild(btnAtk);
@@ -942,14 +1035,15 @@
           btnTake.className = 'btn btn-loot';
           btnTake.textContent = 'В рюкзак';
           btnTake.onclick = () => {
+            const anchor = div.closest('fieldset.box');
             if (player.bag.length >= BAG_CAPACITY) {
-              applyAction('Рюкзак полон — освободите слот.');
+              applyAction('Рюкзак полон — освободите слот.', anchor);
               return;
             }
             const name = l.name;
             player.bag.push({ ...l });
             cell.loot = null;
-            applyAction(`Положил в рюкзак: ${name}.`);
+            applyAction(`Положил в рюкзак: ${name}.`, anchor);
           };
           div.appendChild(btnTake);
           box.appendChild(div);
@@ -1021,10 +1115,31 @@
       const input = document.getElementById('radio-input');
       const text = input.value.trim();
       if (!text) return;
-      pushRadio(player.username, text);
-      input.value = '';
-      renderRadio();
+      runWithStableScroll(() => {
+        pushRadio(player.username, text);
+        input.value = '';
+        renderRadio();
+      }, document.getElementById('radio-form'));
     });
+
+    const profileLink = document.querySelector('.top-bar a');
+    if (profileLink) {
+      profileLink.addEventListener('click', () => {
+        try { sessionStorage.removeItem(SCROLL_KEY); } catch (_) {}
+      });
+    }
+
+    let scrollSaveScheduled = false;
+    window.addEventListener('scroll', () => {
+      if (scrollSaveScheduled) return;
+      scrollSaveScheduled = true;
+      requestAnimationFrame(() => {
+        scrollSaveScheduled = false;
+        saveScrollPosition();
+      });
+    }, { passive: true });
+
+    window.addEventListener('pagehide', saveScrollPosition);
 
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) {
@@ -1034,11 +1149,16 @@
       }
     });
 
+    if ('scrollRestoration' in history) {
+      try { history.scrollRestoration = 'manual'; } catch (_) {}
+    }
+
     if (!isRedirecting) {
       try {
         cell = ensureCellSpawn(x, y);
         persistOnly();
         render();
+        restoreScrollPosition();
       } catch (err) {
         document.getElementById('loc-info').textContent = `Ошибка инициализации: ${err && err.message ? err.message : err}`;
       }
