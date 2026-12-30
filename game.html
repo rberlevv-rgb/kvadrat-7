@@ -631,14 +631,24 @@
 
     KV7.rememberSectorPage();
 
-    // Проверка авторизации: без серверной сессии — на страницу входа.
+    // Проверка авторизации + загрузка прогресса с сервера.
     (async function checkAuth() {
       const me = await KV7.apiMe();
-      if (me) {
-        window.__KV7_AUTH_USER = me;
+      if (!me) {
+        window.location.replace('auth.html');
         return;
       }
-      window.location.replace('auth.html');
+      window.__KV7_AUTH_USER = me;
+
+      // Загружаем прогресс с сервера и кладём в localStorage,
+      // чтобы loadPlayer() ниже его подхватил.
+      const serverPlayer = await KV7.apiGetPlayer();
+      if (serverPlayer && typeof serverPlayer === 'object') {
+        const users = KV7.readJson(KV7.KEYS.USERS, {});
+        users[me.displayName] = serverPlayer;
+        KV7.writeJson(KV7.KEYS.USERS, users);
+        KV7.writeString(KV7.KEYS.CURRENT_USER, me.displayName);
+      }
     })();
 
     /* ---------- WebSocket ---------- */
@@ -1289,6 +1299,7 @@
 
     function persistOnly() {
       KV7.savePlayer(ctx, { cells });
+      KV7.apiSavePlayerDebounced(player);
       KV7.broadcastStateChange('game');
     }
 
@@ -2150,5 +2161,26 @@
       }
     }
   </script>
+
+  <!-- MobTop counter -->
+  <div id="mobtop-counter" style="
+    position: fixed;
+    left: 50%;
+    bottom: 4px;
+    transform: translateX(-50%);
+    z-index: 1;
+    opacity: 0.18;
+    pointer-events: auto;
+    font-size: 8px;
+    line-height: 1;
+    text-align: center;
+  ">
+    <script type="text/javascript" src="//mobtop.com/c/135687.js"></script>
+    <noscript>
+      <a href="//mobtop.com/in/135687">
+        <img src="//mobtop.com/135687.gif" alt="MobTop" style="border:0;width:1px;height:1px;" />
+      </a>
+    </noscript>
+  </div>
 </body>
 </html>
