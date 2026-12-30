@@ -375,7 +375,7 @@
     const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
     const CELLS_KEY = 'kvadrat7_cells_v1';
     const RADIO_KEY = 'kvadrat7_radio_v1';
-    const NOTICE_KEY = 'kvadrat7_notice_v1';
+    const NOTICE_PREFIX = 'K7_NOTICE:';
 
     const MAP_SIZE = 5;
     const BAG_CAPACITY = 12;
@@ -427,21 +427,26 @@
     }
 
     function setOnceNotice(text) {
-      try { sessionStorage.setItem(NOTICE_KEY, text); } catch (_) {}
+      try { window.name = NOTICE_PREFIX + encodeURIComponent(text); } catch (_) {}
     }
 
-    function consumeOnceNotice() {
+    function peekAndClearOnceNotice() {
       try {
-        const text = sessionStorage.getItem(NOTICE_KEY) || '';
-        if (text) sessionStorage.removeItem(NOTICE_KEY);
-        return text;
-      } catch (_) {
-        return '';
-      }
+        if (typeof window.name === 'string' && window.name.startsWith(NOTICE_PREFIX)) {
+          const text = decodeURIComponent(window.name.slice(NOTICE_PREFIX.length));
+          window.name = '';
+          return text;
+        }
+      } catch (_) {}
+      return '';
     }
 
     function clearOnceNotice() {
-      try { sessionStorage.removeItem(NOTICE_KEY); } catch (_) {}
+      try {
+        if (typeof window.name === 'string' && window.name.startsWith(NOTICE_PREFIX)) {
+          window.name = '';
+        }
+      } catch (_) {}
     }
 
     function nameSafe(s) {
@@ -485,6 +490,9 @@
     if (typeof player.lastMsg !== 'string') {
       player.lastMsg = 'Сирена затихла. Вы в секторе КВАДРАТ-7.';
     }
+    if (player.lastMsg.includes('заблокирован')) {
+      player.lastMsg = 'Сирена затихла. Вы в секторе КВАДРАТ-7.';
+    }
 
     const baseX = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.x)) ? Number(player.x) : 0));
     const baseY = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(Number(player.y)) ? Number(player.y) : 0));
@@ -518,6 +526,7 @@
       y = clampedY;
       player.x = x;
       player.y = y;
+      onceNotice = peekAndClearOnceNotice();
     }
 
     const cells = readJson(CELLS_KEY, {});
@@ -664,7 +673,7 @@
     function render() {
       const sectorName = (SECTOR_NAMES[y] && SECTOR_NAMES[y][x]) || 'Сектор КВАДРАТ-7';
       const storageNote = !storageAvailable ? ' • локальное хранилище ограничено' : '';
-      const activeNotice = onceNotice || consumeOnceNotice();
+      const activeNotice = onceNotice;
       onceNotice = '';
 
       document.getElementById('player-legend').textContent = `Рейдер: ${player.username}`;
@@ -801,6 +810,10 @@
       pushRadio(player.username, text);
       input.value = '';
       renderRadio();
+    });
+
+    window.addEventListener('pageshow', () => {
+      clearOnceNotice();
     });
 
     try {
