@@ -4,7 +4,6 @@
 (function (global) {
   'use strict';
 
-  /* ---------- API ---------- */
   const API_BASE = '';
 
   async function apiRegister(email, password, displayName) {
@@ -42,9 +41,7 @@
       const r = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
       if (!r.ok) return null;
       return await r.json();
-    } catch (_) {
-      return null;
-    }
+    } catch (_) { return null; }
   }
 
   async function apiGetPlayer() {
@@ -53,9 +50,7 @@
       if (!r.ok) return null;
       const data = await r.json();
       return data.player || null;
-    } catch (_) {
-      return null;
-    }
+    } catch (_) { return null; }
   }
 
   let _savePlayerTimer = null;
@@ -73,7 +68,18 @@
     }, 1500);
   }
 
-  /* ---------- Ключи хранилища ---------- */
+  async function apiGameTicket() {
+    try {
+      const r = await fetch(`${API_BASE}/api/game-ticket`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+      if (!r.ok) return null;
+      const data = await r.json();
+      return data.ticket || null;
+    } catch (_) { return null; }
+  }
+
   const KEYS = {
     USERS: 'kvadrat7_users_v1',
     CURRENT_USER: 'kvadrat7_current_user_v1',
@@ -86,7 +92,6 @@
     SECTOR_PAGE: 'kvadrat7_sector_page_v1'
   };
 
-  /* ---------- Константы игры ---------- */
   const CONST = {
     MAP_SIZE: 100,
     RADAR_RADIUS: 2,
@@ -102,80 +107,53 @@
     DEFAULT_CELL_MSG: 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.'
   };
 
-  /* ---------- Хранилище ---------- */
   let storageAvailable = true;
   const primaryStorage = (() => {
-    try {
-      const k = '__kv7_test__';
-      localStorage.setItem(k, '1');
-      localStorage.removeItem(k);
-      return localStorage;
-    } catch (_) {
-      storageAvailable = false;
-    }
-    try {
-      const k = '__kv7_test__';
-      sessionStorage.setItem(k, '1');
-      sessionStorage.removeItem(k);
-      return sessionStorage;
-    } catch (_) {
-      return null;
-    }
+    try { const k = '__kv7_test__'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; }
+    catch (_) { storageAvailable = false; }
+    try { const k = '__kv7_test__'; sessionStorage.setItem(k, '1'); sessionStorage.removeItem(k); return sessionStorage; }
+    catch (_) { return null; }
   })();
 
   function isStorageAvailable() { return storageAvailable; }
 
   function readJson(key, fallback) {
     if (!primaryStorage) return fallback;
-    try {
-      const raw = primaryStorage.getItem(key);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw);
-      return parsed ?? fallback;
-    } catch (_) { storageAvailable = false; return fallback; }
+    try { const raw = primaryStorage.getItem(key); if (!raw) return fallback; const parsed = JSON.parse(raw); return parsed ?? fallback; }
+    catch (_) { storageAvailable = false; return fallback; }
   }
 
   function writeJson(key, value) {
     if (!primaryStorage) return;
-    try { primaryStorage.setItem(key, JSON.stringify(value)); }
-    catch (_) { storageAvailable = false; }
+    try { primaryStorage.setItem(key, JSON.stringify(value)); } catch (_) { storageAvailable = false; }
   }
 
   function readString(key) {
     if (!primaryStorage) return null;
-    try { return primaryStorage.getItem(key); }
-    catch (_) { storageAvailable = false; return null; }
+    try { return primaryStorage.getItem(key); } catch (_) { storageAvailable = false; return null; }
   }
 
   function writeString(key, value) {
     if (!primaryStorage) return;
-    try { primaryStorage.setItem(key, String(value)); }
-    catch (_) { storageAvailable = false; }
+    try { primaryStorage.setItem(key, String(value)); } catch (_) { storageAvailable = false; }
   }
 
   function removeKey(key) {
     if (!primaryStorage) return;
-    try { primaryStorage.removeItem(key); }
-    catch (_) { storageAvailable = false; }
+    try { primaryStorage.removeItem(key); } catch (_) { storageAvailable = false; }
   }
 
-  /* ---------- Безопасный HTML ---------- */
   function escapeHtml(s) {
     return String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   const nameSafe = escapeHtml;
 
-  /* ---------- Утилиты ---------- */
   function isAdjacentOrSame(nx, ny, cx, cy) {
     return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
   }
 
-  /* ---------- Игрок ---------- */
   function createDefaultPlayer(username, faction) {
     const f = faction || 'Свободные';
     let maxHp = 100, atk = 15, money = 20;
@@ -183,17 +161,12 @@
     if (f === 'Искры') atk = 18;
     if (f === 'Тень') money = 100;
     return {
-      username: username || 'Гость',
-      faction: f,
-      hp: maxHp, maxHp, atk, money,
-      x: 0, y: 0,
-      bag: [],
+      username: username || 'Гость', faction: f,
+      hp: maxHp, maxHp, atk, money, x: 0, y: 0, bag: [],
       equipment: { weapon: null, armor: null, device: null },
       skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
       talents: { pathfinder: false, scavenger: false, keenEye: false },
-      talentPoints: 1,
-      pendingMove: null,
-      pendingSearch: null,
+      talentPoints: 1, pendingMove: null, pendingSearch: null,
       lastMsg: CONST.DEFAULT_CELL_MSG
     };
   }
@@ -231,10 +204,8 @@
     const currentUsername = readString(KEYS.CURRENT_USER);
     const users = readJson(KEYS.USERS, {});
     const hasRegisteredUser = Boolean(
-      currentUsername &&
-      Object.prototype.hasOwnProperty.call(users, currentUsername) &&
-      users[currentUsername] &&
-      typeof users[currentUsername] === 'object'
+      currentUsername && Object.prototype.hasOwnProperty.call(users, currentUsername) &&
+      users[currentUsername] && typeof users[currentUsername] === 'object'
     );
     const isGuestFallback = !hasRegisteredUser;
     let raw = hasRegisteredUser ? users[currentUsername] : readJson(KEYS.GUEST, null);
@@ -258,17 +229,13 @@
     if (extra && extra.cells) writeJson(KEYS.CELLS, extra.cells);
   }
 
-  /* ---------- Навыки ---------- */
   function grantSkillXp(player, kind, amount) {
     if (kind === 'search') {
       if (player.skills.search >= CONST.MAX_SKILL_LEVEL) return false;
       player.skills.searchXp += amount;
       const req = player.skills.search * 3;
       if (player.skills.searchXp >= req) {
-        player.skills.searchXp -= req;
-        player.skills.search += 1;
-        player.talentPoints += 1;
-        return true;
+        player.skills.searchXp -= req; player.skills.search += 1; player.talentPoints += 1; return true;
       }
       return false;
     }
@@ -277,17 +244,13 @@
       player.skills.orientXp += amount;
       const req = player.skills.orient * 5;
       if (player.skills.orientXp >= req) {
-        player.skills.orientXp -= req;
-        player.skills.orient += 1;
-        player.talentPoints += 1;
-        return true;
+        player.skills.orientXp -= req; player.skills.orient += 1; player.talentPoints += 1; return true;
       }
       return false;
     }
     return false;
   }
 
-  /* ---------- pendingMove / pendingSearch ---------- */
   function getValidPendingMove(player, originX, originY) {
     const pm = player.pendingMove;
     if (!pm || typeof pm !== 'object') return null;
@@ -296,8 +259,7 @@
     if (!Number.isInteger(toX) || !Number.isInteger(toY) ||
       toX < 0 || toY < 0 || toX >= CONST.MAP_SIZE || toY >= CONST.MAP_SIZE ||
       !Number.isFinite(startedAt) || !Number.isFinite(endsAt) ||
-      endsAt <= startedAt ||
-      endsAt - startedAt > CONST.MAX_MOVE_DURATION_MS + 1000 ||
+      endsAt <= startedAt || endsAt - startedAt > CONST.MAX_MOVE_DURATION_MS + 1000 ||
       endsAt - Date.now() > CONST.MAX_MOVE_DURATION_MS + 1000) return null;
     if (!isAdjacentOrSame(toX, toY, originX, originY)) return null;
     if (toX === originX && toY === originY) return null;
@@ -311,8 +273,7 @@
     const startedAt = Number(ps.startedAt); const endsAt = Number(ps.endsAt);
     if (sx !== curX || sy !== curY ||
       !Number.isFinite(startedAt) || !Number.isFinite(endsAt) ||
-      endsAt <= startedAt ||
-      endsAt - startedAt > CONST.MAX_SEARCH_DURATION_MS + 1000 ||
+      endsAt <= startedAt || endsAt - startedAt > CONST.MAX_SEARCH_DURATION_MS + 1000 ||
       endsAt - Date.now() > CONST.MAX_SEARCH_DURATION_MS + 1000) return null;
     return { x: sx, y: sy, startedAt, endsAt };
   }
@@ -320,24 +281,19 @@
   function finalizeMoveIfDue(player, now) {
     const pm = player.pendingMove;
     if (!pm || typeof pm !== 'object') return { moved: false, leveledOrient: false, x: player.x, y: player.y };
-    if ((now ?? Date.now()) < Number(pm.endsAt)) {
-      return { moved: false, leveledOrient: false, x: player.x, y: player.y };
-    }
+    if ((now ?? Date.now()) < Number(pm.endsAt)) return { moved: false, leveledOrient: false, x: player.x, y: player.y };
     const toX = Number(pm.toX); const toY = Number(pm.toY);
-    player.pendingMove = null;
-    player.x = toX; player.y = toY;
+    player.pendingMove = null; player.x = toX; player.y = toY;
     const leveledOrient = grantSkillXp(player, 'orient', 1);
     return { moved: true, leveledOrient, x: toX, y: toY };
   }
 
-  /* ---------- URL ---------- */
   function buildSectorUrl(tx, ty) {
     let base = 'game.html';
     try { const saved = sessionStorage.getItem(KEYS.SECTOR_PAGE); if (saved) base = saved; } catch (_) {}
     try {
       const url = new URL(base, window.location.href);
-      url.search = `?x=${tx}&y=${ty}`;
-      url.hash = '';
+      url.search = `?x=${tx}&y=${ty}`; url.hash = '';
       return url.toString();
     } catch (_) { return `game.html?x=${tx}&y=${ty}`; }
   }
@@ -349,7 +305,6 @@
     } catch (_) {}
   }
 
-  /* ---------- Скролл ---------- */
   function saveScrollPosition() {
     try { sessionStorage.setItem(KEYS.SCROLL, String(Math.round(window.scrollY || 0))); } catch (_) {}
   }
@@ -369,14 +324,8 @@
       if (r.bottom > 0 && r.top < window.innerHeight) return preferredEl;
     }
     const boxes = document.querySelectorAll('fieldset.box, .box');
-    for (const box of boxes) {
-      const r = box.getBoundingClientRect();
-      if (r.top >= 0 && r.top < window.innerHeight) return box;
-    }
-    for (const box of boxes) {
-      const r = box.getBoundingClientRect();
-      if (r.bottom > 24 && r.top < window.innerHeight) return box;
-    }
+    for (const box of boxes) { const r = box.getBoundingClientRect(); if (r.top >= 0 && r.top < window.innerHeight) return box; }
+    for (const box of boxes) { const r = box.getBoundingClientRect(); if (r.bottom > 24 && r.top < window.innerHeight) return box; }
     return null;
   }
 
@@ -400,7 +349,6 @@
     saveScrollPosition();
   }
 
-  /* ---------- Flash ---------- */
   function makeFlashId() { return `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }
 
   function setFlashMessage(text) {
@@ -429,9 +377,6 @@
     } catch (_) {}
   }
 
-  /* ============================================================
-     СИНХРОНИЗАЦИЯ ВКЛАДОК
-     ============================================================ */
   const TAB_ID = `tab_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   let currentSource = 'unknown';
   const channel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('kvadrat7_sync') : null;
@@ -496,27 +441,20 @@
     notifyStateListeners({ type: 'state-changed', source: 'storage', via: 'storage' });
   });
 
-  /* ---------- Экспорт ---------- */
   global.KV7 = {
-    KEYS,
-    CONST,
-    API_BASE,
+    KEYS, CONST, API_BASE,
     apiRegister, apiLogin, apiLogout, apiMe,
-    apiGetPlayer, apiSavePlayerDebounced,
+    apiGetPlayer, apiSavePlayerDebounced, apiGameTicket,
     isStorageAvailable,
     readJson, writeJson, readString, writeString, removeKey,
-    escapeHtml, nameSafe,
-    isAdjacentOrSame,
+    escapeHtml, nameSafe, isAdjacentOrSame,
     createDefaultPlayer, normalizePlayer, loadPlayer, savePlayer,
     grantSkillXp,
     getValidPendingMove, getValidPendingSearch, finalizeMoveIfDue,
     buildSectorUrl, rememberSectorPage,
     saveScrollPosition, restoreScrollPosition, findVisibleAnchor, runWithStableScroll,
     setFlashMessage, consumeFlashMessage, clearFlashMessage,
-    TAB_ID,
-    broadcastStateChange,
-    onStateChange,
-    computeStateSignature,
+    TAB_ID, broadcastStateChange, onStateChange, computeStateSignature,
     getCurrentSource: () => currentSource
   };
 })(window);
