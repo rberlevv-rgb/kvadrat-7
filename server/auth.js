@@ -1,4 +1,4 @@
-// auth.js — регистрация, вход, выход, проверка сессии (Turso / async)
+// auth.js — регистрация, вход, выход, проверка сессии, прогресс игрока (Turso / async)
 const crypto = require('node:crypto');
 const express = require('express');
 const { db } = require('./db');
@@ -142,6 +142,52 @@ function makeAuthRouter() {
 
   router.get('/api/me', requireSession, (req, res) => {
     res.json({ id: req.user.id, email: req.user.email, displayName: req.user.display_name });
+  });
+
+  // ---------- Прогресс игрока ----------
+  router.get('/api/player', requireSession, async (req, res) => {
+    try {
+      const r = await db.execute({
+        sql: 'SELECT data FROM players WHERE user_id = ?',
+        args: [req.user.id]
+      });
+      if (r.rows.length === 0) return res.json({ player: null });
+      let parsed = null;
+      try { parsed = JSON.parse(r.rows[0].data); } catch (_) {}
+      res.json({ player: parsed });
+    } catch (e) {
+      console.error('[player:get]', e);
+      res.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  router.put('/api/player', requireSession, async (req, res) => {
+    try {
+      const body = req.body || {};
+      const player = body.player;
+      if (!player || typeof player !== 'object')
+        return res.status(400).json({ error: 'bad_player' });
+
+      const data = JSON.stringify(player);
+      if (data.length > 20000)
+        return res.status(413).json({ error: 'player_too_large' });
+
+      await db.execute({
+        sql: `
+          INSERT INTO players (user_id, data, updated_at)
+          VALUES (?, ?, ?)
+          ON CONFLICT(user_id) DO UPDATE SET
+            data = excluded.data,
+            updated_at = excluded.updated_at
+        `,
+        args: [req.user.id, data, Date.now()]
+      });
+
+      res.json({ ok: true });
+    } catch (e) {
+      console.error('[player:put]', e);
+      res.status(500).json({ error: 'server_error' });
+    }
   });
 
   return router;
