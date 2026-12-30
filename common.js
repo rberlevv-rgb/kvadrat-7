@@ -47,6 +47,32 @@
     }
   }
 
+  async function apiGetPlayer() {
+    try {
+      const r = await fetch(`${API_BASE}/api/player`, { credentials: 'include' });
+      if (!r.ok) return null;
+      const data = await r.json();
+      return data.player || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  let _savePlayerTimer = null;
+  function apiSavePlayerDebounced(player) {
+    if (_savePlayerTimer) clearTimeout(_savePlayerTimer);
+    _savePlayerTimer = setTimeout(async () => {
+      try {
+        await fetch(`${API_BASE}/api/player`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ player }),
+          credentials: 'include'
+        });
+      } catch (_) {}
+    }, 1500);
+  }
+
   /* ---------- Ключи хранилища ---------- */
   const KEYS = {
     USERS: 'kvadrat7_users_v1',
@@ -476,6 +502,7 @@
     CONST,
     API_BASE,
     apiRegister, apiLogin, apiLogout, apiMe,
+    apiGetPlayer, apiSavePlayerDebounced,
     isStorageAvailable,
     readJson, writeJson, readString, writeString, removeKey,
     escapeHtml, nameSafe,
