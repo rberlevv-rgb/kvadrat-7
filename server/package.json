@@ -6,11 +6,11 @@
   "scripts": {
     "start": "node server.js"
   },
-  "dependencies": {
+"dependencies": {
   "ws": "^8.18.0",
   "express": "^4.19.2",
   "cookie-parser": "^1.4.6",
-  "better-sqlite3": "^12.11.1"
+  "@libsql/client": "^0.14.0"
 },
   "engines": {
     "node": ">=18"

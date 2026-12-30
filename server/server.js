@@ -27,9 +27,15 @@ app.use(express.static(path.join(__dirname, '..')));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
-server.listen(PORT, () => {
-  console.log(`[server] listening on ${PORT}`);
-});
+initDb()
+  .then(() => {
+    console.log('[db] Turso tables ready');
+    server.listen(PORT, () => console.log(`[server] listening on ${PORT}`));
+  })
+  .catch((e) => {
+    console.error('[db] init failed:', e);
+    process.exit(1);
+  });
 
 const MAP_SIZE = 100;
 const SPAWN_INTERVAL_MS = 30000;
