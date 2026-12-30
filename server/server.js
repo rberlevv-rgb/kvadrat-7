@@ -1,25 +1,49 @@
 /* ============================================================
-   КВАДРАТ-7 — WebSocket server (этап 7.4)
-   Сервер авторитетен по координатам, времени и генерации лута/монстров.
-   Клиент шлёт search-start / move-start / cell-take-loot / cell-attack.
-   Сервер проверяет, применяет, рассылает cell-updated + события.
+   КВАДРАТ-7 — WebSocket server (этап 7.5)
+   + авторизация: register / login / auth по токену.
+   Аккаунты в памяти (при перезапуске теряются — ок для прототипа).
    ============================================================ */
 'use strict';
 
+const http = require('http');
+const express = require('express');
+const cookieParser = require('cookie-parser');
 const { WebSocketServer } = require('ws');
+const crypto = require('crypto');
+const { makeAuthRouter } = require('./auth');
 
 const PORT = process.env.PORT || 8080;
-const wss = new WebSocketServer({ port: PORT });
+
+const app = express();
+app.use(express.json({ limit: '64kb' }));
+app.use(cookieParser());
+app.use(makeAuthRouter());
+
+// Статика: если хочешь отдавать html с этого же сервера.
+// Если фронт лежит отдельно (GitHub Pages и т.п.) — эту строку можно убрать.
+app.use(express.static(__dirname));
+
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server });
+
+server.listen(PORT, () => {
+  console.log(`[server] listening on ${PORT}`);
+});
 
 const MAP_SIZE = 100;
 const SPAWN_INTERVAL_MS = 30000;
 
 const players = new Map();
-const cells = new Map(); // key = "x,y" -> { lastSpawn, loot, monster }
+const cells = new Map();
+const accounts = new Map(); // username -> { password, token, createdAt }
 let nextId = 1;
 
 function makeId() {
   return `p${nextId++}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function makeToken() {
+  return crypto.randomBytes(24).toString('hex');
 }
 
 function cellKey(x, y) { return `${x},${y}`; }
@@ -47,15 +71,12 @@ function broadcast(obj, excludeId) {
   }
 }
 
-function broadcastAll(obj) {
-  broadcast(obj, null);
-}
+function broadcastAll(obj) { broadcast(obj, null); }
 
 function isAdjacentOrSame(nx, ny, cx, cy) {
   return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
 }
 
-// ---------- Генерация лута (та же логика, что на клиенте) ----------
 const MONSTERS = [
   { name: 'Гончая Сдвига', hp: 26, atk: 7, reward: 25 },
   { name: 'Падальщик', hp: 36, atk: 9, reward: 35 },
@@ -102,10 +123,8 @@ const LOOT_BY_GROUP = {
   ]
 };
 
-// Упрощённо: группа биома по координатам (та же логика, что на клиенте, но без шума)
 function getSectorGroup(mx, my) {
   if (mx <= 3 && my <= 3) return 'base';
-  // Простая эвристика по остатку — для прототипа
   const r = (Math.abs(mx * 7 + my * 13) % 10);
   if (r < 2) return 'field';
   if (r < 4) return 'forest';
@@ -140,7 +159,6 @@ function performSectorLootGeneration(cx, cy) {
   return cell;
 }
 
-// ---------- Длительности ----------
 function computeMoveDuration(p, toX, toY) {
   const dist = Math.abs(toX) + Math.abs(toY);
   return Math.min(4000, 1500 + dist * 100);
@@ -154,6 +172,7 @@ wss.on('connection', (ws, req) => {
     id,
     ws,
     name: 'Гость',
+    username: null,       // привязанный аккаунт (если авторизован)
     x: 0,
     y: 0,
     atk: 15,
@@ -165,7 +184,6 @@ wss.on('connection', (ws, req) => {
 
   console.log(`[+] ${id} подключился. Всего: ${players.size}`);
 
-  // Приветствие: id, список игроков, состояние клеток (все, для простоты)
   send(ws, {
     type: 'welcome',
     id,
@@ -190,6 +208,43 @@ wss.on('connection', (ws, req) => {
     if (!p) return;
 
     switch (msg.type) {
+      case 'register': {
+        const username = String(msg.username || '').trim().slice(0, 32);
+        const password = String(msg.password || '');
+        if (username.length < 2) { send(ws, { type: 'auth-fail', reason: 'username-short' }); return; }
+        if (password.length < 4) { send(ws, { type: 'auth-fail', reason: 'password-short' }); return; }
+        if (accounts.has(username)) { send(ws, { type: 'auth-fail', reason: 'username-taken' }); return; }
+
+        const token = makeToken();
+        accounts.set(username, { password, token, createdAt: Date.now() });
+        send(ws, { type: 'auth-ok', token, username });
+        break;
+      }
+      case 'login': {
+        const username = String(msg.username || '').trim().slice(0, 32);
+        const password = String(msg.password || '');
+        const acc = accounts.get(username);
+        if (!acc || acc.password !== password) {
+          send(ws, { type: 'auth-fail', reason: 'bad-credentials' });
+          return;
+        }
+        send(ws, { type: 'auth-ok', token: acc.token, username });
+        break;
+      }
+      case 'auth': {
+        const token = String(msg.token || '');
+        if (!token) { send(ws, { type: 'auth-fail', reason: 'no-token' }); return; }
+        let found = null;
+        for (const [uname, acc] of accounts) {
+          if (acc.token === token) { found = uname; break; }
+        }
+        if (!found) { send(ws, { type: 'auth-fail', reason: 'bad-token' }); return; }
+        p.username = found;
+        p.name = found;
+        send(ws, { type: 'auth-ok', username: found });
+        broadcast({ type: 'player-renamed', id, name: found }, id);
+        break;
+      }
       case 'hello': {
         if (typeof msg.name === 'string' && msg.name.trim()) {
           p.name = msg.name.trim().slice(0, 32);
@@ -280,7 +335,6 @@ wss.on('connection', (ws, req) => {
 
           cur.pendingSearch = null;
 
-          // Генерируем лут/монстра и рассылаем cell-updated
           const updatedCell = performSectorLootGeneration(sx, sy);
           broadcastAll({
             type: 'cell-updated',
@@ -404,4 +458,4 @@ setInterval(() => {
   }
 }, 30000);
 
-console.log(`КВАДРАТ-7 relay server (этап 7.4) запущен на порту ${PORT}`);
+console.log(`КВАДРАТ-7 relay server (этап 7.5) запущен на порту ${PORT}`);
