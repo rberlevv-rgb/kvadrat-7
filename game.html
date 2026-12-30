@@ -2240,11 +2240,12 @@
       requestAnimationFrame(() => { scrollSaveScheduled = false; KV7.saveScrollPosition(); });
     }, { passive: true });
 
-    // ⚠️ pagehide: bye + persistOnly + scroll
+    // ⚠️ pagehide: bye + flush + persistOnly + scroll
     window.addEventListener('pagehide', () => {
       if (socket && socket.readyState === 1) {
         try { socket.send(JSON.stringify({ type: 'bye' })); } catch (_) {}
       }
+      KV7.flushPendingSave();     // <-- добавлено
       KV7.saveScrollPosition();
       persistOnly();
     });
