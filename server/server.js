@@ -23,6 +23,19 @@ app.use(makeAuthRouter());
 const path = require('path');
 app.use(express.static(path.join(__dirname, '..')));
 
+// ⚠️ Блокируем доступ к серверным файлам (auth.js, db.js, server.js, package.json, .env, node_modules)
+app.use((req, res, next) => {
+  const blocked = [
+    '/server.js', '/auth.js', '/db.js',
+    '/package.json', '/package-lock.json',
+    '/.env', '/node_modules'
+  ];
+  if (blocked.some((b) => req.path === b || req.path.startsWith(b + '/'))) {
+    return res.status(404).end();
+  }
+  next();
+});
+
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
@@ -164,8 +177,9 @@ function performSectorLootGeneration(cx, cy) {
   return cell;
 }
 
+// ⚠️ Время перехода — по расстоянию между клетками, не по абсолютным координатам
 function computeMoveDuration(p, toX, toY) {
-  const dist = Math.abs(toX) + Math.abs(toY);
+  const dist = Math.abs(toX - p.x) + Math.abs(toY - p.y);
   return Math.min(4000, 1500 + dist * 100);
 }
 
@@ -205,6 +219,10 @@ wss.on('connection', (ws, req) => {
     connectedAt: Date.now()
   };
   players.set(id, player);
+
+  // ⚠️ isAlive для heartbeat (см. setInterval внизу)
+  ws.isAlive = true;
+  ws.on('pong', () => { ws.isAlive = true; });
 
   const authTimeout = setTimeout(() => {
     if (!player.authed) {
@@ -321,6 +339,14 @@ wss.on('connection', (ws, req) => {
         break;
       }
 
+      case 'respawn': {
+        p.x = 0; p.y = 0;
+        p.pendingMove = null;
+        p.pendingSearch = null;
+        broadcastAll({ type: 'player-moved', id, x: 0, y: 0, endsAt: Date.now() });
+        break;
+      }
+
       case 'move': {
         const nx = Number(msg.x);
         const ny = Number(msg.y);
@@ -403,6 +429,41 @@ wss.on('connection', (ws, req) => {
         break;
       }
 
+      case 'cell-drop-loot': {
+        const cx = Number(msg.x);
+        const cy = Number(msg.y);
+        const item = msg.item;
+        if (!Number.isFinite(cx) || !Number.isFinite(cy) || !item || typeof item !== 'object') return;
+        if (p.x !== cx || p.y !== cy) {
+          send(ws, { type: 'action-rejected', reason: 'not-on-cell' });
+          return;
+        }
+        const cell = getCellRecord(cx, cy);
+        if (cell.loot) {
+          send(ws, { type: 'action-rejected', reason: 'cell-occupied' });
+          return;
+        }
+        const safeItem = {
+          name: String(item.name || '').slice(0, 64),
+          desc: String(item.desc || '').slice(0, 128),
+          type: String(item.type || ''),
+          val: Number(item.val) || 0,
+          rare: Boolean(item.rare)
+        };
+        if (item.slot) safeItem.slot = String(item.slot).slice(0, 16);
+        if (item.effect) safeItem.effect = String(item.effect).slice(0, 16);
+        cell.loot = safeItem;
+        broadcastAll({
+          type: 'cell-updated',
+          key: cellKey(cx, cy),
+          lastSpawn: cell.lastSpawn,
+          loot: cell.loot,
+          monster: cell.monster
+        });
+        send(ws, { type: 'loot-dropped', x: cx, y: cy });
+        break;
+      }
+
       case 'cell-attack': {
         const cx = Number(msg.x);
         const cy = Number(msg.y);
@@ -449,7 +510,7 @@ wss.on('connection', (ws, req) => {
 
       case 'radio': {
         const text = String(msg.text || '').slice(0, 200);
-        const from = String(msg.from || p.name || 'Гость').slice(0, 32);
+        const from = String(p.name || 'Гость').slice(0, 32);   // ⚠️ не msg.from
         if (!text.trim()) return;
         broadcastAll({ type: 'radio', from, text, ts: Date.now() });
         break;
@@ -457,6 +518,11 @@ wss.on('connection', (ws, req) => {
 
       case 'ping': {
         send(ws, { type: 'pong', ts: Date.now() });
+        break;
+      }
+
+      case 'bye': {
+        try { ws.close(); } catch (_) {}
         break;
       }
 
@@ -476,9 +542,15 @@ wss.on('connection', (ws, req) => {
   });
 });
 
+// ⚠️ Heartbeat: ping + terminate мёртвых соединений
 setInterval(() => {
   for (const [pid, p] of players) {
     if (p.ws.readyState === 1) {
+      if (p.ws.isAlive === false) {
+        try { p.ws.terminate(); } catch (_) {}
+        continue;
+      }
+      p.ws.isAlive = false;
       try { p.ws.ping(); } catch (_) {}
     }
   }

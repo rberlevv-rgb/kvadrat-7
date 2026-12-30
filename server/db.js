@@ -1,6 +1,14 @@
 // db.js — подключение к Turso (облачный SQLite)
 const { createClient } = require('@libsql/client');
 
+// ⚠️ Без TURSO_* сервер не должен стартовать:
+// иначе createClient({ url: undefined }) может упасть невнятно
+// или подключиться к :memory: — прогресс не сохранится.
+if (!process.env.TURSO_DATABASE_URL || !process.env.TURSO_AUTH_TOKEN) {
+  console.error('[db] TURSO_DATABASE_URL и TURSO_AUTH_TOKEN обязательны');
+  process.exit(1);
+}
+
 const db = createClient({
   url: process.env.TURSO_DATABASE_URL,
   authToken: process.env.TURSO_AUTH_TOKEN
