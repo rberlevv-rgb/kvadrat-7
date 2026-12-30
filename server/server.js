@@ -21,7 +21,8 @@ app.use(makeAuthRouter());
 
 // Статика: если хочешь отдавать html с этого же сервера.
 // Если фронт лежит отдельно (GitHub Pages и т.п.) — эту строку можно убрать.
-app.use(express.static(__dirname));
+const path = require('path');
+app.use(express.static(path.join(__dirname, '..')));
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
