@@ -37,7 +37,6 @@
       overflow-x: hidden;
     }
 
-    /* Атмосферный фон: туман, сетка, пыль */
     .bg-scene {
       position: fixed;
       inset: 0;
@@ -105,7 +104,6 @@
 
     .top-nav .dot { color: var(--muted); }
 
-    /* Обложка страницы */
     .banner {
       position: relative;
       width: 100%;
@@ -329,7 +327,7 @@
     </p>
 
     <div id="auth-view">
-      <form id="auth-form">
+      <form id="auth-form" autocomplete="on">
         <fieldset class="auth-box">
           <legend id="form-legend">Войти в Сектор</legend>
 
@@ -469,6 +467,9 @@
     const profileView = document.getElementById('profile-view');
     const profileInfo = document.getElementById('profile-info');
 
+    // Защита от случайного редиректа в цикле
+    let isNavigating = false;
+
     function getUsers() {
       try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }
       catch (_) { return {}; }
@@ -532,6 +533,8 @@
 
     document.getElementById('auth-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (isNavigating) return;
+
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
       const faction = document.getElementById('faction').value;
@@ -572,8 +575,25 @@
       }
     });
 
-    document.getElementById('btn-enter-game').addEventListener('click', () => {
-      window.location.href = 'game.html?x=0&y=0';
+    document.getElementById('btn-enter-game').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (isNavigating) return;
+      isNavigating = true;
+
+      let name = null;
+      let startX = 0;
+      let startY = 0;
+      try {
+        name = localStorage.getItem(CURRENT_USER_KEY);
+        const users = getUsers();
+        const u = name && users[name];
+        if (u) {
+          startX = Number.isFinite(Number(u.x)) ? Number(u.x) : 0;
+          startY = Number.isFinite(Number(u.y)) ? Number(u.y) : 0;
+        }
+      } catch (_) {}
+
+      window.location.assign(`game.html?x=${startX}&y=${startY}`);
     });
 
     document.getElementById('btn-logout').addEventListener('click', () => {
