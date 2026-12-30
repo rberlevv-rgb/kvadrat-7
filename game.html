@@ -1249,9 +1249,19 @@
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cw, ch);
-      const drawX = offsetLeft - 2 * stepX - gap * 0.5 + offsetX * stepX;
-      const drawY = offsetTop - 2 * stepY - gap * 0.5 + offsetY * stepY;
-      ctx.drawImage(cachedMapCanvas, drawX, drawY, 9 * stepX, 9 * stepY);
+      // ⚠️ Рисуем только 5×5 (центральные клетки), а не 9×9
+      const srcX = (2 * stepX) * dpr;
+      const srcY = (2 * stepY) * dpr;
+      const srcW = (5 * stepX) * dpr;
+      const srcH = (5 * stepY) * dpr;
+      ctx.drawImage(
+        cachedMapCanvas,
+        srcX, srcY, srcW, srcH,
+        offsetLeft + offsetX * stepX,
+        offsetTop + offsetY * stepY,
+        mapRect.width,
+        mapRect.height
+      );
     }
 
     function triggerRadarGlide(fromDx, fromDy) {
