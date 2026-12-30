@@ -476,6 +476,7 @@
   <script>
     const USERS_KEY = 'kvadrat7_users_v1';
     const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
+    const GUEST_KEY = 'kvadrat7_guest_v1';
     const CELLS_KEY = 'kvadrat7_cells_v1';
     const RADIO_KEY = 'kvadrat7_radio_v1';
     const FLASH_KEY = 'kvadrat7_flash_v1';
@@ -524,9 +525,29 @@
     let storageAvailable = true;
     let currentLogMsg = DEFAULT_CELL_MSG;
 
-    function readJson(key, fallback) {
+    const primaryStorage = (() => {
       try {
-        const raw = localStorage.getItem(key);
+        const testKey = '__kv7_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        return localStorage;
+      } catch (_) {
+        storageAvailable = false;
+      }
+      try {
+        const testKey = '__kv7_test__';
+        sessionStorage.setItem(testKey, '1');
+        sessionStorage.removeItem(testKey);
+        return sessionStorage;
+      } catch (_) {
+        return null;
+      }
+    })();
+
+    function readJson(key, fallback) {
+      if (!primaryStorage) return fallback;
+      try {
+        const raw = primaryStorage.getItem(key);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
         return parsed ?? fallback;
@@ -537,11 +558,29 @@
     }
 
     function writeJson(key, value) {
+      if (!primaryStorage) return;
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        primaryStorage.setItem(key, JSON.stringify(value));
       } catch (_) {
         storageAvailable = false;
       }
+    }
+
+    function readString(key) {
+      if (!primaryStorage) return null;
+      try {
+        return primaryStorage.getItem(key);
+      } catch (_) {
+        storageAvailable = false;
+        return null;
+      }
+    }
+
+    function buildPageUrl(tx, ty) {
+      const url = new URL(window.location.href);
+      url.search = `?x=${tx}&y=${ty}`;
+      url.hash = '';
+      return url.toString();
     }
 
     function makeFlashId() {
@@ -586,17 +625,21 @@
       return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
     }
 
-    const currentUsername = (() => {
-      try { return localStorage.getItem(CURRENT_USER_KEY); }
-      catch (_) { storageAvailable = false; return null; }
-    })();
-
+    const currentUsername = readString(CURRENT_USER_KEY);
     const users = readJson(USERS_KEY, {});
-    let player = currentUsername && users[currentUsername] ? users[currentUsername] : null;
-    let isGuestFallback = false;
+    const hasRegisteredUser = Boolean(
+      currentUsername &&
+      Object.prototype.hasOwnProperty.call(users, currentUsername) &&
+      users[currentUsername] &&
+      typeof users[currentUsername] === 'object'
+    );
 
-    if (!player) {
-      isGuestFallback = true;
+    const isGuestFallback = !hasRegisteredUser;
+    let player = hasRegisteredUser
+      ? users[currentUsername]
+      : readJson(GUEST_KEY, null);
+
+    if (!player || typeof player !== 'object') {
       player = {
         username: currentUsername || 'Гость',
         faction: 'Свободные',
@@ -609,6 +652,11 @@
         bag: [],
         lastMsg: DEFAULT_CELL_MSG
       };
+    }
+
+    if (isGuestFallback) {
+      player.username = currentUsername || player.username || 'Гость';
+      player.faction = player.faction || 'Свободные';
     }
 
     player.bag = Array.isArray(player.bag) ? player.bag.slice(0, BAG_CAPACITY) : [];
@@ -631,6 +679,7 @@
 
     let x = baseX;
     let y = baseY;
+    let isRedirecting = false;
 
     if ((hasParamX || hasParamY) && !isAdjacentOrSame(clampedX, clampedY, baseX, baseY)) {
       setFlashMessage(`Переход в [${clampedX}, ${clampedY}] заблокирован: можно идти только на соседнюю клетку.`);
@@ -639,9 +688,12 @@
       if (!isGuestFallback && currentUsername) {
         users[currentUsername] = player;
         writeJson(USERS_KEY, users);
+      } else {
+        writeJson(GUEST_KEY, player);
       }
       if (window.location.search !== `?x=${baseX}&y=${baseY}`) {
-        window.location.replace(`game.html?x=${baseX}&y=${baseY}`);
+        isRedirecting = true;
+        window.location.replace(buildPageUrl(baseX, baseY));
       }
     } else {
       x = clampedX;
@@ -652,9 +704,15 @@
       if (flashNotice) {
         currentLogMsg = flashNotice;
       }
+      if (window.location.search !== `?x=${x}&y=${y}`) {
+        try {
+          history.replaceState(null, '', buildPageUrl(x, y));
+        } catch (_) {}
+      }
     }
 
     const cells = readJson(CELLS_KEY, {});
+    let cell = null;
 
     function ensureCellSpawn(cx, cy) {
       const key = `${cx},${cy}`;
@@ -680,13 +738,13 @@
       return c;
     }
 
-    let cell = ensureCellSpawn(x, y);
-
     function persistOnly() {
       player.lastMsg = DEFAULT_CELL_MSG;
       if (!isGuestFallback && currentUsername) {
         users[currentUsername] = player;
         writeJson(USERS_KEY, users);
+      } else {
+        writeJson(GUEST_KEY, player);
       }
       writeJson(CELLS_KEY, cells);
     }
@@ -705,7 +763,7 @@
       player.x = targetX;
       player.y = targetY;
       persistOnly();
-      window.location.href = `game.html?x=${targetX}&y=${targetY}`;
+      window.location.href = buildPageUrl(targetX, targetY);
     }
 
     function stayAndRefresh() {
@@ -843,7 +901,7 @@
           player.y = 0;
           setFlashMessage('Медики периметра вернули вас в строй.');
           persistOnly();
-          window.location.href = 'game.html?x=0&y=0';
+          window.location.href = buildPageUrl(0, 0);
         };
         dead.appendChild(btnRevive);
         box.appendChild(dead);
@@ -976,11 +1034,14 @@
       }
     });
 
-    try {
-      persistOnly();
-      render();
-    } catch (err) {
-      document.getElementById('loc-info').textContent = `Ошибка инициализации: ${err && err.message ? err.message : err}`;
+    if (!isRedirecting) {
+      try {
+        cell = ensureCellSpawn(x, y);
+        persistOnly();
+        render();
+      } catch (err) {
+        document.getElementById('loc-info').textContent = `Ошибка инициализации: ${err && err.message ? err.message : err}`;
+      }
     }
   </script>
 </body>
