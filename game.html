@@ -832,12 +832,7 @@
       const moveMult = (dev && dev.effect === 'moveSpeed') ? Math.max(0.7, 1 - (Number(dev.val) || 0) / 100) : 1;
       const terrainMs = Math.max(800, Math.round((sector.terrainMs * moveMult) / 50) * 50);
       const totalMs = terrainMs + bagMs;
-      return {
-        sector,
-        terrainMs,
-        bagMs,
-        totalMs
-      };
+      return { sector, terrainMs, bagMs, totalMs };
     }
 
     function getSearchTimeDetails(mx, my) {
@@ -853,28 +848,16 @@
       let talentMult = 1;
       const natureGroups = new Set(['forest', 'field', 'swamp', 'quarry']);
       const urbanGroups = new Set(['settlement', 'industrial', 'bunker', 'base']);
-      if (player.talents.pathfinder && natureGroups.has(sector.group)) {
-        talentMult *= 0.8;
-      }
-      if (player.talents.scavenger && urbanGroups.has(sector.group)) {
-        talentMult *= 0.8;
-      }
-      if (player.talents.keenEye) {
-        talentMult *= 0.85;
-      }
+      if (player.talents.pathfinder && natureGroups.has(sector.group)) talentMult *= 0.8;
+      if (player.talents.scavenger && urbanGroups.has(sector.group)) talentMult *= 0.8;
+      if (player.talents.keenEye) talentMult *= 0.85;
       const dev = player.equipment && player.equipment.device;
       if (dev && dev.effect === 'searchSpeed') {
         talentMult *= Math.max(0.7, 1 - (Number(dev.val) || 0) / 100);
       }
 
       const totalMs = Math.max(900, Math.round((baseMs * skillsMult * talentMult) / 100) * 100);
-      return {
-        sector,
-        baseMs,
-        skillsMult,
-        talentMult,
-        totalMs
-      };
+      return { sector, baseMs, skillsMult, talentMult, totalMs };
     }
 
     const grainCanvas = (() => {
@@ -1438,12 +1421,7 @@
         cancelAnimationFrame(radarAnimRaf);
         radarAnimRaf = null;
       }
-      radarAnim = {
-        fromDx,
-        fromDy,
-        start: performance.now(),
-        duration: 260
-      };
+      radarAnim = { fromDx, fromDy, start: performance.now(), duration: 260 };
       const stepFrame = (now) => {
         if (!radarAnim) return;
         const p = Math.min(1, (now - radarAnim.start) / radarAnim.duration);
@@ -1559,6 +1537,7 @@
 
     function persistOnly() {
       KV7.savePlayer(ctx, { cells });
+      KV7.broadcastStateChange('game');
     }
 
     let x = baseX;
@@ -1578,9 +1557,7 @@
         (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '') +
         ` Нажмите «Осмотреться».`;
       if (window.location.search !== `?x=${x}&y=${y}`) {
-        try {
-          history.replaceState(null, '', buildPageUrl(x, y));
-        } catch (_) {}
+        try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {}
       }
     } else if (restoredMove) {
       player.pendingMove = restoredMove;
@@ -1590,9 +1567,7 @@
       player.x = x;
       player.y = y;
       if (window.location.search !== `?x=${x}&y=${y}`) {
-        try {
-          history.replaceState(null, '', buildPageUrl(x, y));
-        } catch (_) {}
+        try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {}
       }
     } else {
       player.pendingMove = null;
@@ -1628,9 +1603,7 @@
           currentLogMsg = flashNotice;
         }
         if (window.location.search !== `?x=${x}&y=${y}`) {
-          try {
-            history.replaceState(null, '', buildPageUrl(x, y));
-          } catch (_) {}
+          try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {}
         }
       }
     }
@@ -1751,9 +1724,7 @@
         currentLogMsg = `Прибыл в ${sector.name} [${x}, ${y}].` +
           (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '');
         persistOnly();
-        try {
-          history.replaceState(null, '', buildPageUrl(x, y));
-        } catch (_) {}
+        try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {}
         render();
       });
     }
@@ -1856,12 +1827,7 @@
       const details = getSearchTimeDetails(x, y);
       const now = Date.now();
       runWithStableScroll(() => {
-        player.pendingSearch = {
-          x,
-          y,
-          startedAt: now,
-          endsAt: now + details.totalMs
-        };
+        player.pendingSearch = { x, y, startedAt: now, endsAt: now + details.totalMs };
         persistOnly();
         render();
       }, document.getElementById('btn-search').closest('fieldset.box'));
@@ -2061,9 +2027,7 @@
             currentLogMsg = 'Медики периметра вернули вас в строй.';
             cell = getCellRecord(0, 0);
             persistOnly();
-            try {
-              history.replaceState(null, '', buildPageUrl(0, 0));
-            } catch (_) {}
+            try { history.replaceState(null, '', buildPageUrl(0, 0)); } catch (_) {}
             render();
           }, anchor);
         };
@@ -2213,6 +2177,68 @@
       }
     }
 
+    /* ============================================================
+       СИНХРОНИЗАЦИЯ ВКЛАДОК
+       ============================================================ */
+
+    /**
+     * Применяет свежие данные из localStorage в текущие объекты player/cells.
+     * Мутирует существующие объекты, чтобы все замыкания видели актуальные данные.
+     */
+    function syncFromStorage(payload) {
+      // 1) Перечитываем игрока
+      const freshCtx = KV7.loadPlayer();
+      const freshPlayer = freshCtx.player;
+
+      // Мутируем существующий player (Object.assign), чтобы замыкания не порвались
+      Object.assign(player, freshPlayer);
+
+      // Обновляем users (для сохранения)
+      ctx.users = freshCtx.users;
+      ctx.isGuestFallback = freshCtx.isGuestFallback;
+      ctx.currentUsername = freshCtx.currentUsername;
+
+      // 2) Перечитываем клетки
+      const freshCells = readJson(CELLS_KEY, {});
+      // Очищаем и заполняем заново
+      Object.keys(cells).forEach((k) => { delete cells[k]; });
+      Object.assign(cells, freshCells);
+
+      // 3) Синхронизируем x/y с player
+      //    Если в другой вкладке завершился переход — player.x/y уже новые.
+      x = player.x;
+      y = player.y;
+
+      // 4) cell — пересоздаём запись для текущей клетки
+      cell = getCellRecord(x, y);
+
+      // 5) Таймеры: если в другой вкладке начался переход — запускаем;
+      //    если завершился — clearMoveTimer (completePendingMove уже не вызовется,
+      //    т.к. pendingMove === null).
+      if (getActiveMove()) {
+        if (moveTimerId === null) startMoveTimer();
+      } else {
+        clearMoveTimer();
+      }
+      if (getActiveSearch()) {
+        if (searchTimerId === null) startSearchTimer();
+      } else {
+        clearSearchTimer();
+      }
+
+      // 6) Перерисовываем
+      render();
+    }
+
+    // Подписка на изменения из других вкладок
+    KV7.onStateChange((payload) => {
+      try {
+        syncFromStorage(payload);
+      } catch (e) {
+        console.error('[game] sync error:', e);
+      }
+    });
+
     const saveBeforeLeave = () => {
       KV7.rememberSectorPage();
       persistOnly();
@@ -2234,6 +2260,7 @@
         pushRadio(player.username, text);
         input.value = '';
         renderRadio();
+        KV7.broadcastStateChange('game');
       }, document.getElementById('radio-form'));
     });
 
