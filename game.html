@@ -219,7 +219,6 @@
       border-radius: 8px;
       overflow: hidden;
       border: 1px solid rgba(217, 184, 108, 0.45);
-      /* ⚠️ Прозрачный фон — иначе oob-клетки дают чёрные квадраты */
       background-color: transparent;
       box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(0, 0, 0, 0.45);
       padding: 6px;
@@ -240,7 +239,6 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      /* ⚠️ Ослабленная виньетка — чтобы не затемнять края */
       background: radial-gradient(circle at center, transparent 60%, rgba(7, 7, 6, 0.25) 100%);
       z-index: 1;
     }
@@ -275,7 +273,6 @@
       border: none;
     }
 
-    /* ⚠️ oob-клетки скрыты — сетка визуально заканчивается на последней доступной */
     .mcell.oob {
       background: transparent;
       border: none;
@@ -602,7 +599,6 @@
 
   <script src="common.js"></script>
   <script>
-    // ---- Проверка, что common.js загружен ----
     if (typeof KV7 === 'undefined') {
       document.body.innerHTML = '<p style="padding:20px;color:#f3a6a2;font-family:sans-serif;">Ошибка: common.js не загружен.</p>';
       throw new Error('KV7 missing');
@@ -646,7 +642,6 @@
 
     KV7.rememberSectorPage();
 
-    // ---- Точки, которые будут заполнены ниже (нужны для checkAuth) ----
     let x, y, baseX, baseY;
     let ctx, player, users, currentUsername, isGuestFallback;
     let cell = null;
@@ -656,33 +651,26 @@
     let searchTimerId = null;
     let cooldownTimerId = null;
     let isRedirecting = false;
-    let render = () => {};           // перезапишется ниже
-    let getCellRecord = () => null;  // перезапишется ниже
+    let render = () => {};
+    let getCellRecord = () => null;
 
-    // ---- Проверка авторизации + загрузка прогресса с сервера ----
     (async function checkAuth() {
       const me = await KV7.apiMe();
-
       if (me === null) {
         window.location.replace('auth.html');
         return;
       }
       if (me === undefined) {
-        // Сеть недоступна — не редиректим, работаем с локальным сейвом
         currentLogMsg = 'Нет связи с сервером — играем локально.';
         return;
       }
-
       window.__KV7_AUTH_USER = me;
-
       const serverPlayer = await KV7.apiGetPlayer();
       if (serverPlayer && typeof serverPlayer === 'object') {
         const usersMap = KV7.readJson(KV7.KEYS.USERS, {});
         usersMap[me.displayName] = serverPlayer;
         KV7.writeJson(KV7.KEYS.USERS, usersMap);
         KV7.writeString(KV7.KEYS.CURRENT_USER, me.displayName);
-
-        // ⚠️ КРИТИЧНО: обновить player в памяти, иначе persistOnly() затрёт серверный сейв
         const fresh = KV7.loadPlayer();
         if (typeof ctx !== 'undefined' && ctx && ctx.player) {
           Object.assign(ctx.player, fresh.player);
@@ -691,7 +679,6 @@
           ctx.currentUsername = fresh.currentUsername;
           player = ctx.player;
         }
-        // ⚠️ Обновляем x, y из свежего player ВСЕГДА (даже если ctx ещё не создан)
         if (typeof player !== 'undefined' && player) {
           x = player.x;
           y = player.y;
@@ -705,7 +692,6 @@
       }
     })();
 
-    /* ---------- WebSocket ---------- */
     const SERVER_URL = window.location.protocol === 'https:'
       ? 'wss://kvadrat-7.onrender.com'
       : 'ws://kvadrat-7.onrender.com';
@@ -929,7 +915,6 @@
           const wx = originTileX + (px / 16);
           const idx = (py * w + px) * 4;
           if (wx < 0 || wy < 0 || wx >= MAP_SIZE || wy >= MAP_SIZE) {
-            // ⚠️ Прозрачный фон для oob-клеток — иначе чёрные квадраты по границам
             data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
             continue;
           }
@@ -1350,7 +1335,6 @@
       return { ...weightedPool[Math.floor(Math.random() * weightedPool.length)] };
     }
 
-    // ---- Инициализация игрока ----
     ctx = KV7.loadPlayer();
     player = ctx.player;
     users = ctx.users;
@@ -1369,7 +1353,6 @@
     function grantSkillXp(kind, amount) { return KV7.grantSkillXp(player, kind, amount); }
 
     function persistOnly() {
-      // ⚠️ Если в пути — шлём toX, toY как x, y, чтобы сервер знал, куда идём
       const snapshot = { ...player };
       if (player.pendingMove && typeof player.pendingMove === 'object') {
         snapshot.x = player.pendingMove.toX;
@@ -1475,7 +1458,6 @@
       const navSecEl = document.getElementById('nav-move-sec');
       if (navSecEl) navSecEl.textContent = leftSec;
       else if (statusEl) statusEl.innerHTML = `Переход → <b>[${pm.toX}, ${pm.toY}] (<span id="nav-move-sec">${leftSec}</span> с)</b>`;
-      // ⚠️ Завершаем движение при leftMs <= 0 и выходим
       if (leftMs <= 0) {
         completePendingMove();
         return;
@@ -1496,8 +1478,6 @@
       clearMoveTimer();
       runWithStableScroll(() => {
         const res = KV7.finalizeMoveIfDue(player, Date.now());
-        // ⚠️ Принудительно сбрасываем pendingMove, даже если finalize не сработал
-        // (например, player-move-complete пришёл раньше endsAt)
         if (player.pendingMove) {
           player.x = pm.toX;
           player.y = pm.toY;
@@ -1586,11 +1566,9 @@
     function startSearch() {
       if (player.hp <= 0 || getActiveMove() || getActiveSearch()) return;
       if (!canSearchCell(cell)) return;
-
       if (socketConnected && sendToServer({ type: 'search-start', x, y })) {
         return;
       }
-
       const details = getSearchTimeDetails(x, y);
       const now = Date.now();
       runWithStableScroll(() => {
@@ -1605,7 +1583,6 @@
       if (player.hp <= 0 || getActiveMove() || getActiveSearch()) return;
       if (targetX < 0 || targetY < 0 || targetX >= MAP_SIZE || targetY >= MAP_SIZE) return;
       if (!isAdjacentOrSame(targetX, targetY, x, y) || (targetX === x && targetY === y)) return;
-
       if (socketConnected && sendToServer({
         type: 'move-start',
         toX: targetX,
@@ -1615,7 +1592,6 @@
       })) {
         return;
       }
-
       const moveInfo = getMoveTimeDetails(targetX, targetY, player.bag.length);
       const now = Date.now();
       runWithStableScroll(() => {
@@ -1790,7 +1766,6 @@
             persistOnly();
             try { history.replaceState(null, '', buildPageUrl(0, 0)); } catch (_) {}
             render();
-            // ⚠️ Отдельный тип respawn — иначе move отклоняется, если игрок не рядом с [0,0]
             sendToServer({ type: 'respawn' });
           }, anchor);
         };
@@ -1926,14 +1901,11 @@
       if (socket && (socket.readyState === 0 || socket.readyState === 1)) return;
       try { socket = new WebSocket(SERVER_URL); }
       catch (e) { console.error('[ws] create error:', e); scheduleReconnect(); return; }
-
       socket.onopen = async () => {
         socketConnected = true;
         reconnectAttempt = 0;
         startHeartbeat();
         console.log('[ws] connected');
-
-        // ⚠️ КРИТИЧНО: сервер ждёт 'auth' с тикетом, а не 'hello'
         try {
           const ticket = await KV7.apiGameTicket();
           if (!ticket) {
@@ -1946,7 +1918,6 @@
             type: 'auth',
             ticket,
             name: player.username,
-            // ⚠️ Берём актуальные координаты из player, а не локальные x, y
             x: player.x,
             y: player.y,
             atk: player.atk
@@ -1957,21 +1928,18 @@
           try { socket.close(); } catch (_) {}
         }
       };
-
       socket.onmessage = (event) => {
         let msg;
         try { msg = JSON.parse(event.data); } catch (_) { return; }
         if (!msg || typeof msg !== 'object') return;
         handleServerMessage(msg);
       };
-
       socket.onclose = () => {
         socketConnected = false;
         stopHeartbeat();
         console.log('[ws] disconnected');
         scheduleReconnect();
       };
-
       socket.onerror = (e) => { console.error('[ws] error:', e && e.message ? e.message : e); };
     }
 
@@ -1993,7 +1961,6 @@
 
     function handleServerMessage(msg) {
       switch (msg.type) {
-        // ⚠️ Обработка auth-ответов сервера
         case 'auth-ok': {
           console.log('[ws] authenticated as', msg.id);
           break;
@@ -2004,7 +1971,6 @@
           try { socket.close(); } catch (_) {}
           break;
         }
-
         case 'welcome': {
           myServerId = msg.id;
           remotePlayers.clear();
@@ -2026,12 +1992,10 @@
             });
             cell = getCellRecord(x, y);
           }
-          // ⚠️ Сначала render() (пересоздаёт #minimap), потом renderRemotePlayers()
           render();
           renderRemotePlayers();
           break;
         }
-
         case 'player-joined': {
           remotePlayers.set(msg.id, { name: msg.name, x: msg.x, y: msg.y });
           pushRadio('Система', `Игрок ${msg.name || 'Гость'} вошёл в сектор [${msg.x}, ${msg.y}].`);
@@ -2039,7 +2003,6 @@
           renderRemotePlayers();
           break;
         }
-
         case 'player-left': {
           const left = remotePlayers.get(msg.id);
           remotePlayers.delete(msg.id);
@@ -2050,7 +2013,6 @@
           renderRemotePlayers();
           break;
         }
-
         case 'player-moved': {
           const existing = remotePlayers.get(msg.id);
           if (existing) { existing.x = msg.x; existing.y = msg.y; }
@@ -2060,13 +2022,11 @@
             const now = Date.now();
             const endsAt = Number(msg.endsAt) || now;
             runWithStableScroll(() => {
-              // ⚠️ Обновляем player.x/y сразу, чтобы persistOnly() не ушёл со старыми координатами
               player.x = msg.x;
               player.y = msg.y;
               player.pendingMove = {
                 toX: msg.x,
                 toY: msg.y,
-                // ⚠️ Защита от startedAt > endsAt при задержке сети
                 startedAt: Math.min(now, endsAt - 1000),
                 endsAt
               };
@@ -2077,14 +2037,12 @@
           }
           break;
         }
-
         case 'player-renamed': {
           const existing = remotePlayers.get(msg.id);
           if (existing) existing.name = msg.name;
           renderRemotePlayers();
           break;
         }
-
         case 'radio': {
           const list = readJson(RADIO_KEY, [{ author: 'Пост-3', text: 'Сектор КВАДРАТ-7 открыт. Берегите Осколки.' }]);
           list.push({ author: msg.from || 'Гость', text: msg.text || '' });
@@ -2092,15 +2050,12 @@
           renderRadio();
           break;
         }
-
         case 'player-move-complete': {
           if (msg.id === myServerId) {
-            // ⚠️ Не проверяем совпадение toX/toY — просто завершаем, даже если pendingMove уже сброшен
             completePendingMove();
           }
           break;
         }
-
         case 'player-search-started': {
           if (msg.id === myServerId) {
             const now = Date.now();
@@ -2119,14 +2074,12 @@
           }
           break;
         }
-
         case 'player-search-complete': {
           if (msg.id === myServerId) {
             completePendingSearch();
           }
           break;
         }
-
         case 'cell-updated': {
           const key = msg.key;
           const [cx, cy] = key.split(',').map(Number);
@@ -2140,7 +2093,6 @@
           }
           break;
         }
-
         case 'loot-taken': {
           const item = msg.item;
           if (item && player.bag.length < BAG_CAPACITY) {
@@ -2154,7 +2106,6 @@
           }
           break;
         }
-
         case 'monster-damaged': {
           player.hp = Math.max(0, player.hp - (Number(msg.monsterAtk) || 0));
           currentLogMsg = `Удар по монстру (-${msg.atk}). В ответ получено -${msg.monsterAtk} HP.`;
@@ -2162,7 +2113,6 @@
           render();
           break;
         }
-
         case 'monster-killed': {
           player.money += Number(msg.reward) || 0;
           currentLogMsg = `Цель устранена: ${msg.name} (+${msg.reward} ◈).`;
@@ -2171,7 +2121,6 @@
           render();
           break;
         }
-
         case 'action-rejected': {
           const reason = msg.reason || 'unknown';
           const reasonText = reason === 'not-on-cell' ? 'Вы не на этой клетке.'
@@ -2182,7 +2131,6 @@
           render();
           break;
         }
-
         case 'move-rejected': {
           const reason = msg.reason || 'unknown';
           const reasonText = reason === 'busy' ? 'Вы уже в пути.'
@@ -2194,7 +2142,6 @@
           render();
           break;
         }
-
         case 'search-rejected': {
           const reason = msg.reason || 'unknown';
           const reasonText = reason === 'busy' ? 'Осмотр уже идёт.'
@@ -2206,7 +2153,6 @@
           render();
           break;
         }
-
         default:
           break;
       }
@@ -2271,12 +2217,11 @@
       requestAnimationFrame(() => { scrollSaveScheduled = false; KV7.saveScrollPosition(); });
     }, { passive: true });
 
-    // ⚠️ pagehide: bye + flush + persistOnly + scroll
     window.addEventListener('pagehide', () => {
       if (socket && socket.readyState === 1) {
         try { socket.send(JSON.stringify({ type: 'bye' })); } catch (_) {}
       }
-      KV7.flushPendingSave();     // <-- добавлено
+      KV7.flushPendingSave();
       KV7.saveScrollPosition();
       persistOnly();
     });
@@ -2286,7 +2231,6 @@
       if (!radarAnim) drawRadarCanvas(0, 0);
     });
 
-    // ⚠️ visibilitychange: переподключение + прогресс
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         if (!socketConnected || !socket || socket.readyState > 1) {
@@ -2334,7 +2278,6 @@
     }
   </script>
 
-  <!-- MobTop counter -->
   <div id="mobtop-counter" style="
     position: fixed;
     left: 50%;
