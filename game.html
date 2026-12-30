@@ -630,7 +630,21 @@
     const clearFlashMessage = KV7.clearFlashMessage;
 
     KV7.rememberSectorPage();
-
+    // Проверка авторизации: если не вошёл — на страницу входа.
+    // Гостевой режим оставляем: если в localStorage есть гость — пускаем.
+    (async function checkAuth() {
+      const me = await KV7.apiMe();
+      if (me) {
+        // Вошёл — запомним имя с сервера
+        window.__KV7_AUTH_USER = me;
+        return;
+      }
+      // Не вошёл. Если есть гость — пускаем как гостя.
+      const guestRaw = KV7.readJson(KV7.KEYS.GUEST, null);
+      if (guestRaw) return;
+      // Ни сессии, ни гостя — на страницу входа
+      window.location.replace('auth.html');
+    })();
     /* ---------- WebSocket (этап 7.1 + 7.3 + 7.4) ---------- */
     const SERVER_URL = 'https://kvadrat-7.onrender.com'; // ← замени на свой URL от Render
     let socket = null;
@@ -1265,6 +1279,11 @@
 
     const ctx = KV7.loadPlayer();
     const { player, users, currentUsername, isGuestFallback } = ctx;
+
+    // Если вошёл через сервер — берём ник оттуда
+    if (window.__KV7_AUTH_USER && window.__KV7_AUTH_USER.displayName) {
+      player.username = window.__KV7_AUTH_USER.displayName;
+    }
 
     let baseX = player.x;
     let baseY = player.y;

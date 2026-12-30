@@ -6,7 +6,50 @@
    ============================================================ */
 (function (global) {
   'use strict';
+  /* ---------- API ---------- */
+  // Если фронт и API на одном домене — оставь пустую строку.
+  // Если API на другом — укажи 'https://kvadrat-7.onrender.com'.
+  const API_BASE = '';
 
+  async function apiRegister(email, password, displayName) {
+    const r = await fetch(`${API_BASE}/api/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, displayName }),
+      credentials: 'include'
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'register_failed');
+    return data;
+  }
+
+  async function apiLogin(email, password) {
+    const r = await fetch(`${API_BASE}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+      credentials: 'include'
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'login_failed');
+    return data;
+  }
+
+  async function apiLogout() {
+    try {
+      await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
+    } catch (_) {}
+  }
+
+  async function apiMe() {
+    try {
+      const r = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (_) {
+      return null;
+    }
+  }
   /* ---------- Ключи хранилища ---------- */
   const KEYS = {
     USERS: 'kvadrat7_users_v1',
@@ -539,6 +582,8 @@
   global.KV7 = {
     KEYS,
     CONST,
+    API_BASE,
+    apiRegister, apiLogin, apiLogout, apiMe,
     // storage
     isStorageAvailable,
     readJson, writeJson, readString, writeString, removeKey,
