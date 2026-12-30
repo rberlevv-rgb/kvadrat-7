@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КВАДРАТ-7 — Сектор</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --card: rgba(22, 22, 20, 0.86);
+      --panel: rgba(14, 14, 12, 0.9);
+      --border: #3a3a35;
+      --text: #e6e6e0;
+      --muted: #b5b5ad;
+      --gold: #d9b86c;
+      --gold-btn: #dcb865;
+      --gold-btn-hover: #e8c675;
+      --dark-btn: rgba(45, 45, 41, 0.9);
+      --dark-btn-hover: rgba(58, 58, 53, 0.96);
+      --danger-bg: rgba(74, 26, 26, 0.88);
+      --danger-border: #8b3a3a;
+      --danger-text: #f3a6a2;
+      --loot-bg: rgba(31, 56, 36, 0.88);
+      --loot-border: #477850;
+      --loot-text: #9be0a4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      position: relative;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px 10px 28px;
+      overflow-x: hidden;
+    }
+
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(217, 184, 108, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%);
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(217, 184, 108, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 184, 108, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+    }
+
+    .bg-dust {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 15% 25%, rgba(217, 184, 108, 0.45), transparent),
+        radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(217, 184, 108, 0.35), transparent),
+        radial-gradient(1.2px 1.2px at 84% 72%, rgba(217, 184, 108, 0.3), transparent),
+        radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 40%, rgba(217, 184, 108, 0.28), transparent);
+      animation: driftDust 18s linear infinite alternate;
+    }
+
+    @keyframes driftDust {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
+      100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .top-bar a {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    fieldset.box {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(217, 184, 108, 0.22);
+      border-radius: 6px;
+      padding: 12px 14px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    fieldset.box legend {
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 6px;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .stat b { color: var(--gold); }
+
+    .log {
+      font-size: 13px;
+      color: var(--text);
+      background: var(--panel);
+      border-left: 3px solid var(--gold);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .entity {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .entity-title { font-weight: 600; margin-bottom: 6px; }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--dark-btn);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn:hover { background: var(--dark-btn-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: var(--gold-btn);
+      border-color: #edd087;
+      color: #141410;
+    }
+    .btn-gold:hover { background: var(--gold-btn-hover); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .btn-loot {
+      background: var(--loot-bg);
+      border-color: var(--loot-border);
+      color: var(--loot-text);
+    }
+
+    .btn-sm {
+      width: auto;
+      min-height: 32px;
+      padding: 5px 9px;
+      margin-top: 0;
+      font-size: 12px;
+    }
+
+    .bag-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .bag-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .bag-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .nav-empty { visibility: hidden; }
+
+    .minimap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .mcell {
+      aspect-ratio: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .mcell.active {
+      border-color: var(--gold);
+      background: rgba(217, 184, 108, 0.18);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .radio-log {
+      max-height: 120px;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .radio-line { margin-bottom: 4px; color: #d5d5cc; }
+    .radio-line b { color: var(--gold); }
+
+    .radio-form { display: flex; gap: 6px; }
+
+    .radio-form input {
+      flex: 1;
+      height: 36px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .radio-form input:focus { border-color: var(--gold); }
+
+    .muted { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="bg-scene"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-dust"></div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <a href="index.html">← Профиль / Вход</a>
+      <span class="muted" id="faction-badge" style="margin-top:0;"></span>
+    </div>
+
+    <fieldset class="box">
+      <legend id="player-legend">Рейдер</legend>
+      <div class="meta" id="loc-info">Загрузка сектора...</div>
+      <div class="stats">
+        <div class="stat">HP: <b id="ui-hp">100</b>/<span id="ui-maxhp">100</span></div>
+        <div class="stat">Урон: <b id="ui-atk">15</b></div>
+        <div class="stat">Осколки: <b id="ui-money">0</b> ◈</div>
+      </div>
+    </fieldset>
+
+    <fieldset class="box">
+      <legend>Обстановка на клетке</legend>
+      <div class="log" id="log"></div>
+      <div id="cell-content"></div>
+      <div class="muted" id="spawn-timer"></div>
+    </fieldset>
+
+    <fieldset class="box">
+      <legend id="bag-legend">Рюкзак (0/12)</legend>
+      <div class="bag-list" id="bag-list"></div>
+    </fieldset>
+
+    <fieldset class="box">
+      <legend>Перемещение</legend>
+      <div class="nav-grid">
+        <div class="nav-empty"></div>
+        <a class="btn" id="btn-n" href="#">▲ С</a>
+        <div class="nav-empty"></div>
+        <a class="btn" id="btn-w" href="#">◀ З</a>
+        <a class="btn" id="btn-stay" href="#">↻</a>
+        <a class="btn" id="btn-e" href="#">▶ В</a>
+        <div class="nav-empty"></div>
+        <a class="btn" id="btn-s" href="#">▼ Ю</a>
+        <div class="nav-empty"></div>
+      </div>
+      <div class="minimap" id="minimap"></div>
+    </fieldset>
+
+    <fieldset class="box">
+      <legend>Радиоканал сектора (141.8 МГц)</legend>
+      <div class="radio-log" id="radio-log"></div>
+      <form class="radio-form" id="radio-form">
+        <input type="text" id="radio-input" maxlength="120" placeholder="Передать в эфир..." />
+        <button type="submit" class="btn btn-gold btn-sm" style="height:36px;">Передать</button>
+      </form>
+    </fieldset>
+  </div>
+
+  <script>
+    const USERS_KEY = 'kvadrat7_users_v1';
+    const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
+    const CELLS_KEY = 'kvadrat7_cells_v1';
+    const RADIO_KEY = 'kvadrat7_radio_v1';
+
+    const MAP_SIZE = 5;
+    const BAG_CAPACITY = 12;
+    const SPAWN_INTERVAL_MS = 30000;
+
+    const SECTOR_NAMES = [
+      ['Периметр: КПП-1', 'Трасса Сдвига', 'Старый пост', 'Туманные топи', 'Вышка связи'],
+      ['Посёлок рейдеров', 'Поле Осколков', 'Мост №7', 'Свалка турбин', 'Ангар «Контур»'],
+      ['Опушка пепла', 'Тропа Искр', 'Кладбище машин', 'Террикон', 'Депо «Тень»'],
+      ['Холм станций', 'Коллектор', 'НИИ Геотерм', 'Блокпост', 'Двор завода'],
+      ['Аномальный котёл', 'Бункер', 'Ржавый квартал', 'Цех №7', 'Склад Осколков']
+    ];
+
+    const MONSTERS = [
+      { name: 'Гончая Сдвига', hp: 26, atk: 7, reward: 25 },
+      { name: 'Падальщик', hp: 36, atk: 9, reward: 35 },
+      { name: 'Бронированный вепрь', hp: 46, atk: 12, reward: 50 },
+      { name: 'Прыгун', hp: 56, atk: 15, reward: 70 }
+    ];
+
+    const LOOT = [
+      { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
+      { name: 'Аптечка', desc: '+45 HP', type: 'heal', val: 45, rare: false },
+      { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
+      { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true },
+      { name: 'Ядро Сдвига', desc: 'обналичить +95 ◈', type: 'money', val: 95, rare: true }
+    ];
+
+    let storageAvailable = true;
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (_) {
+        storageAvailable = false;
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {
+        storageAvailable = false;
+      }
+    }
+
+    function nameSafe(s) {
+      return String(s ?? '').replace(/[<>&]/g, '');
+    }
+
+    const currentUsername = (() => {
+      try { return localStorage.getItem(CURRENT_USER_KEY); }
+      catch (_) { storageAvailable = false; return null; }
+    })();
+
+    const users = readJson(USERS_KEY, {});
+    let player = currentUsername && users[currentUsername] ? users[currentUsername] : null;
+    let isGuestFallback = false;
+
+    if (!player) {
+      isGuestFallback = true;
+      player = {
+        username: currentUsername || 'Гость',
+        faction: 'Свободные',
+        hp: 100,
+        maxHp: 100,
+        atk: 15,
+        money: 0,
+        x: 0,
+        y: 0,
+        bag: [],
+        lastMsg: 'Профиль не найден в хранилище. Войдите через index.html для сохранения прогресса.'
+      };
+    }
+
+    player.bag = Array.isArray(player.bag) ? player.bag.slice(0, BAG_CAPACITY) : [];
+    player.maxHp = Number(player.maxHp) || 100;
+    player.hp = Number.isFinite(Number(player.hp)) ? Number(player.hp) : player.maxHp;
+    player.atk = Number(player.atk) || 15;
+    player.money = Number(player.money) || 0;
+    if (typeof player.lastMsg !== 'string') {
+      player.lastMsg = 'Сирена затихла. Вы в секторе КВАДРАТ-7.';
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const rawX = parseInt(params.get('x') ?? String(player.x ?? 0), 10);
+    const rawY = parseInt(params.get('y') ?? String(player.y ?? 0), 10);
+    const x = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(rawX) ? rawX : 0));
+    const y = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(rawY) ? rawY : 0));
+
+    player.x = x;
+    player.y = y;
+
+    const cells = readJson(CELLS_KEY, {});
+    const cellKey = `${x},${y}`;
+    if (!cells[cellKey] || typeof cells[cellKey] !== 'object') {
+      cells[cellKey] = { lastSpawn: 0, monster: null, loot: null };
+    }
+    const cell = cells[cellKey];
+
+    const now = Date.now();
+    const lastSpawn = Number(cell.lastSpawn) || 0;
+    if (now - lastSpawn >= SPAWN_INTERVAL_MS) {
+      cell.lastSpawn = now;
+      if (!cell.monster && Math.random() < 0.65) {
+        const tpl = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+        cell.monster = { ...tpl, maxHp: tpl.hp };
+      }
+      if (!cell.loot && Math.random() < 0.72) {
+        const pool = player.faction === 'Свободные'
+          ? LOOT.concat(LOOT.filter((i) => i.rare))
+          : LOOT;
+        cell.loot = { ...pool[Math.floor(Math.random() * pool.length)] };
+      }
+    }
+
+    function persistOnly() {
+      if (!isGuestFallback && currentUsername) {
+        users[currentUsername] = player;
+        writeJson(USERS_KEY, users);
+      }
+      writeJson(CELLS_KEY, cells);
+    }
+
+    function persistAndReload(msg, targetX = x, targetY = y) {
+      player.lastMsg = msg;
+      player.x = targetX;
+      player.y = targetY;
+      persistOnly();
+      window.location.href = `game.html?x=${targetX}&y=${targetY}`;
+    }
+
+    function pushRadio(author, text) {
+      const list = readJson(RADIO_KEY, [
+        { author: 'Пост-3', text: 'Сектор КВАДРАТ-7 открыт. Берегите Осколки.' }
+      ]);
+      list.push({ author, text });
+      writeJson(RADIO_KEY, list.slice(-30));
+    }
+
+    function useBagItem(idx) {
+      const item = player.bag[idx];
+      if (!item || player.hp <= 0) return;
+
+      if (item.type === 'heal') {
+        const before = player.hp;
+        player.hp = Math.min(player.maxHp, player.hp + item.val);
+        player.bag.splice(idx, 1);
+        persistAndReload(`Использовал ${item.name} (+${player.hp - before} HP).`);
+      } else if (item.type === 'money') {
+        player.money += item.val;
+        player.bag.splice(idx, 1);
+        persistAndReload(`Обналичил ${item.name} (+${item.val} ◈).`);
+      } else if (item.type === 'atk') {
+        player.atk += item.val;
+        player.bag.splice(idx, 1);
+        persistAndReload(`Усилил оружие: ${item.name} (+${item.val} к урону).`);
+      }
+    }
+
+    function dropBagItem(idx) {
+      const item = player.bag[idx];
+      if (!item) return;
+      if (cell.loot) {
+        player.lastMsg = 'На клетке уже есть предмет — сначала поднимите его.';
+        persistOnly();
+        render();
+        return;
+      }
+      player.bag.splice(idx, 1);
+      cell.loot = item;
+      persistAndReload(`Выбросил ${item.name} на клетку.`);
+    }
+
+    function renderBag() {
+      const bag = player.bag;
+      const listEl = document.getElementById('bag-list');
+      document.getElementById('bag-legend').textContent = `Рюкзак (${bag.length}/${BAG_CAPACITY})`;
+      listEl.innerHTML = '';
+
+      if (!bag.length) {
+        const empty = document.createElement('div');
+        empty.className = 'muted';
+        empty.textContent = 'Рюкзак пуст.';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      bag.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bag-item';
+
+        const info = document.createElement('div');
+        info.innerHTML = `<b>${nameSafe(item.name)}</b><div class="muted" style="margin-top:2px;">${nameSafe(item.desc || '')}</div>`;
+
+        const actions = document.createElement('div');
+        actions.className = 'bag-actions';
+
+        const btnUse = document.createElement('button');
+        btnUse.className = 'btn btn-sm btn-loot';
+        btnUse.textContent = 'Использовать';
+        btnUse.disabled = player.hp <= 0;
+        btnUse.onclick = () => useBagItem(idx);
+
+        const btnDrop = document.createElement('button');
+        btnDrop.className = 'btn btn-sm';
+        btnDrop.textContent = 'Выбросить';
+        btnDrop.onclick = () => dropBagItem(idx);
+
+        actions.appendChild(btnUse);
+        actions.appendChild(btnDrop);
+        row.appendChild(info);
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderRadio() {
+      const list = readJson(RADIO_KEY, [
+        { author: 'Пост-3', text: 'Сектор КВАДРАТ-7 открыт. Берегите Осколки.' }
+      ]);
+      const box = document.getElementById('radio-log');
+      box.innerHTML = '';
+      list.forEach((entry) => {
+        const line = document.createElement('div');
+        line.className = 'radio-line';
+        line.innerHTML = `<b>${nameSafe(entry.author)}:</b> ${nameSafe(entry.text)}`;
+        box.appendChild(line);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function render() {
+      const sectorName = (SECTOR_NAMES[y] && SECTOR_NAMES[y][x]) || 'Сектор КВАДРАТ-7';
+      const storageNote = !storageAvailable ? ' • локальное хранилище ограничено' : '';
+
+      document.getElementById('player-legend').textContent = `Рейдер: ${player.username}`;
+      document.getElementById('faction-badge').textContent = `Фракция: ${player.faction}`;
+      document.getElementById('loc-info').textContent = `${sectorName} • [${x}, ${y}]${storageNote}`;
+      document.getElementById('ui-hp').textContent = player.hp;
+      document.getElementById('ui-maxhp').textContent = player.maxHp;
+      document.getElementById('ui-atk').textContent = player.atk;
+      document.getElementById('ui-money').textContent = player.money;
+      document.getElementById('log').textContent = player.lastMsg;
+
+      const box = document.getElementById('cell-content');
+      box.innerHTML = '';
+
+      if (player.hp <= 0) {
+        const dead = document.createElement('div');
+        dead.className = 'entity';
+        dead.innerHTML = `<div class="entity-title" style="color:#f3a6a2;">Сигнал прерван — вы пали в секторе</div>`;
+        const btnRevive = document.createElement('button');
+        btnRevive.className = 'btn btn-danger';
+        btnRevive.textContent = 'Возродиться на периметре [0,0]';
+        btnRevive.onclick = () => {
+          player.hp = player.maxHp;
+          persistAndReload('Медики периметра вернули вас в строй.', 0, 0);
+        };
+        dead.appendChild(btnRevive);
+        box.appendChild(dead);
+      } else {
+        if (cell.monster) {
+          const m = cell.monster;
+          const div = document.createElement('div');
+          div.className = 'entity';
+          div.innerHTML = `<div class="entity-title">Цель: ${nameSafe(m.name)} (HP ${m.hp}/${m.maxHp}, урон ${m.atk})</div>`;
+          const btnAtk = document.createElement('button');
+          btnAtk.className = 'btn btn-danger';
+          btnAtk.textContent = 'Атаковать';
+          btnAtk.onclick = () => {
+            m.hp -= player.atk;
+            if (m.hp <= 0) {
+              const name = m.name;
+              const reward = m.reward;
+              cell.monster = null;
+              player.money += reward;
+              pushRadio('Система', `${player.username} зачистил клетку [${x},${y}] от «${name}».`);
+              persistAndReload(`Цель устранена: ${name} (+${reward} ◈).`);
+            } else {
+              player.hp = Math.max(0, player.hp - m.atk);
+              persistAndReload(`Удар по ${nameSafe(m.name)} (-${player.atk}). В ответ получено -${m.atk} HP.`);
+            }
+          };
+          div.appendChild(btnAtk);
+          box.appendChild(div);
+        }
+
+        if (cell.loot) {
+          const l = cell.loot;
+          const div = document.createElement('div');
+          div.className = 'entity';
+          div.innerHTML = `<div class="entity-title">Находка: ${nameSafe(l.name)} (${nameSafe(l.desc || '')})</div>`;
+          const btnTake = document.createElement('button');
+          btnTake.className = 'btn btn-loot';
+          btnTake.textContent = 'В рюкзак';
+          btnTake.onclick = () => {
+            if (player.bag.length >= BAG_CAPACITY) {
+              player.lastMsg = 'Рюкзак полон — освободите слот.';
+              persistOnly();
+              render();
+              return;
+            }
+            const name = l.name;
+            player.bag.push({ ...l });
+            cell.loot = null;
+            persistAndReload(`Положил в рюкзак: ${name}.`);
+          };
+          div.appendChild(btnTake);
+          box.appendChild(div);
+        }
+
+        if (!cell.monster && !cell.loot) {
+          const empty = document.createElement('div');
+          empty.className = 'muted';
+          empty.textContent = 'Клетка чиста.';
+          box.appendChild(empty);
+        }
+      }
+
+      renderBag();
+      renderRadio();
+
+      const leftSec = Math.max(0, Math.ceil((SPAWN_INTERVAL_MS - (now - cell.lastSpawn)) / 1000));
+      document.getElementById('spawn-timer').textContent = `Окно следующего спавна на клетке: ${leftSec} сек.`;
+
+      const link = (id, nx, ny) => {
+        const el = document.getElementById(id);
+        if (nx < 0 || ny < 0 || nx >= MAP_SIZE || ny >= MAP_SIZE) {
+          el.style.opacity = '0.3';
+          el.style.pointerEvents = 'none';
+          el.href = '#';
+        } else {
+          el.href = `game.html?x=${nx}&y=${ny}`;
+        }
+      };
+      link('btn-n', x, y - 1);
+      link('btn-s', x, y + 1);
+      link('btn-w', x - 1, y);
+      link('btn-e', x + 1, y);
+      document.getElementById('btn-stay').href = `game.html?x=${x}&y=${y}`;
+
+      const mapEl = document.getElementById('minimap');
+      mapEl.innerHTML = '';
+      for (let my = 0; my < MAP_SIZE; my++) {
+        for (let mx = 0; mx < MAP_SIZE; mx++) {
+          const a = document.createElement('a');
+          a.className = 'mcell' + (mx === x && my === y ? ' active' : '');
+          a.href = `game.html?x=${mx}&y=${my}`;
+          a.textContent = mx === x && my === y ? 'Я' : `${mx},${my}`;
+          mapEl.appendChild(a);
+        }
+      }
+    }
+
+    document.getElementById('radio-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('radio-input');
+      const text = input.value.trim();
+      if (!text) return;
+      pushRadio(player.username, text);
+      input.value = '';
+      renderRadio();
+    });
+
+    try {
+      persistOnly();
+      render();
+    } catch (err) {
+      document.getElementById('loc-info').textContent = `Ошибка инициализации: ${err && err.message ? err.message : err}`;
+    }
+  </script>
+</body>
+</html>

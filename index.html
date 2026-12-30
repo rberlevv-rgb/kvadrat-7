@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КВАДРАТ-7 — Браузерная онлайн-игра</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --card: rgba(22, 22, 20, 0.84);
+      --input-bg: rgba(28, 28, 26, 0.92);
+      --border: #3a3a35;
+      --text: #e6e6e0;
+      --muted: #b5b5ad;
+      --gold: #d9b86c;
+      --gold-btn: #dcb865;
+      --gold-btn-hover: #e8c675;
+      --dark-btn: rgba(34, 34, 30, 0.9);
+      --dark-btn-hover: rgba(48, 48, 43, 0.96);
+      --err: #e06c65;
+      --ok: #7ec782;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      position: relative;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px 10px 28px;
+      overflow-x: hidden;
+    }
+
+    /* Атмосферный фон: туман, сетка, пыль */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(217, 184, 108, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%);
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(217, 184, 108, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 184, 108, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+    }
+
+    .bg-dust {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 15% 25%, rgba(217, 184, 108, 0.45), transparent),
+        radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(217, 184, 108, 0.35), transparent),
+        radial-gradient(1.2px 1.2px at 84% 72%, rgba(217, 184, 108, 0.3), transparent),
+        radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 40%, rgba(217, 184, 108, 0.28), transparent);
+      animation: driftDust 18s linear infinite alternate;
+    }
+
+    @keyframes driftDust {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
+      100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .top-nav {
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .top-nav a {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      margin: 0 3px;
+      cursor: pointer;
+    }
+
+    .top-nav .dot { color: var(--muted); }
+
+    /* Обложка страницы */
+    .banner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background-color: #161614;
+      background-image:
+        linear-gradient(180deg, rgba(8, 8, 8, 0.05) 55%, rgba(8, 8, 8, 0.45) 100%),
+        url("cover.jpg");
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(217, 184, 108, 0.24);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .title {
+      text-align: center;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(217, 184, 108, 0.22);
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      text-align: center;
+      font-size: 13.5px;
+      color: #c6c6be;
+      line-height: 1.48;
+      margin-bottom: 18px;
+      padding: 0 6px;
+    }
+
+    fieldset.auth-box {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(217, 184, 108, 0.24);
+      border-radius: 8px;
+      padding: 16px 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    fieldset.auth-box legend {
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 500;
+      padding: 0 6px;
+      margin-left: 2px;
+    }
+
+    .field { margin-bottom: 12px; }
+
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 44px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-size: 15px;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .field input::placeholder { color: #7e7e77; }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(217, 184, 108, 0.14);
+    }
+
+    .forgot-link {
+      display: inline-block;
+      margin-top: 2px;
+      margin-bottom: 12px;
+      color: var(--gold);
+      font-size: 13.5px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      margin-bottom: 10px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:last-child { margin-bottom: 0; }
+    .btn:active { transform: scale(0.99); }
+
+    .btn-gold {
+      background: var(--gold-btn);
+      color: #141410;
+      box-shadow: 0 4px 16px rgba(217, 184, 108, 0.18);
+    }
+    .btn-gold:hover { background: var(--gold-btn-hover); }
+
+    .btn-dark {
+      background: var(--dark-btn);
+      border-color: rgba(217, 184, 108, 0.45);
+      color: var(--gold);
+    }
+    .btn-dark:hover { background: var(--dark-btn-hover); }
+
+    .bottom-link {
+      text-align: center;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    .bottom-link a {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .msg {
+      text-align: center;
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+    .msg.err { color: var(--err); }
+    .msg.ok { color: var(--ok); }
+
+    .profile-info {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #161614;
+      border: 1px solid rgba(217, 184, 108, 0.28);
+      border-radius: 6px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .modal-body {
+      font-size: 13px;
+      color: #d0d0c8;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .modal-body p { margin-bottom: 8px; }
+    .modal-body ul { padding-left: 18px; margin-bottom: 8px; }
+    .modal-body li { margin-bottom: 4px; }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="bg-scene"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-dust"></div>
+
+  <div class="wrap">
+    <nav class="top-nav">
+      <a data-doc="lore">Лор</a><span class="dot"> · </span>
+      <a data-doc="terms">Соглашение</a><span class="dot"> · </span>
+      <a data-doc="rules">Правила игры</a>
+    </nav>
+
+    <div class="banner" role="img" aria-label="КВАДРАТ-7 — Сектор: Пепел"></div>
+
+    <h1 class="title">КВАДРАТ-7</h1>
+    <p class="desc">
+      После Сдвига на старой геотермальной станции периметр накрыл серый туман.
+      Внутри рождаются Осколки — кристаллы, меняющие физику и приносящие состояние.<br />
+      Выбери фракцию, ищи артефакты по клеткам и выясни, почему в секторе снова звучит сирена.
+    </p>
+
+    <div id="auth-view">
+      <form id="auth-form">
+        <fieldset class="auth-box">
+          <legend id="form-legend">Войти в Сектор</legend>
+
+          <div class="field">
+            <label for="username">Позывной</label>
+            <input type="text" id="username" maxlength="16" placeholder="Позывной" required />
+          </div>
+
+          <div class="field">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" placeholder="Пароль" required />
+          </div>
+
+          <div class="field hidden" id="faction-field">
+            <label for="faction">Фракция</label>
+            <select id="faction">
+              <option value="Свободные">Свободные (шанс редкого лута)</option>
+              <option value="Контур">Контур (+20 HP к максимуму)</option>
+              <option value="Искры">Искры (+3 к урону)</option>
+              <option value="Тень">Тень (+100 ◈ на старт)</option>
+            </select>
+          </div>
+
+          <a class="forgot-link" id="forgot-link">Забыли пароль?</a>
+
+          <div class="msg" id="msg"></div>
+
+          <button type="submit" class="btn btn-gold" id="btn-primary">Войти в Сектор</button>
+          <button type="button" class="btn btn-dark" id="btn-secondary">Регистрация</button>
+        </fieldset>
+      </form>
+
+      <div class="bottom-link">
+        <a data-doc="radio">Радиоканал периметра: КВАДРАТ-7</a>
+      </div>
+    </div>
+
+    <div id="profile-view" class="hidden">
+      <fieldset class="auth-box">
+        <legend>Личное дело рейдера</legend>
+        <div class="profile-info" id="profile-info"></div>
+        <button type="button" class="btn btn-gold" id="btn-enter-game">Войти в Сектор</button>
+        <button type="button" class="btn btn-dark" id="btn-logout">Сменить аккаунт</button>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="doc-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-title" id="doc-title"></div>
+      <div class="modal-body" id="doc-body"></div>
+      <button type="button" class="btn btn-dark" id="btn-close-doc">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    const USERS_KEY = 'kvadrat7_users_v1';
+    const CURRENT_USER_KEY = 'kvadrat7_current_user_v1';
+
+    const DOCS = {
+      lore: {
+        title: 'Лор — КВАДРАТ-7',
+        html: `
+          <p>В 2029 году на границе старого промышленного района после сбоя на геотермальной станции произошёл <b>Сдвиг</b>. Периметр накрыл серый туман, а внутри появились <b>Осколки</b> — аномальные кристаллы с высокой ценностью.</p>
+          <p><b>Фракции сектора:</b></p>
+          <ul>
+            <li><b>Свободные</b> — нейтральные рейдеры, выше шанс редкой добычи.</li>
+            <li><b>Контур</b> — бывшая охрана периметра (+20 к максимуму HP).</li>
+            <li><b>Искры</b> — исследователи аномалий (+3 к базовому урону).</li>
+            <li><b>Тень</b> — контрабандисты и мародёры (+100 ◈ на старте).</li>
+          </ul>
+        `
+      },
+      radio: {
+        title: 'Радиоканал периметра — КВАДРАТ-7',
+        html: `
+          <p><b>Частота 141.8 МГц:</b> «Пост-3 на связи. После Сдвига у геотермальной станции снова фиксируем активность Осколков.»</p>
+          <p><b>Сводка:</b> рейдеры сообщают о появлении мутантов и редких контейнеров на клетках с истёкшим таймером.</p>
+          <p><b>Напоминание:</b> перед выходом в сектор проверь запас HP и свободные слоты рюкзака.</p>
+        `
+      },
+      terms: {
+        title: 'Соглашение',
+        html: `
+          <p>Прототип <b>КВАДРАТ-7</b> работает в браузере. В текущей автономной сборке учётные записи, рюкзак и прогресс хранятся локально в <code>localStorage</code> вашего устройства.</p>
+          <p>При подключении облачного онлайна данные сеанса будут синхронизироваться с общим сервером сектора.</p>
+        `
+      },
+      rules: {
+        title: 'Правила игры',
+        html: `
+          <ul>
+            <li>Перемещение по клеткам обновляет состояние сектора и проверяет таймер спавна.</li>
+            <li>Лут и мутанты появляются с интервалом — кто первый забрал или зачистил клетку, того трофеи.</li>
+            <li>Запрещены автоматические кликеры и подмена локальных данных в общих рейтингах.</li>
+            <li>Берегите HP и следите за вместимостью рюкзака.</li>
+          </ul>
+        `
+      }
+    };
+
+    const docModal = document.getElementById('doc-modal');
+    const docTitle = document.getElementById('doc-title');
+    const docBody = document.getElementById('doc-body');
+
+    function openDoc(key) {
+      const doc = DOCS[key];
+      if (!doc) return;
+      docTitle.textContent = doc.title;
+      docBody.innerHTML = doc.html;
+      docModal.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('[data-doc]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openDoc(el.dataset.doc);
+      });
+    });
+
+    document.getElementById('btn-close-doc').addEventListener('click', () => {
+      docModal.classList.add('hidden');
+    });
+
+    docModal.addEventListener('click', (e) => {
+      if (e.target === docModal) docModal.classList.add('hidden');
+    });
+
+    let mode = 'login';
+    const formLegend = document.getElementById('form-legend');
+    const factionField = document.getElementById('faction-field');
+    const forgotLink = document.getElementById('forgot-link');
+    const btnPrimary = document.getElementById('btn-primary');
+    const btnSecondary = document.getElementById('btn-secondary');
+    const msgEl = document.getElementById('msg');
+    const authView = document.getElementById('auth-view');
+    const profileView = document.getElementById('profile-view');
+    const profileInfo = document.getElementById('profile-info');
+
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }
+      catch (_) { return {}; }
+    }
+
+    function saveUsers(users) {
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (_) {}
+    }
+
+    function setMsg(text, isErr = false) {
+      msgEl.textContent = text;
+      msgEl.className = 'msg ' + (isErr ? 'err' : 'ok');
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      setMsg('');
+      if (mode === 'login') {
+        formLegend.textContent = 'Войти в Сектор';
+        factionField.classList.add('hidden');
+        forgotLink.classList.remove('hidden');
+        btnPrimary.textContent = 'Войти в Сектор';
+        btnSecondary.textContent = 'Регистрация';
+      } else {
+        formLegend.textContent = 'Регистрация рейдера';
+        factionField.classList.remove('hidden');
+        forgotLink.classList.add('hidden');
+        btnPrimary.textContent = 'Создать аккаунт';
+        btnSecondary.textContent = 'Уже есть аккаунт? Войти';
+      }
+    }
+
+    function renderProfile() {
+      let name = null;
+      try { name = localStorage.getItem(CURRENT_USER_KEY); } catch (_) {}
+      const users = getUsers();
+      const user = name ? users[name] : null;
+
+      if (!user) {
+        authView.classList.remove('hidden');
+        profileView.classList.add('hidden');
+        return;
+      }
+
+      authView.classList.add('hidden');
+      profileView.classList.remove('hidden');
+      profileInfo.innerHTML =
+        `<div><b>Позывной:</b> ${user.username}</div>` +
+        `<div><b>Фракция:</b> ${user.faction}</div>` +
+        `<div><b>HP:</b> ${user.hp}/${user.maxHp} | <b>Урон:</b> ${user.atk} | <b>Осколки:</b> ${user.money} ◈</div>`;
+    }
+
+    btnSecondary.addEventListener('click', () => {
+      setMode(mode === 'login' ? 'reg' : 'login');
+    });
+
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      setMsg('В локальной версии пароли хранятся в браузере (localStorage).');
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const faction = document.getElementById('faction').value;
+
+      if (username.length < 2) return setMsg('Позывной должен быть не короче 2 символов.', true);
+      if (password.length < 4) return setMsg('Пароль должен быть не короче 4 символов.', true);
+
+      const users = getUsers();
+
+      if (mode === 'reg') {
+        if (users[username]) return setMsg('Этот позывной уже занят.', true);
+        let maxHp = 100, atk = 15, money = 20;
+        if (faction === 'Контур') maxHp = 120;
+        if (faction === 'Искры') atk = 18;
+        if (faction === 'Тень') money = 100;
+
+        users[username] = {
+          username,
+          password,
+          faction,
+          hp: maxHp,
+          maxHp,
+          atk,
+          money,
+          x: 0,
+          y: 0,
+          bag: [],
+          createdAt: Date.now()
+        };
+        saveUsers(users);
+        try { localStorage.setItem(CURRENT_USER_KEY, username); } catch (_) {}
+        renderProfile();
+      } else {
+        const user = users[username];
+        if (!user || user.password !== password) return setMsg('Неверный позывной или пароль.', true);
+        try { localStorage.setItem(CURRENT_USER_KEY, username); } catch (_) {}
+        renderProfile();
+      }
+    });
+
+    document.getElementById('btn-enter-game').addEventListener('click', () => {
+      window.location.href = 'game.html?x=0&y=0';
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      try { localStorage.removeItem(CURRENT_USER_KEY); } catch (_) {}
+      setMode('login');
+      renderProfile();
+    });
+
+    renderProfile();
+  </script>
+</body>
+</html>
