@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>КВАДРАТ-7 — Сектор</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --card: rgba(22, 22, 20, 0.86);
+      --panel: rgba(14, 14, 12, 0.9);
+      --border: #3a3a35;
+      --text: #e6e6e0;
+      --muted: #b5b5ad;
+      --gold: #d9b86c;
+      --gold-btn: #dcb865;
+      --gold-btn-hover: #e8c675;
+      --dark-btn: rgba(45, 45, 41, 0.9);
+      --dark-btn-hover: rgba(58, 58, 53, 0.96);
+      --danger-bg: rgba(74, 26, 26, 0.88);
+      --danger-border: #8b3a3a;
+      --danger-text: #f3a6a2;
+      --loot-bg: rgba(31, 56, 36, 0.88);
+      --loot-border: #477850;
+      --loot-text: #9be0a4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      position: relative;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px 10px calc(188px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+    }
+
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(217, 184, 108, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%);
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(217, 184, 108, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 184, 108, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+    }
+
+    .bg-dust {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 15% 25%, rgba(217, 184, 108, 0.45), transparent),
+        radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(217, 184, 108, 0.35), transparent),
+        radial-gradient(1.2px 1.2px at 84% 72%, rgba(217, 184, 108, 0.3), transparent),
+        radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 40%, rgba(217, 184, 108, 0.28), transparent);
+      animation: driftDust 18s linear infinite alternate;
+    }
+
+    @keyframes driftDust {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
+      100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    fieldset.box {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(217, 184, 108, 0.22);
+      border-radius: 6px;
+      padding: 12px 14px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    fieldset.box legend {
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 6px;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .search-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .search-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--gold);
+    }
+
+    .log {
+      font-size: 13px;
+      color: var(--text);
+      background: var(--panel);
+      border-left: 3px solid var(--gold);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+
+    .log b { color: var(--gold); font-variant-numeric: tabular-nums; }
+
+    .entity {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .entity-title { font-weight: 600; margin-bottom: 6px; }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--dark-btn);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.14s ease, transform 0.08s ease, border-color 0.14s ease;
+    }
+
+    .btn:hover { background: var(--dark-btn-hover); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: var(--gold-btn);
+      border-color: #edd087;
+      color: #141410;
+    }
+    .btn-gold:hover { background: var(--gold-btn-hover); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .btn-loot {
+      background: var(--loot-bg);
+      border-color: var(--loot-border);
+      color: var(--loot-text);
+    }
+
+    .btn-sm {
+      width: auto;
+      min-height: 30px;
+      padding: 4px 9px;
+      margin-top: 0;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .radar-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .radar-frame {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(217, 184, 108, 0.45);
+      background-color: #141411;
+      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(0, 0, 0, 0.45);
+      padding: 6px;
+    }
+
+    .radar-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .radar-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 54%, rgba(7, 7, 6, 0.48) 100%);
+      z-index: 1;
+    }
+
+    .minimap {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .mcell {
+      aspect-ratio: 1;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff2c6;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98), 0 0 6px rgba(0, 0, 0, 0.95);
+      user-select: none;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .mcell.adj,
+    .mcell.locked,
+    .mcell.oob {
+      background: transparent;
+      border: none;
+    }
+
+    .mcell.active {
+      background: transparent;
+      border: none;
+      color: #fff2c6;
+    }
+
+    .stalker-icon {
+      width: 64%;
+      height: 64%;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 6px rgba(217, 184, 108, 0.45));
+      pointer-events: none;
+    }
+
+    .mcell.moving-to {
+      background: radial-gradient(circle, rgba(217, 184, 108, 0.28) 0%, transparent 62%);
+      border: none;
+      color: #fff2c6;
+      font-size: 14px;
+      animation: pulseTarget 0.85s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseTarget {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .other-dot {
+      position: absolute;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      background: #6ad47b;
+      box-shadow: 0 0 6px rgba(106, 212, 123, 0.9), 0 0 2px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .other-dot.self {
+      background: #d9b86c;
+      box-shadow: 0 0 6px rgba(217, 184, 108, 0.95), 0 0 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .other-name {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px;
+      font-weight: 700;
+      color: #fff2c6;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98);
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .fixed-nav {
+      position: fixed;
+      left: 50%;
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 40;
+      width: calc(100% - 20px);
+      max-width: 440px;
+      background: linear-gradient(180deg, rgba(24, 24, 20, 0.97) 0%, rgba(12, 12, 10, 0.98) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(217, 184, 108, 0.42);
+      border-radius: 12px;
+      padding: 9px 10px 10px;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(217, 184, 108, 0.14);
+    }
+
+    .fixed-nav-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .nav-signal {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6ad47b;
+      box-shadow: 0 0 6px rgba(106, 212, 123, 0.75);
+      flex-shrink: 0;
+    }
+
+    .nav-dot.busy {
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(217, 184, 108, 0.9);
+      animation: pulseDot 0.7s ease-in-out infinite alternate;
+    }
+
+    .nav-dot.dead {
+      background: #e2645e;
+      box-shadow: 0 0 8px rgba(226, 100, 94, 0.85);
+    }
+
+    @keyframes pulseDot {
+      0% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+
+    #nav-status {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fixed-nav-meta b { color: var(--gold); }
+
+    .nav-hp-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a8e4b0;
+      background: rgba(31, 56, 36, 0.65);
+      border: 1px solid rgba(71, 120, 80, 0.55);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-hp-pill.low {
+      color: #f3a6a2;
+      background: rgba(74, 26, 26, 0.7);
+      border-color: rgba(139, 58, 58, 0.65);
+    }
+
+    .travel-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .travel-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #b89448, #f2d58b);
+      box-shadow: 0 0 8px rgba(217, 184, 108, 0.6);
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .fixed-nav .btn {
+      margin-top: 0;
+      min-height: 38px;
+      padding: 5px 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      border-radius: 7px;
+    }
+
+    .fixed-nav .btn-dir {
+      background: linear-gradient(180deg, rgba(54, 54, 48, 0.96) 0%, rgba(32, 32, 28, 0.98) 100%);
+      border-color: rgba(217, 184, 108, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .fixed-nav .btn-dir:hover:not(:disabled) {
+      border-color: rgba(217, 184, 108, 0.65);
+      background: linear-gradient(180deg, rgba(66, 65, 56, 0.98) 0%, rgba(40, 40, 34, 0.98) 100%);
+    }
+
+    .fixed-nav .btn-core {
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 35%, rgba(72, 64, 44, 0.96), rgba(26, 26, 22, 0.98));
+      border-color: rgba(217, 184, 108, 0.5);
+      color: var(--gold);
+      font-size: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 195, 0.14), 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .fixed-nav .btn-util {
+      background: rgba(22, 22, 19, 0.92);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #d0d0c6;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .fixed-nav .btn-util:hover:not(:disabled) {
+      border-color: rgba(217, 184, 108, 0.38);
+      color: var(--gold);
+    }
+
+    .fixed-nav .btn-util-search {
+      border-color: rgba(217, 184, 108, 0.32);
+      color: var(--gold);
+    }
+
+    .radio-log {
+      max-height: 120px;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .radio-line { margin-bottom: 4px; color: #d5d5cc; }
+    .radio-line b { color: var(--gold); }
+
+    .radio-form { display: flex; gap: 6px; }
+
+    .radio-form input {
+      flex: 1;
+      height: 36px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .radio-form input:focus { border-color: var(--gold); }
+
+    .muted { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="bg-scene"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-dust"></div>
+
+  <div class="wrap">
+
+    <fieldset class="box">
+      <legend id="sector-legend">Сектор</legend>
+      <div class="meta" id="loc-info">Загрузка сектора...</div>
+      <button type="button" class="btn btn-gold" id="btn-search" style="margin-top:0;">🔍 Осмотреться</button>
+      <div class="search-track" aria-hidden="true">
+        <div class="search-fill" id="search-fill"></div>
+      </div>
+      <div class="log" id="search-log"></div>
+      <div id="cell-content"></div>
+      <div class="muted" id="spawn-timer"></div>
+    </fieldset>
+
+    <fieldset class="box" id="radar-box">
+      <legend>Радар сектора</legend>
+      <div class="radar-caption">
+        <span id="radar-caption">Радар 5×5</span>
+        <span id="radar-coords">[0, 0]</span>
+      </div>
+      <div class="radar-frame" id="radar-frame">
+        <canvas class="radar-canvas" id="radar-canvas" aria-hidden="true"></canvas>
+        <div class="minimap" id="minimap"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="box">
+      <legend>Радиоканал сектора (141.8 МГц)</legend>
+      <div class="radio-log" id="radio-log"></div>
+      <form class="radio-form" id="radio-form">
+        <input type="text" id="radio-input" maxlength="120" placeholder="Передать в эфир..." />
+        <button type="submit" class="btn btn-gold btn-sm" style="height:36px;">Передать</button>
+      </form>
+    </fieldset>
+  </div>
+
+  <div class="fixed-nav" aria-label="Панель управления игроком">
+    <div class="fixed-nav-meta">
+      <div class="nav-signal">
+        <span class="nav-dot" id="nav-dot"></span>
+        <span id="nav-status">Координаты: <b id="nav-coords">[0, 0]</b></span>
+      </div>
+      <span class="nav-hp-pill" id="nav-hp">♥ 100/100</span>
+    </div>
+    <div class="travel-track" aria-hidden="true">
+      <div class="travel-fill" id="travel-fill"></div>
+    </div>
+    <div class="nav-grid">
+      <button type="button" class="btn btn-util btn-util-search" id="nav-btn-search">🔍 Осмотр</button>
+      <button type="button" class="btn btn-dir" id="btn-n">▲ С</button>
+      <button type="button" class="btn btn-util" id="btn-to-radar">🎯 Радар</button>
+      <button type="button" class="btn btn-dir" id="btn-w">◀ З</button>
+      <button type="button" class="btn btn-core" id="btn-stay" title="Обновить сектор">↻</button>
+      <button type="button" class="btn btn-dir" id="btn-e">▶ В</button>
+      <a href="inventory.html" class="btn btn-util" id="nav-link-bag" title="Открыть рюкзак">🎒 Рюкзак</a>
+      <button type="button" class="btn btn-dir" id="btn-s">▼ Ю</button>
+      <a href="player.html" class="btn btn-util" id="nav-link-player" title="Открыть профиль игрока">👤 Профиль</a>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const USERS_KEY = KV7.KEYS.USERS;
+    const CURRENT_USER_KEY = KV7.KEYS.CURRENT_USER;
+    const GUEST_KEY = KV7.KEYS.GUEST;
+    const CELLS_KEY = KV7.KEYS.CELLS;
+    const RADIO_KEY = KV7.KEYS.RADIO;
+    const FLASH_KEY = KV7.KEYS.FLASH;
+    const FLASH_SEEN_KEY = KV7.KEYS.FLASH_SEEN;
+    const SCROLL_KEY = KV7.KEYS.SCROLL;
+    const SECTOR_PAGE_KEY = KV7.KEYS.SECTOR_PAGE;
+    const DEFAULT_CELL_MSG = KV7.CONST.DEFAULT_CELL_MSG;
+
+    const MAP_SIZE = KV7.CONST.MAP_SIZE;
+    const RADAR_RADIUS = KV7.CONST.RADAR_RADIUS;
+    const BAG_CAPACITY = KV7.CONST.BAG_CAPACITY;
+    const SPAWN_INTERVAL_MS = KV7.CONST.SPAWN_INTERVAL_MS;
+    const MOVE_TICK_MS = KV7.CONST.MOVE_TICK_MS;
+    const REGION_STEP = KV7.CONST.REGION_STEP;
+    const MAX_SKILL_LEVEL = KV7.CONST.MAX_SKILL_LEVEL;
+
+    const readJson = KV7.readJson;
+    const writeJson = KV7.writeJson;
+    const readString = KV7.readString;
+
+    const nameSafe = KV7.escapeHtml;
+    const isAdjacentOrSame = KV7.isAdjacentOrSame;
+
+    const buildPageUrl = KV7.buildSectorUrl;
+    const saveScrollPosition = KV7.saveScrollPosition;
+    const restoreScrollPosition = KV7.restoreScrollPosition;
+    const findVisibleAnchor = KV7.findVisibleAnchor;
+    const runWithStableScroll = KV7.runWithStableScroll;
+
+    const setFlashMessage = KV7.setFlashMessage;
+    const consumeFlashMessage = KV7.consumeFlashMessage;
+    const clearFlashMessage = KV7.clearFlashMessage;
+
+    KV7.rememberSectorPage();
+
+    /* ---------- WebSocket (этап 7.1 + 7.3 + 7.4) ---------- */
+    const SERVER_URL = 'https://kvadrat-7.onrender.com'; // ← замени на свой URL от Render
+    let socket = null;
+    let socketReconnectTimer = null;
+    let socketConnected = false;
+    const remotePlayers = new Map(); // id -> { name, x, y }
+    let myServerId = null;
+
+    const STALKER_ICON_SVG = `
+      <svg class="stalker-icon" viewBox="0 0 32 32" aria-label="Сталкер" role="img">
+        <path d="M5 29 C5 22.5, 9.5 19.5, 16 19.5 C22.5 19.5, 27 22.5, 27 29 Z" fill="#353d2d" stroke="#d9b86c" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M16 3 C10.2 3, 7 7.5, 7 13.5 C7 17.5, 9.2 20.8, 12.2 22 L19.8 22 C22.8 20.8, 25 17.5, 25 13.5 C25 7.5, 21.8 3, 16 3 Z" fill="#46503a" stroke="#d9b86c" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M16 6.2 C11.8 6.2, 9.6 9.5, 9.6 13.8 C9.6 17.5, 12.2 20.2, 16 20.2 C19.8 20.2, 22.4 17.5, 22.4 13.8 C22.4 9.5, 20.2 6.2, 16 6.2 Z" fill="#171a15"/>
+        <path d="M11.2 12.5 C11.2 10.5, 20.8 10.5, 20.8 12.5 L20.2 17.6 C19.5 19.3, 17.8 20.2, 16 20.2 C14.2 20.2, 12.5 19.3, 11.8 17.6 Z" fill="#262b23" stroke="#6f7764" stroke-width="0.8"/>
+        <circle cx="13.1" cy="13.4" r="2.1" fill="#ebd07a" stroke="#111310" stroke-width="0.9"/>
+        <circle cx="18.9" cy="13.4" r="2.1" fill="#ebd07a" stroke="#111310" stroke-width="0.9"/>
+        <circle cx="12.5" cy="12.8" r="0.6" fill="#fff9e2"/>
+        <circle cx="18.3" cy="12.8" r="0.6" fill="#fff9e2"/>
+        <circle cx="16" cy="19.3" r="3.1" fill="#454c3d" stroke="#d9b86c" stroke-width="1"/>
+        <circle cx="16" cy="19.3" r="1.4" fill="#1c1f1a"/>
+      </svg>
+    `;
+
+    const BIOME_GROUPS = [
+      { group: 'field', terrainMs: 1900, rgb: [52, 57, 34], names: ['Сухая степь', 'Заросшее поле', 'Пустошь у ЛЭП', 'Высокий луг', 'Выжженный пустырь', 'Старое пастбище'] },
+      { group: 'forest', terrainMs: 2500, rgb: [28, 41, 24], names: ['Сосновый бор', 'Берёзовая роща', 'Густой ельник', 'Смешанный лес', 'Осиновая роща', 'Тёмный лесопарк'] },
+      { group: 'settlement', terrainMs: 1800, rgb: [50, 53, 35], names: ['Посёлок «Заря»', 'Деревня «Дубки»', 'Дачный массив «Сокол»', 'Рабочий городок', 'Хутор «Дальний»', 'Станционный посёлок'] },
+      { group: 'industrial', terrainMs: 2300, rgb: [46, 46, 43], names: ['Промзона «Азот»', 'Автобаза № 3', 'Кирпичный завод', 'Складские ангары', 'Заброшенная ТЭЦ', 'Старая нефтебаза'] },
+      { group: 'bunker', terrainMs: 2600, rgb: [49, 53, 55], names: ['Бункерный узел «Скат»', 'Воинская часть', 'Запасной аэродром', 'Узел связи «Маяк»', 'Ракетная площадка'] },
+      { group: 'quarry', terrainMs: 3200, rgb: [82, 69, 47], names: ['Песчаный карьер', 'Известняковый карьер', 'Угольный террикон', 'Глубокий овраг', 'Каменистая гряда'] },
+      { group: 'swamp', terrainMs: 3600, rgb: [25, 37, 29], names: ['Гнилое болото', 'Торфяные топи', 'Камышовые плавни', 'Заболоченная пойма', 'Ржавое озеро'] }
+    ];
+
+    const SEARCH_BASE_BY_GROUP = { road: 1800, base: 2000, field: 2200, quarry: 2800, forest: 3200, settlement: 3500, swamp: 3800, industrial: 4000, bunker: 4400 };
+    const BIOME_WEIGHTED_INDICES = [0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+    const BAG_ITEM_PENALTY_MS = KV7.CONST.BAG_ITEM_PENALTY_MS;
+    const MAX_TERRAIN_MS = Math.max(...BIOME_GROUPS.map((b) => b.terrainMs));
+    const MAX_MOVE_DURATION_MS = MAX_TERRAIN_MS + BAG_CAPACITY * BAG_ITEM_PENALTY_MS;
+    const MAX_SEARCH_DURATION_MS = KV7.CONST.MAX_SEARCH_DURATION_MS;
+
+    function hash2D(a, b, salt = 0) {
+      let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(salt, 1442695041)) | 0;
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return (h ^ (h >>> 16)) >>> 0;
+    }
+    function cellRand(mx, my, salt) { return (hash2D(mx, my, salt) % 10000) / 10000; }
+    function smoothstep(t) { return t * t * (3 - 2 * t); }
+    function valueNoise2D(px, py, scale, salt) {
+      const gx = Math.floor(px / scale);
+      const gy = Math.floor(py / scale);
+      const fx = smoothstep((px - gx * scale) / scale);
+      const fy = smoothstep((py - gy * scale) / scale);
+      const v00 = (hash2D(gx, gy, salt) % 10000) / 10000;
+      const v10 = (hash2D(gx + 1, gy, salt) % 10000) / 10000;
+      const v01 = (hash2D(gx, gy + 1, salt) % 10000) / 10000;
+      const v11 = (hash2D(gx + 1, gy + 1, salt) % 10000) / 10000;
+      const top = v00 + (v10 - v00) * fx;
+      const bot = v01 + (v11 - v01) * fx;
+      return top + (bot - top) * fy;
+    }
+    function isOnHorizontalPath(mx, my, fn) {
+      const yCurr = fn(mx);
+      if (my === yCurr) return true;
+      if (mx > 0) {
+        const yPrev = fn(mx - 1);
+        const minY = Math.min(yCurr, yPrev);
+        const maxY = Math.max(yCurr, yPrev);
+        if (my >= minY && my <= maxY && my !== yCurr) return true;
+      }
+      return false;
+    }
+    function isOnVerticalPath(mx, my, fn) {
+      const xCurr = fn(my);
+      if (mx === xCurr) return true;
+      if (my > 0) {
+        const xPrev = fn(my - 1);
+        const minX = Math.min(xCurr, xPrev);
+        const maxX = Math.max(xCurr, xPrev);
+        if (mx >= minX && mx <= maxX && mx !== xCurr) return true;
+      }
+      return false;
+    }
+
+    const highwayY = (px) => Math.max(1, Math.min(MAP_SIZE - 2, Math.round(2 + (px - 3) * 0.35 + Math.sin(px / 7) * 2)));
+    const tractX = (py) => Math.max(1, Math.min(MAP_SIZE - 2, Math.round(2 + (py - 3) * 0.28 + Math.cos(py / 8) * 2)));
+    const railY = (px) => Math.round(20 + Math.sin(px / 11) * 3);
+
+    function getRegionAtFloat(wx, wy) {
+      if (wx <= 3.6 && wy <= 3.6) {
+        return {
+          biome: { group: 'base', name: 'КПП «Периметр»', terrainMs: 1500, rgb: [56, 58, 50] },
+          secondBiome: { group: 'field', rgb: [52, 57, 34] },
+          blend: Math.max(0, Math.min(1, (3.6 - Math.max(wx, wy)) * 1.4))
+        };
+      }
+      const warpX = wx + (valueNoise2D(wx, wy, 3.2, 811) - 0.5) * 1.8;
+      const warpY = wy + (valueNoise2D(wx, wy, 3.2, 812) - 0.5) * 1.8;
+      const gx0 = Math.floor(warpX / REGION_STEP);
+      const gy0 = Math.floor(warpY / REGION_STEP);
+      let d1 = Infinity, d2 = Infinity, tie1 = Infinity;
+      let bestGx = gx0, bestGy = gy0, secGx = gx0, secGy = gy0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const gx = gx0 + dx;
+          const gy = gy0 + dy;
+          const cx = gx * REGION_STEP + 1 + (hash2D(gx, gy, 1) % (REGION_STEP - 2));
+          const cy = gy * REGION_STEP + 1 + (hash2D(gx, gy, 2) % (REGION_STEP - 2));
+          const dist = (warpX - cx) * (warpX - cx) + (warpY - cy) * (warpY - cy);
+          const tie = hash2D(gx, gy, 3);
+          if (dist < d1 || (dist === d1 && tie < tie1)) {
+            d2 = d1; secGx = bestGx; secGy = bestGy;
+            d1 = dist; tie1 = tie; bestGx = gx; bestGy = gy;
+          } else if (dist < d2) {
+            d2 = dist; secGx = gx; secGy = gy;
+          }
+        }
+      }
+      const pickBiome = (gx, gy) => {
+        const gIdx = BIOME_WEIGHTED_INDICES[hash2D(gx, gy, 4) % BIOME_WEIGHTED_INDICES.length];
+        const b = BIOME_GROUPS[gIdx];
+        return { group: b.group, terrainMs: b.terrainMs, rgb: b.rgb, name: b.names[hash2D(gx, gy, 5) % b.names.length] };
+      };
+      const edgeDiff = Math.sqrt(d2) - Math.sqrt(d1);
+      const blend = Math.max(0.5, Math.min(1, 0.5 + edgeDiff * 0.42));
+      return { biome: pickBiome(bestGx, bestGy), secondBiome: pickBiome(secGx, secGy), blend };
+    }
+
+    function getBaseBiomeInfo(mx, my) {
+      if (mx <= 3 && my <= 3) return { group: 'base', name: 'КПП «Периметр»', terrainMs: 1500, rgb: [56, 58, 50] };
+      return getRegionAtFloat(mx + 0.5, my + 0.5).biome;
+    }
+
+    function getSectorInfo(mx, my) {
+      if (mx <= 3 && my <= 3) return { group: 'base', name: 'КПП «Периметр»', terrainMs: 1500 };
+      if (mx >= 3 && isOnHorizontalPath(mx, my, highwayY)) return { group: 'road', name: 'Шоссе Р-14', terrainMs: 1300 };
+      if (my >= 3 && isOnVerticalPath(mx, my, tractX)) return { group: 'road', name: 'Старый тракт', terrainMs: 1450 };
+      if (isOnHorizontalPath(mx, my, railY)) return { group: 'road', name: 'Ж/д ветка «Северная»', terrainMs: 1900 };
+      return getBaseBiomeInfo(mx, my);
+    }
+
+    function getMoveTimeDetails(targetX, targetY, bagCount) {
+      const sector = getSectorInfo(targetX, targetY);
+      const safeCount = Math.max(0, Math.min(BAG_CAPACITY, Number(bagCount) || 0));
+      const bagMs = safeCount * BAG_ITEM_PENALTY_MS;
+      const dev = player.equipment && player.equipment.device;
+      const moveMult = (dev && dev.effect === 'moveSpeed') ? Math.max(0.7, 1 - (Number(dev.val) || 0) / 100) : 1;
+      const terrainMs = Math.max(800, Math.round((sector.terrainMs * moveMult) / 50) * 50);
+      const totalMs = terrainMs + bagMs;
+      return { sector, terrainMs, bagMs, totalMs };
+    }
+
+    function getSearchTimeDetails(mx, my) {
+      const sector = getSectorInfo(mx, my);
+      const baseMs = SEARCH_BASE_BY_GROUP[sector.group] ?? 2600;
+      const searchLvl = player.skills.search;
+      const orientLvl = player.skills.orient;
+      const searchMult = Math.max(0.55, 1 - (searchLvl - 1) * 0.05);
+      const orientMult = Math.max(0.64, 1 - (orientLvl - 1) * 0.04);
+      const skillsMult = searchMult * orientMult;
+      let talentMult = 1;
+      const natureGroups = new Set(['forest', 'field', 'swamp', 'quarry']);
+      const urbanGroups = new Set(['settlement', 'industrial', 'bunker', 'base']);
+      if (player.talents.pathfinder && natureGroups.has(sector.group)) talentMult *= 0.8;
+      if (player.talents.scavenger && urbanGroups.has(sector.group)) talentMult *= 0.8;
+      if (player.talents.keenEye) talentMult *= 0.85;
+      const dev = player.equipment && player.equipment.device;
+      if (dev && dev.effect === 'searchSpeed') talentMult *= Math.max(0.7, 1 - (Number(dev.val) || 0) / 100);
+      const totalMs = Math.max(900, Math.round((baseMs * skillsMult * talentMult) / 100) * 100);
+      return { sector, baseMs, skillsMult, talentMult, totalMs };
+    }
+
+    const grainCanvas = (() => {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const gctx = c.getContext('2d');
+      if (!gctx) return c;
+      const img = gctx.createImageData(256, 256);
+      const data = img.data;
+      for (let py = 0; py < 256; py++) {
+        for (let px = 0; px < 256; px++) {
+          const coarse = valueNoise2D(px, py, 24, 501);
+          const med = valueNoise2D(px, py, 7, 502);
+          const fine = ((hash2D(px, py, 503) % 1000) / 1000);
+          const v = Math.round(92 + (coarse * 0.42 + med * 0.36 + fine * 0.22) * 72);
+          const idx = (py * 256 + px) * 4;
+          data[idx] = v; data[idx + 1] = v; data[idx + 2] = Math.max(0, v - 4); data[idx + 3] = 255;
+        }
+      }
+      gctx.putImageData(img, 0, 0);
+      return c;
+    })();
+
+    const groundBlendCanvas = document.createElement('canvas');
+    groundBlendCanvas.width = 144; groundBlendCanvas.height = 144;
+
+    function buildSmoothGroundBuffer(originTileX, originTileY) {
+      const bctx = groundBlendCanvas.getContext('2d');
+      if (!bctx) return;
+      const w = 144, h = 144;
+      const img = bctx.createImageData(w, h);
+      const data = img.data;
+      for (let py = 0; py < h; py++) {
+        const wy = originTileY + (py / 16);
+        for (let px = 0; px < w; px++) {
+          const wx = originTileX + (px / 16);
+          const idx = (py * w + px) * 4;
+          if (wx < 0 || wy < 0 || wx >= MAP_SIZE || wy >= MAP_SIZE) {
+            data[idx] = 10; data[idx + 1] = 10; data[idx + 2] = 9; data[idx + 3] = 255;
+            continue;
+          }
+          const reg = getRegionAtFloat(wx, wy);
+          const c1 = reg.biome.rgb; const c2 = reg.secondBiome.rgb; const t = reg.blend;
+          const micro = (valueNoise2D(wx, wy, 0.85, 610) - 0.5) * 14;
+          const macro = (valueNoise2D(wx, wy, 3.5, 611) - 0.5) * 12;
+          let r = c1[0] * t + c2[0] * (1 - t) + micro + macro;
+          let g = c1[1] * t + c2[1] * (1 - t) + micro + macro;
+          let b = c1[2] * t + c2[2] * (1 - t) + micro * 0.8 + macro * 0.7;
+          const edgeDist = Math.min(wx, wy, MAP_SIZE - wx, MAP_SIZE - wy);
+          if (edgeDist < 0.35) {
+            const fade = Math.max(0.25, edgeDist / 0.35);
+            r *= fade; g *= fade; b *= fade;
+          }
+          data[idx] = Math.max(0, Math.min(255, Math.round(r)));
+          data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+          data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+          data[idx + 3] = 255;
+        }
+      }
+      bctx.putImageData(img, 0, 0);
+    }
+
+    function drawRealisticTree(ctx, cx, cy, radius, isPine, mx, my, idx) {
+      const seed = cellRand(mx, my, 160 + idx) * 6.28;
+      const shX = cx + radius * 0.42;
+      const shY = cy + radius * 0.46;
+      const shGrad = ctx.createRadialGradient(shX, shY, radius * 0.2, shX, shY, radius * 1.12);
+      shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.5)');
+      shGrad.addColorStop(0.7, 'rgba(0, 0, 0, 0.25)');
+      shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = shGrad;
+      ctx.beginPath(); ctx.arc(shX, shY, radius * 1.12, 0, Math.PI * 2); ctx.fill();
+      const lobes = isPine ? 7 : 6;
+      for (let i = 0; i < lobes; i++) {
+        const a = seed + (i / lobes) * Math.PI * 2 + (cellRand(mx, my, 170 + idx * 10 + i) - 0.5) * 0.4;
+        const dist = radius * (isPine ? 0.36 : 0.32);
+        const lx = cx + Math.cos(a) * dist;
+        const ly = cy + Math.sin(a) * dist;
+        const lr = radius * (isPine ? 0.52 : 0.58) * (0.85 + cellRand(mx, my, 180 + idx * 10 + i) * 0.28);
+        const lightFactor = (-Math.cos(a) - Math.sin(a)) * 0.5;
+        if (isPine) ctx.fillStyle = lightFactor > 0.2 ? '#2f4e2e' : lightFactor < -0.2 ? '#162818' : '#223a23';
+        else ctx.fillStyle = lightFactor > 0.2 ? '#4d6b38' : lightFactor < -0.2 ? '#273a1f' : '#39532b';
+        ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+      }
+      const topGrad = ctx.createRadialGradient(cx - radius * 0.24, cy - radius * 0.24, radius * 0.06, cx, cy, radius * 0.72);
+      if (isPine) { topGrad.addColorStop(0, '#4c7344'); topGrad.addColorStop(0.55, '#2c4a2b'); topGrad.addColorStop(1, 'rgba(20, 36, 21, 0)'); }
+      else { topGrad.addColorStop(0, '#6e8c4c'); topGrad.addColorStop(0.58, '#446032'); topGrad.addColorStop(1, 'rgba(34, 52, 26, 0)'); }
+      ctx.fillStyle = topGrad;
+      ctx.beginPath(); ctx.arc(cx, cy, radius * 0.72, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawConnectedRoad(ctx, mx, my, tx, ty, tw, th, roadName) {
+      const cx = tx + tw * 0.5, cy = ty + th * 0.5;
+      const isConnected = (nx, ny) => {
+        if (nx < 0 || ny < 0 || nx >= MAP_SIZE || ny >= MAP_SIZE) return false;
+        const info = getSectorInfo(nx, ny);
+        return info.name === roadName || info.group === 'road' || info.group === 'base';
+      };
+      const n = isConnected(mx, my - 1), s = isConnected(mx, my + 1);
+      const w = isConnected(mx - 1, my), e = isConnected(mx + 1, my);
+      const drawArms = (strokeColor, width, dash = null) => {
+        ctx.save();
+        ctx.strokeStyle = strokeColor; ctx.lineWidth = width;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        if (n) { ctx.moveTo(cx, cy); ctx.lineTo(cx, ty); }
+        if (s) { ctx.moveTo(cx, cy); ctx.lineTo(cx, ty + th); }
+        if (w) { ctx.moveTo(cx, cy); ctx.lineTo(tx, cy); }
+        if (e) { ctx.moveTo(cx, cy); ctx.lineTo(tx + tw, cy); }
+        if (!n && !s && !w && !e) { ctx.moveTo(tx, cy); ctx.lineTo(tx + tw, cy); }
+        ctx.stroke(); ctx.restore();
+      };
+      if (roadName === 'Ж/д ветка «Северная»') {
+        drawArms('rgba(16, 14, 12, 0.45)', Math.max(15, tw * 0.54));
+        drawArms('#4a463f', Math.max(12, tw * 0.44));
+        drawArms('rgba(96, 90, 82, 0.5)', Math.max(8, tw * 0.3));
+        ctx.strokeStyle = '#2d2219'; ctx.lineWidth = 2.2;
+        if (w || e || (!n && !s)) {
+          for (let i = 0.1; i <= 0.92; i += 0.2) {
+            const rx = tx + tw * i;
+            ctx.beginPath(); ctx.moveTo(rx, cy - tw * 0.13); ctx.lineTo(rx, cy + tw * 0.13); ctx.stroke();
+          }
+          ctx.strokeStyle = '#5a4334'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tx, cy - tw * 0.08); ctx.lineTo(tx + tw, cy - tw * 0.08);
+          ctx.moveTo(tx, cy + tw * 0.08); ctx.lineTo(tx + tw, cy + tw * 0.08);
+          ctx.stroke();
+          ctx.strokeStyle = '#9ea6ad'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(tx, cy - tw * 0.08); ctx.lineTo(tx + tw, cy - tw * 0.08);
+          ctx.moveTo(tx, cy + tw * 0.08); ctx.lineTo(tx + tw, cy + tw * 0.08);
+          ctx.stroke();
+        } else {
+          for (let i = 0.1; i <= 0.92; i += 0.2) {
+            const ry = ty + th * i;
+            ctx.beginPath(); ctx.moveTo(cx - tw * 0.13, ry); ctx.lineTo(cx + tw * 0.13, ry); ctx.stroke();
+          }
+          ctx.strokeStyle = '#9ea6ad'; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(cx - tw * 0.08, ty); ctx.lineTo(cx - tw * 0.08, ty + th);
+          ctx.moveTo(cx + tw * 0.08, ty); ctx.lineTo(cx + tw * 0.08, ty + th);
+          ctx.stroke();
+        }
+        return;
+      }
+      if (roadName === 'Старый тракт') {
+        drawArms('rgba(78, 67, 46, 0.55)', Math.max(13, tw * 0.44));
+        drawArms('#594c37', Math.max(9, tw * 0.3));
+        drawArms('#3b3223', Math.max(5, tw * 0.16));
+        drawArms('#6b5c43', Math.max(2, tw * 0.06));
+        return;
+      }
+      drawArms('rgba(76, 72, 60, 0.72)', Math.max(15, tw * 0.5));
+      drawArms('#2b2d2f', Math.max(10, tw * 0.36));
+      drawArms('rgba(16, 17, 18, 0.42)', Math.max(7, tw * 0.22));
+      drawArms('rgba(218, 206, 170, 0.5)', 1.2, [4, 5]);
+    }
+
+    function drawRealisticCellDetails(ctx, mx, my, tx, ty, tw, th, sector) {
+      if (sector.group === 'road') {
+        drawConnectedRoad(ctx, mx, my, tx, ty, tw, th, sector.name);
+        return;
+      }
+      const r1 = cellRand(mx, my, 71);
+      const r2 = cellRand(mx, my, 72);
+      const r3 = cellRand(mx, my, 73);
+      if (sector.group === 'base') {
+        ctx.strokeStyle = 'rgba(18, 20, 16, 0.42)'; ctx.lineWidth = 1;
+        ctx.strokeRect(tx + 3, ty + 3, tw - 6, th - 6);
+        ctx.beginPath();
+        ctx.moveTo(tx + tw * 0.5, ty + 3); ctx.lineTo(tx + tw * 0.5, ty + th - 3);
+        ctx.moveTo(tx + 3, ty + th * 0.5); ctx.lineTo(tx + tw - 3, ty + th * 0.5);
+        ctx.stroke();
+        ctx.strokeStyle = '#6c6655'; ctx.lineWidth = 3;
+        if (mx === 3 && my !== 3) { ctx.beginPath(); ctx.moveTo(tx + tw - 2, ty); ctx.lineTo(tx + tw - 2, ty + th); ctx.stroke(); }
+        if (my === 3 && mx !== 3) { ctx.beginPath(); ctx.moveTo(tx, ty + th - 2); ctx.lineTo(tx + tw, ty + th - 2); ctx.stroke(); }
+        if (mx === 1 && my === 1) {
+          ctx.strokeStyle = 'rgba(217, 184, 108, 0.45)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(tx + tw * 0.5, ty + th * 0.5, tw * 0.28, 0, Math.PI * 2); ctx.stroke();
+        }
+        if ((mx === 3 && my === 3) || (mx === 0 && my === 0)) {
+          const bw = tw * 0.46, bh = th * 0.34, bx = tx + tw * 0.25, by = ty + th * 0.27;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'; ctx.fillRect(bx + 4, by + 4, bw, bh);
+          ctx.fillStyle = '#535852'; ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.1)'; ctx.fillRect(bx, by, bw, bh * 0.45);
+          ctx.strokeStyle = '#7e847b'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, bh);
+        }
+        return;
+      }
+      if (sector.group === 'swamp') {
+        const pools = 1 + (r1 > 0.4 ? 1 : 0);
+        for (let p = 0; p < pools; p++) {
+          const px = tx + tw * (p === 0 ? 0.35 + r2 * 0.25 : 0.62 - r3 * 0.2);
+          const py = ty + th * (p === 0 ? 0.38 + r3 * 0.22 : 0.64 - r2 * 0.2);
+          const rx = tw * (0.26 + cellRand(mx, my, 220 + p) * 0.16);
+          const ry = th * (0.18 + cellRand(mx, my, 230 + p) * 0.14);
+          const wGrad = ctx.createRadialGradient(px - rx * 0.2, py - ry * 0.2, rx * 0.1, px, py, rx);
+          wGrad.addColorStop(0, '#183636'); wGrad.addColorStop(0.65, '#132a29'); wGrad.addColorStop(1, 'rgba(24, 36, 28, 0)');
+          ctx.fillStyle = wGrad; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, r1 * Math.PI, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(155, 185, 175, 0.12)';
+          ctx.beginPath(); ctx.ellipse(px - rx * 0.15, py - ry * 0.15, rx * 0.42, ry * 0.26, r1 * Math.PI, 0, Math.PI * 2); ctx.fill();
+        }
+        for (let i = 0; i < 3; i++) {
+          drawRealisticTree(ctx, tx + tw * (0.18 + cellRand(mx, my, 240 + i) * 0.64), ty + th * (0.18 + cellRand(mx, my, 250 + i) * 0.64), tw * 0.08, false, mx, my, i);
+        }
+        return;
+      }
+      if (sector.group === 'quarry') {
+        const isDark = sector.name.includes('террикон') || sector.name.includes('гряда');
+        for (let ring = 0; ring < 3; ring++) {
+          const rx = tw * (0.42 - ring * 0.1), ry = th * (0.36 - ring * 0.09);
+          const qx = tx + tw * (0.5 + (r2 - 0.5) * 0.08 * ring);
+          const qy = ty + th * (0.5 + (r3 - 0.5) * 0.08 * ring);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.34)'; ctx.beginPath(); ctx.ellipse(qx + 2, qy + 2, rx, ry, r1 * 2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = isDark
+            ? (ring === 0 ? '#3a3833' : ring === 1 ? '#2d2c28' : '#21201d')
+            : (ring === 0 ? '#69583c' : ring === 1 ? '#574830' : '#433724');
+          ctx.beginPath(); ctx.ellipse(qx, qy, rx, ry, r1 * 2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 244, 210, 0.12)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(qx, qy, rx, ry, r1 * 2, Math.PI * 0.9, Math.PI * 1.7); ctx.stroke();
+        }
+        return;
+      }
+      if (sector.group === 'forest') {
+        const isPine = sector.name.includes('Сосновый') || sector.name.includes('ельник');
+        const count = 5 + Math.floor(r1 * 4);
+        for (let i = 0; i < count; i++) {
+          const px = tx + tw * (0.14 + cellRand(mx, my, 100 + i) * 0.72);
+          const py = ty + th * (0.14 + cellRand(mx, my, 120 + i) * 0.72);
+          const rad = tw * (0.14 + cellRand(mx, my, 140 + i) * 0.09);
+          drawRealisticTree(ctx, px, py, rad, isPine, mx, my, i);
+        }
+        return;
+      }
+      if (sector.group === 'settlement') {
+        ctx.strokeStyle = 'rgba(110, 96, 70, 0.35)'; ctx.lineWidth = 1;
+        ctx.strokeRect(tx + tw * 0.12, ty + th * 0.12, tw * 0.76, th * 0.76);
+        const count = r1 > 0.35 ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          const hw = tw * (0.34 + cellRand(mx, my, 300 + i) * 0.1);
+          const hh = th * (0.24 + cellRand(mx, my, 310 + i) * 0.08);
+          const hx = tx + tw * (i === 0 ? 0.16 + r2 * 0.14 : 0.48 + r3 * 0.1);
+          const hy = ty + th * (i === 0 ? 0.16 + r3 * 0.14 : 0.56 + r2 * 0.1);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'; ctx.fillRect(hx + 3.5, hy + 3.5, hw, hh);
+          ctx.fillStyle = i % 2 === 0 ? '#5c4132' : '#4b5053'; ctx.fillRect(hx, hy, hw, hh);
+          ctx.fillStyle = 'rgba(255, 248, 225, 0.14)'; ctx.fillRect(hx, hy, hw, hh * 0.48);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.18)'; ctx.fillRect(hx, hy + hh * 0.5, hw, hh * 0.5);
+          ctx.strokeStyle = 'rgba(20, 16, 12, 0.7)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(hx, hy + hh * 0.5); ctx.lineTo(hx + hw, hy + hh * 0.5); ctx.stroke();
+          ctx.fillStyle = '#332f2c'; ctx.fillRect(hx + hw * 0.7, hy + hh * 0.18, 3.5, 3.5);
+        }
+        if (r2 > 0.45) drawRealisticTree(ctx, tx + tw * 0.8, ty + th * 0.25, tw * 0.11, false, mx, my, 9);
+        return;
+      }
+      if (sector.group === 'industrial') {
+        ctx.strokeStyle = 'rgba(15, 15, 14, 0.4)'; ctx.lineWidth = 1;
+        ctx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        ctx.fillStyle = 'rgba(42, 26, 14, 0.35)'; ctx.beginPath(); ctx.arc(tx + tw * r1, ty + th * r2, tw * 0.14, 0, Math.PI * 2); ctx.fill();
+        if (r1 > 0.4) {
+          const aw = tw * (0.5 + r2 * 0.16), ah = th * (0.34 + r3 * 0.12);
+          const ax = tx + (tw - aw) * 0.5, ay = ty + (th - ah) * 0.5;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.5)'; ctx.fillRect(ax + 4, ay + 4, aw, ah);
+          ctx.fillStyle = '#42474a'; ctx.fillRect(ax, ay, aw, ah);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)'; ctx.lineWidth = 1;
+          for (let rx = ax + 4; rx < ax + aw - 2; rx += 5) { ctx.beginPath(); ctx.moveTo(rx, ay + 2); ctx.lineTo(rx, ay + ah - 2); ctx.stroke(); }
+          ctx.fillStyle = 'rgba(110, 62, 34, 0.32)'; ctx.fillRect(ax + aw * 0.15, ay + ah * 0.2, aw * 0.35, ah * 0.4);
+        } else {
+          for (let i = 0; i < 2; i++) {
+            const cx = tx + tw * (0.32 + i * 0.36), cy = ty + th * (0.38 + r2 * 0.24), rad = tw * 0.15;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'; ctx.beginPath(); ctx.arc(cx + 3, cy + 3, rad, 0, Math.PI * 2); ctx.fill();
+            const tGrad = ctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, rad * 0.1, cx, cy, rad);
+            tGrad.addColorStop(0, '#7e786d'); tGrad.addColorStop(0.7, '#544f46'); tGrad.addColorStop(1, '#36332e');
+            ctx.fillStyle = tGrad; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        return;
+      }
+      if (sector.group === 'bunker') {
+        if (sector.name.includes('аэродром')) {
+          ctx.fillStyle = '#3a3f42'; ctx.fillRect(tx, ty + th * 0.2, tw, th * 0.6);
+          ctx.strokeStyle = 'rgba(225, 225, 215, 0.42)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(tx, ty + th * 0.5); ctx.lineTo(tx + tw, ty + th * 0.5); ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (r1 > 0.32) {
+          const cx = tx + tw * 0.5, cy = ty + th * 0.5, rad = tw * 0.24;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.52)'; ctx.beginPath(); ctx.arc(cx + 3.5, cy + 3.5, rad, 0, Math.PI * 2); ctx.fill();
+          const bGrad = ctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, rad * 0.1, cx, cy, rad);
+          bGrad.addColorStop(0, '#6a7278'); bGrad.addColorStop(0.75, '#484e53'); bGrad.addColorStop(1, '#32363a');
+          ctx.fillStyle = bGrad; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#879096'; ctx.lineWidth = 1.1; ctx.stroke();
+        }
+        return;
+      }
+      if (r1 > 0.52) drawRealisticTree(ctx, tx + tw * (0.25 + r2 * 0.5), ty + th * (0.25 + r3 * 0.5), tw * 0.11, false, mx, my, 0);
+      if (sector.name.includes('ЛЭП')) {
+        ctx.strokeStyle = 'rgba(20, 22, 18, 0.45)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(tx, ty + th * 0.25); ctx.lineTo(tx + tw, ty + th * 0.78); ctx.stroke();
+        ctx.strokeStyle = 'rgba(170, 175, 165, 0.28)';
+        ctx.beginPath(); ctx.moveTo(tx, ty + th * 0.2); ctx.lineTo(tx + tw, ty + th * 0.73); ctx.stroke();
+      }
+    }
+
+    const cachedMapCanvas = document.createElement('canvas');
+    let cachedMapKey = '';
+    let radarAnim = null;
+    let radarAnimRaf = null;
+    let lastDrawnX = null;
+    let lastDrawnY = null;
+
+    function ensureMapBuffer(stepX, stepY, dpr) {
+      const key = `${x},${y},${stepX.toFixed(2)},${stepY.toFixed(2)},${dpr}`;
+      if (cachedMapKey === key) return;
+      cachedMapKey = key;
+      const bufW = Math.max(1, Math.round(9 * stepX));
+      const bufH = Math.max(1, Math.round(9 * stepY));
+      cachedMapCanvas.width = Math.round(bufW * dpr);
+      cachedMapCanvas.height = Math.round(bufH * dpr);
+      const cctx = cachedMapCanvas.getContext('2d');
+      if (!cctx) return;
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const originTileX = x - RADAR_RADIUS - 2;
+      const originTileY = y - RADAR_RADIUS - 2;
+      buildSmoothGroundBuffer(originTileX, originTileY);
+      cctx.imageSmoothingEnabled = true;
+      cctx.drawImage(groundBlendCanvas, 0, 0, bufW, bufH);
+      const pat = cctx.createPattern(grainCanvas, 'repeat');
+      if (pat) {
+        cctx.save(); cctx.globalCompositeOperation = 'overlay'; cctx.globalAlpha = 0.28;
+        cctx.fillStyle = pat; cctx.fillRect(0, 0, bufW, bufH); cctx.restore();
+      }
+      for (let dy = -2; dy <= 6; dy++) {
+        for (let dx = -2; dx <= 6; dx++) {
+          const mx = x + (dx - RADAR_RADIUS);
+          const my = y + (dy - RADAR_RADIUS);
+          if (mx < 0 || my < 0 || mx >= MAP_SIZE || my >= MAP_SIZE) continue;
+          const tx = (dx + 2) * stepX;
+          const ty = (dy + 2) * stepY;
+          const sector = getSectorInfo(mx, my);
+          drawRealisticCellDetails(cctx, mx, my, tx, ty, stepX, stepY, sector);
+        }
+      }
+    }
+
+    function drawRadarCanvas(offsetX = 0, offsetY = 0) {
+      const frame = document.getElementById('radar-frame');
+      const minimap = document.getElementById('minimap');
+      const canvas = document.getElementById('radar-canvas');
+      if (!frame || !minimap || !canvas) return;
+      const frameRect = frame.getBoundingClientRect();
+      const mapRect = minimap.getBoundingClientRect();
+      if (frameRect.width <= 0 || mapRect.width <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(1, Math.round(frameRect.width));
+      const ch = Math.max(1, Math.round(frameRect.height));
+      const targetW = Math.round(cw * dpr);
+      const targetH = Math.round(ch * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW; canvas.height = targetH;
+      }
+      const gap = 4;
+      const offsetLeft = mapRect.left - frameRect.left;
+      const offsetTop = mapRect.top - frameRect.top;
+      const cellW = (mapRect.width - gap * 4) / 5;
+      const cellH = (mapRect.height - gap * 4) / 5;
+      const stepX = cellW + gap;
+      const stepY = cellH + gap;
+      ensureMapBuffer(stepX, stepY, dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+      const drawX = offsetLeft - 2 * stepX - gap * 0.5 + offsetX * stepX;
+      const drawY = offsetTop - 2 * stepY - gap * 0.5 + offsetY * stepY;
+      ctx.drawImage(cachedMapCanvas, drawX, drawY, 9 * stepX, 9 * stepY);
+    }
+
+    function triggerRadarGlide(fromDx, fromDy) {
+      if (radarAnimRaf !== null) { cancelAnimationFrame(radarAnimRaf); radarAnimRaf = null; }
+      radarAnim = { fromDx, fromDy, start: performance.now(), duration: 260 };
+      const stepFrame = (now) => {
+        if (!radarAnim) return;
+        const p = Math.min(1, (now - radarAnim.start) / radarAnim.duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const curOffX = radarAnim.fromDx * (1 - ease);
+        const curOffY = radarAnim.fromDy * (1 - ease);
+        drawRadarCanvas(curOffX, curOffY);
+        if (p < 1) radarAnimRaf = requestAnimationFrame(stepFrame);
+        else { radarAnim = null; radarAnimRaf = null; drawRadarCanvas(0, 0); }
+      };
+      radarAnimRaf = requestAnimationFrame(stepFrame);
+    }
+
+    const MONSTERS = [
+      { name: 'Гончая Сдвига', hp: 26, atk: 7, reward: 25 },
+      { name: 'Падальщик', hp: 36, atk: 9, reward: 35 },
+      { name: 'Бронированный вепрь', hp: 46, atk: 12, reward: 50 },
+      { name: 'Прыгун', hp: 56, atk: 15, reward: 70 }
+    ];
+
+    const EQUIP_DROPS = [
+      { name: 'Обрез БМ-16', desc: 'Оружие (+5 к урону)', type: 'equip', slot: 'weapon', val: 5, rare: false },
+      { name: 'АКС-74У', desc: 'Оружие (+10 к урону)', type: 'equip', slot: 'weapon', val: 10, rare: true },
+      { name: 'Плащ рейдера', desc: 'Броня (+20 макс. HP)', type: 'equip', slot: 'armor', val: 20, rare: false },
+      { name: 'Комбинезон «Заря»', desc: 'Броня (+40 макс. HP)', type: 'equip', slot: 'armor', val: 40, rare: true },
+      { name: 'Детектор «Отклик»', desc: 'Прибор (-10% осмотра)', type: 'equip', slot: 'device', effect: 'searchSpeed', val: 10, rare: false },
+      { name: 'Компас Сдвига', desc: 'Прибор (-10% перехода)', type: 'equip', slot: 'device', effect: 'moveSpeed', val: 10, rare: true }
+    ];
+
+    const LOOT_BY_GROUP = {
+      nature: [
+        { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
+        { name: 'Целебный сбор', desc: '+30 HP', type: 'heal', val: 30, rare: false },
+        { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
+        { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true },
+        { name: 'Ядро Сдвига', desc: 'обналичить +95 ◈', type: 'money', val: 95, rare: true }
+      ],
+      urban: [
+        { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
+        { name: 'Аптечка', desc: '+45 HP', type: 'heal', val: 45, rare: false },
+        { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
+        { name: 'Старые жетоны', desc: 'обналичить +35 ◈', type: 'money', val: 35, rare: false },
+        { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true }
+      ],
+      highRisk: [
+        { name: 'Армейская аптечка', desc: '+60 HP', type: 'heal', val: 60, rare: false },
+        { name: 'Бронебойные 5.45', desc: '+3 к урону', type: 'atk', val: 3, rare: false },
+        { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true },
+        { name: 'Ядро Сдвига', desc: 'обналичить +95 ◈', type: 'money', val: 95, rare: true },
+        { name: 'Контейнер Сдвига', desc: 'обналичить +120 ◈', type: 'money', val: 120, rare: true }
+      ],
+      road: [
+        { name: 'Автоаптечка', desc: '+35 HP', type: 'heal', val: 35, rare: false },
+        { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
+        { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
+        { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true }
+      ]
+    };
+
+    function rollSectorLoot(group) {
+      const equipChance = player.talents.keenEye ? 0.28 : 0.2;
+      if (Math.random() < equipChance) {
+        let eqPool = EQUIP_DROPS;
+        if (player.faction === 'Свободные' || player.talents.keenEye) {
+          eqPool = eqPool.concat(EQUIP_DROPS.filter((e) => e.rare));
+        }
+        return { ...eqPool[Math.floor(Math.random() * eqPool.length)] };
+      }
+      let pool = LOOT_BY_GROUP.road;
+      if (group === 'forest' || group === 'field' || group === 'swamp') pool = LOOT_BY_GROUP.nature;
+      else if (group === 'settlement' || group === 'base') pool = LOOT_BY_GROUP.urban;
+      else if (group === 'industrial' || group === 'bunker' || group === 'quarry') pool = LOOT_BY_GROUP.highRisk;
+      const rareBoost = (player.faction === 'Свободные' ? 1 : 0) + (player.talents.keenEye ? 1 : 0);
+      let weightedPool = pool;
+      for (let i = 0; i < rareBoost; i++) weightedPool = weightedPool.concat(pool.filter((item) => item.rare));
+      return { ...weightedPool[Math.floor(Math.random() * weightedPool.length)] };
+    }
+
+    let currentLogMsg = DEFAULT_CELL_MSG;
+    let moveTimerId = null;
+    let searchTimerId = null;
+    let cooldownTimerId = null;
+
+    const ctx = KV7.loadPlayer();
+    const { player, users, currentUsername, isGuestFallback } = ctx;
+
+    let baseX = player.x;
+    let baseY = player.y;
+
+    function getValidPendingMove(originX, originY) { return KV7.getValidPendingMove(player, originX, originY); }
+    function getValidPendingSearch(curX, curY) { return KV7.getValidPendingSearch(player, curX, curY); }
+    function grantSkillXp(kind, amount) { return KV7.grantSkillXp(player, kind, amount); }
+
+    function persistOnly() {
+      KV7.savePlayer(ctx, { cells });
+      KV7.broadcastStateChange('game');
+    }
+
+    let x = baseX;
+    let y = baseY;
+    let isRedirecting = false;
+
+    const restoredMove = player.hp > 0 ? getValidPendingMove(baseX, baseY) : null;
+
+    if (restoredMove && Date.now() >= restoredMove.endsAt) {
+      const res = KV7.finalizeMoveIfDue(player, Date.now());
+      baseX = player.x; baseY = player.y; x = baseX; y = baseY;
+      player.pendingSearch = null;
+      currentLogMsg = `Прибыл в ${getSectorInfo(x, y).name} [${x}, ${y}].` +
+        (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '') +
+        ` Нажмите «Осмотреться».`;
+      if (window.location.search !== `?x=${x}&y=${y}`) { try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {} }
+    } else if (restoredMove) {
+      player.pendingMove = restoredMove;
+      player.pendingSearch = null;
+      x = baseX; y = baseY;
+      player.x = x; player.y = y;
+      if (window.location.search !== `?x=${x}&y=${y}`) { try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {} }
+    } else {
+      player.pendingMove = null;
+      const params = new URLSearchParams(window.location.search);
+      const hasParamX = params.has('x');
+      const hasParamY = params.has('y');
+      const rawX = parseInt(params.get('x') ?? String(baseX), 10);
+      const rawY = parseInt(params.get('y') ?? String(baseY), 10);
+      const clampedX = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(rawX) ? rawX : baseX));
+      const clampedY = Math.max(0, Math.min(MAP_SIZE - 1, Number.isFinite(rawY) ? rawY : baseY));
+      if ((hasParamX || hasParamY) && !isAdjacentOrSame(clampedX, clampedY, baseX, baseY)) {
+        setFlashMessage(`Переход в [${clampedX}, ${clampedY}] заблокирован: можно идти только на соседнюю клетку.`);
+        player.x = baseX; player.y = baseY;
+        if (!isGuestFallback && currentUsername) { users[currentUsername] = player; writeJson(USERS_KEY, users); }
+        else { writeJson(GUEST_KEY, player); }
+        if (window.location.search !== `?x=${baseX}&y=${baseY}`) { isRedirecting = true; window.location.replace(buildPageUrl(baseX, baseY)); }
+      } else {
+        x = clampedX; y = clampedY;
+        player.x = x; player.y = y;
+        const flashNotice = consumeFlashMessage();
+        if (flashNotice) currentLogMsg = flashNotice;
+        if (window.location.search !== `?x=${x}&y=${y}`) { try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {} }
+      }
+    }
+
+    const cells = readJson(CELLS_KEY, {});
+    let cell = null;
+
+    function getCellRecord(cx, cy) {
+      const key = `${cx},${cy}`;
+      if (!cells[key] || typeof cells[key] !== 'object') cells[key] = { lastSpawn: 0, monster: null, loot: null };
+      return cells[key];
+    }
+    function canSearchCell(c) {
+      if (!c) return true;
+      const last = Number(c.lastSpawn) || 0;
+      return Date.now() - last >= SPAWN_INTERVAL_MS;
+    }
+    function applyAction(msg, preferredAnchor) {
+      runWithStableScroll(() => { currentLogMsg = msg || DEFAULT_CELL_MSG; persistOnly(); render(); }, preferredAnchor);
+    }
+    function getActiveMove() {
+      if (!player.pendingMove || typeof player.pendingMove !== 'object') return null;
+      return player.pendingMove;
+    }
+    function getActiveSearch() {
+      if (!player.pendingSearch || typeof player.pendingSearch !== 'object') return null;
+      return player.pendingSearch;
+    }
+    function clearMoveTimer() { if (moveTimerId !== null) { clearInterval(moveTimerId); moveTimerId = null; } }
+    function clearSearchTimer() { if (searchTimerId !== null) { clearInterval(searchTimerId); searchTimerId = null; } }
+    function updatePanelStatusBar(pct) {
+      const fillEl = document.getElementById('travel-fill');
+      if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
+    }
+
+    function updateMoveProgressUI() {
+      const pm = getActiveMove();
+      const ps = getActiveSearch();
+      const statusEl = document.getElementById('nav-status');
+      if (!pm) {
+        if (!ps) {
+          updatePanelStatusBar(0);
+          if (statusEl) statusEl.innerHTML = `Координаты: <b id="nav-coords">[${x}, ${y}]</b>`;
+        }
+        return;
+      }
+      const now = Date.now();
+      const total = Math.max(1, pm.endsAt - pm.startedAt);
+      const elapsed = Math.max(0, Math.min(total, now - pm.startedAt));
+      const leftMs = Math.max(0, pm.endsAt - now);
+      const leftSec = (leftMs / 1000).toFixed(1);
+      const pct = Math.min(100, (elapsed / total) * 100);
+      updatePanelStatusBar(pct);
+      const logSecEl = document.getElementById('travel-log-sec');
+      if (logSecEl) logSecEl.textContent = leftSec;
+      const navSecEl = document.getElementById('nav-move-sec');
+      if (navSecEl) navSecEl.textContent = leftSec;
+      else if (statusEl) statusEl.innerHTML = `Переход → <b>[${pm.toX}, ${pm.toY}] (<span id="nav-move-sec">${leftSec}</span> с)</b>`;
+      if (leftMs <= 0) completePendingMove();
+    }
+
+    function startMoveTimer() {
+      clearMoveTimer();
+      if (!getActiveMove()) return;
+      updateMoveProgressUI();
+      if (!getActiveMove()) return;
+      moveTimerId = setInterval(updateMoveProgressUI, MOVE_TICK_MS);
+    }
+
+    function completePendingMove() {
+      const pm = getActiveMove();
+      if (!pm) { clearMoveTimer(); return; }
+      clearMoveTimer();
+      runWithStableScroll(() => {
+        const res = KV7.finalizeMoveIfDue(player, Date.now());
+        x = player.x; y = player.y;
+        cell = getCellRecord(x, y);
+        const sector = getSectorInfo(x, y);
+        currentLogMsg = `Прибыл в ${sector.name} [${x}, ${y}].` +
+          (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '');
+        persistOnly();
+        try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {}
+        render();
+        if (!socketConnected) {
+          sendToServer({ type: 'move', x, y });
+        }
+      });
+    }
+
+    function updateSearchProgressUI() {
+      const ps = getActiveSearch();
+      const fillEl = document.getElementById('search-fill');
+      const statusEl = document.getElementById('nav-status');
+      if (!ps) {
+        if (fillEl) fillEl.style.width = '0%';
+        if (!getActiveMove()) updatePanelStatusBar(0);
+        return;
+      }
+      const now = Date.now();
+      const total = Math.max(1, ps.endsAt - ps.startedAt);
+      const elapsed = Math.max(0, Math.min(total, now - ps.startedAt));
+      const leftMs = Math.max(0, ps.endsAt - now);
+      const leftSec = (leftMs / 1000).toFixed(1);
+      const pct = Math.min(100, (elapsed / total) * 100);
+      if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
+      updatePanelStatusBar(pct);
+      const secEl = document.getElementById('search-sec');
+      if (secEl) secEl.textContent = leftSec;
+      const btnSecEl = document.getElementById('btn-search-sec');
+      if (btnSecEl) btnSecEl.textContent = leftSec;
+      const navSearchSecEl = document.getElementById('nav-search-sec');
+      if (navSearchSecEl) navSearchSecEl.textContent = leftSec;
+      const navMoveSecEl = document.getElementById('nav-search-top-sec');
+      if (navMoveSecEl) navMoveSecEl.textContent = leftSec;
+      else if (statusEl && !getActiveMove()) statusEl.innerHTML = `Осмотр [${x}, ${y}] (<b><span id="nav-search-top-sec">${leftSec}</span> с</b>)`;
+      if (leftMs <= 0) completePendingSearch();
+    }
+
+    function startSearchTimer() {
+      clearSearchTimer();
+      if (!getActiveSearch()) return;
+      updateSearchProgressUI();
+      if (!getActiveSearch()) return;
+      searchTimerId = setInterval(updateSearchProgressUI, MOVE_TICK_MS);
+    }
+
+    function performSectorLootGeneration(cx, cy) {
+      const targetCell = getCellRecord(cx, cy);
+      const sector = getSectorInfo(cx, cy);
+      const leveledSearch = grantSkillXp('search', 1);
+      return { targetCell, sector, leveledSearch };
+    }
+
+    function completePendingSearch() {
+      const ps = getActiveSearch();
+      if (!ps) { clearSearchTimer(); return; }
+      clearSearchTimer();
+      player.pendingSearch = null;
+      runWithStableScroll(() => {
+        const { targetCell, leveledSearch } = performSectorLootGeneration(x, y);
+        cell = targetCell;
+        let msg;
+        if (targetCell.loot) {
+          msg = `Осмотр завершён: найдено «${targetCell.loot.name}» (${targetCell.loot.desc}).`;
+          if (targetCell.monster) msg += ` Замечен враг: ${targetCell.monster.name}!`;
+        } else {
+          msg = 'Осмотр завершён. Сервер ещё не прислал данные — подождите…';
+        }
+        if (leveledSearch) msg += ` Поиск повышен до ур. ${player.skills.search} (+1 очко таланта)!`;
+        currentLogMsg = msg;
+        persistOnly();
+        render();
+      }, document.getElementById('btn-search').closest('fieldset.box'));
+    }
+
+    function startSearch() {
+      if (player.hp <= 0 || getActiveMove() || getActiveSearch()) return;
+      if (!canSearchCell(cell)) return;
+
+      if (socketConnected && sendToServer({ type: 'search-start', x, y })) {
+        return;
+      }
+
+      const details = getSearchTimeDetails(x, y);
+      const now = Date.now();
+      runWithStableScroll(() => {
+        player.pendingSearch = { x, y, startedAt: now, endsAt: now + details.totalMs };
+        persistOnly();
+        render();
+      }, document.getElementById('btn-search').closest('fieldset.box'));
+      startSearchTimer();
+    }
+
+    function moveTo(targetX, targetY) {
+      if (player.hp <= 0 || getActiveMove() || getActiveSearch()) return;
+      if (targetX < 0 || targetY < 0 || targetX >= MAP_SIZE || targetY >= MAP_SIZE) return;
+      if (!isAdjacentOrSame(targetX, targetY, x, y) || (targetX === x && targetY === y)) return;
+
+      if (socketConnected && sendToServer({
+        type: 'move-start',
+        toX: targetX,
+        toY: targetY,
+        fromX: x,
+        fromY: y
+      })) {
+        return;
+      }
+
+      const moveInfo = getMoveTimeDetails(targetX, targetY, player.bag.length);
+      const now = Date.now();
+      runWithStableScroll(() => {
+        clearFlashMessage();
+        player.pendingMove = {
+          toX: targetX,
+          toY: targetY,
+          startedAt: now,
+          endsAt: now + moveInfo.totalMs
+        };
+        persistOnly();
+        render();
+      });
+      startMoveTimer();
+    }
+
+    function stayAndRefresh() {
+      if (getActiveMove() || getActiveSearch()) return;
+      runWithStableScroll(() => {
+        clearFlashMessage();
+        player.x = x; player.y = y;
+        cell = getCellRecord(x, y);
+        currentLogMsg = canSearchCell(cell) ? DEFAULT_CELL_MSG : 'Сектор недавно осмотрен. Подождите обновления.';
+        persistOnly();
+        render();
+      });
+    }
+
+    function pushRadio(author, text) {
+      const list = readJson(RADIO_KEY, [{ author: 'Пост-3', text: 'Сектор КВАДРАТ-7 открыт. Берегите Осколки.' }]);
+      list.push({ author, text });
+      writeJson(RADIO_KEY, list.slice(-30));
+    }
+
+    let lastRadioSignature = '';
+    function renderRadio() {
+      const list = readJson(RADIO_KEY, [{ author: 'Пост-3', text: 'Сектор КВАДРАТ-7 открыт. Берегите Осколки.' }]);
+      const sig = list.map((e) => `${e.author}\u0000${e.text}`).join('\u0001');
+      if (sig === lastRadioSignature) return;
+      lastRadioSignature = sig;
+      const box = document.getElementById('radio-log');
+      box.innerHTML = '';
+      list.forEach((entry) => {
+        const line = document.createElement('div');
+        line.className = 'radio-line';
+        line.innerHTML = `<b>${nameSafe(entry.author)}:</b> ${nameSafe(entry.text)}`;
+        box.appendChild(line);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    let cooldownCellKey = '';
+    function ensureCooldownWatcher() {
+      const cellKey = cell ? `${x},${y}` : '';
+      const needWatcher = cell && !canSearchCell(cell) && !getActiveSearch() && !getActiveMove();
+      if (!needWatcher) {
+        if (cooldownTimerId !== null) { clearInterval(cooldownTimerId); cooldownTimerId = null; }
+        cooldownCellKey = '';
+        return;
+      }
+      if (cooldownTimerId !== null && cooldownCellKey === cellKey) return;
+      if (cooldownTimerId !== null) { clearInterval(cooldownTimerId); cooldownTimerId = null; }
+      cooldownCellKey = cellKey;
+      cooldownTimerId = setInterval(() => {
+        if (!cell || getActiveSearch() || getActiveMove()) {
+          clearInterval(cooldownTimerId); cooldownTimerId = null; cooldownCellKey = '';
+          return;
+        }
+        const leftSec = Math.max(0, Math.ceil((SPAWN_INTERVAL_MS - (Date.now() - cell.lastSpawn)) / 1000));
+        const timerEl = document.getElementById('spawn-timer');
+        if (leftSec <= 0) { clearInterval(cooldownTimerId); cooldownTimerId = null; cooldownCellKey = ''; render(); }
+        else if (timerEl) timerEl.textContent = `Повторный осмотр сектора через ${leftSec} сек.`;
+      }, 1000);
+    }
+
+    function renderRemotePlayers() {
+      document.querySelectorAll('.other-dot, .other-name').forEach((el) => el.remove());
+      const mapEl = document.getElementById('minimap');
+      if (!mapEl) return;
+      remotePlayers.forEach((rp) => {
+        const dx = rp.x - x;
+        const dy = rp.y - y;
+        if (Math.abs(dx) > RADAR_RADIUS || Math.abs(dy) > RADAR_RADIUS) return;
+        const gridX = dx + RADAR_RADIUS;
+        const gridY = dy + RADAR_RADIUS;
+        const cellIndex = gridY * (RADAR_RADIUS * 2 + 1) + gridX;
+        const cellEl = mapEl.children[cellIndex];
+        if (!cellEl) return;
+        const dot = document.createElement('span');
+        dot.className = 'other-dot';
+        if (dx === 0 && dy === 0) dot.classList.add('self');
+        cellEl.appendChild(dot);
+        if (dx === 0 && dy === 0 && rp.name) {
+          const nameEl = document.createElement('span');
+          nameEl.className = 'other-name';
+          nameEl.textContent = rp.name.slice(0, 10);
+          cellEl.appendChild(nameEl);
+        }
+      });
+    }
+
+    function render() {
+      const pm = getActiveMove();
+      const ps = getActiveSearch();
+      const isMoving = Boolean(pm);
+      const isSearching = Boolean(ps);
+      const isBusy = isMoving || isSearching;
+      const sector = getSectorInfo(x, y);
+      const terrainSec = (sector.terrainMs / 1000).toFixed(1);
+      const searchDetails = getSearchTimeDetails(x, y);
+      const searchSecText = (searchDetails.totalMs / 1000).toFixed(1);
+      const storageNote = !KV7.isStorageAvailable() ? ' • локальное хранилище ограничено' : '';
+      document.getElementById('nav-link-bag').textContent = `🎒 Рюкзак ${player.bag.length}/${BAG_CAPACITY}`;
+      document.getElementById('sector-legend').textContent = `${sector.name} [${x}, ${y}]`;
+      document.getElementById('loc-info').textContent = `Рельеф перехода: ${terrainSec} с${storageNote}`;
+      const dotEl = document.getElementById('nav-dot');
+      dotEl.className = 'nav-dot' + (player.hp <= 0 ? ' dead' : isBusy ? ' busy' : '');
+      const hpEl = document.getElementById('nav-hp');
+      hpEl.textContent = `♥ ${player.hp}/${player.maxHp}`;
+      hpEl.className = 'nav-hp-pill' + (player.hp / Math.max(1, player.maxHp) <= 0.35 ? ' low' : '');
+      const btnSearch = document.getElementById('btn-search');
+      const navSearchBtn = document.getElementById('nav-btn-search');
+      const searchReady = canSearchCell(cell);
+      if (isSearching) {
+        const leftSec = Math.max(0, (ps.endsAt - Date.now()) / 1000).toFixed(1);
+        btnSearch.innerHTML = `🔍 Осматриваюсь... (<span id="btn-search-sec">${leftSec}</span> с)`;
+        btnSearch.disabled = true;
+        navSearchBtn.innerHTML = `🔍 <span id="nav-search-sec">${leftSec}</span>с`;
+        navSearchBtn.disabled = true;
+      } else if (player.hp <= 0 || isMoving || !searchReady) {
+        btnSearch.textContent = searchReady ? `🔍 Осмотреться · ${searchSecText} с` : `🔍 Сектор уже осмотрен`;
+        btnSearch.disabled = true;
+        navSearchBtn.textContent = searchReady ? `🔍 ${searchSecText}с` : '🔍 Осмотрен';
+        navSearchBtn.disabled = true;
+      } else {
+        btnSearch.textContent = `🔍 Осмотреться · ${searchSecText} с`;
+        btnSearch.disabled = false;
+        navSearchBtn.textContent = `🔍 ${searchSecText}с`;
+        navSearchBtn.disabled = false;
+      }
+      btnSearch.title = `База ${(searchDetails.baseMs / 1000).toFixed(1)}с × навыки ${searchDetails.skillsMult.toFixed(2)} × таланты ${searchDetails.talentMult.toFixed(2)}`;
+      btnSearch.onclick = startSearch;
+      navSearchBtn.onclick = startSearch;
+      const logEl = document.getElementById('search-log');
+      if (pm) {
+        const targetSector = getSectorInfo(pm.toX, pm.toY);
+        const leftSec = Math.max(0, (pm.endsAt - Date.now()) / 1000).toFixed(1);
+        logEl.innerHTML = `Переход в ${nameSafe(targetSector.name)} [${pm.toX}, ${pm.toY}]... Осталось: <b id="travel-log-sec">${leftSec}</b> сек.`;
+      } else if (ps) {
+        const leftSec = Math.max(0, (ps.endsAt - Date.now()) / 1000).toFixed(1);
+        logEl.innerHTML = `Осмотр местности (${nameSafe(sector.name)})... Осталось: <b id="search-sec">${leftSec}</b> сек.`;
+      } else {
+        logEl.textContent = currentLogMsg || DEFAULT_CELL_MSG;
+      }
+      const box = document.getElementById('cell-content');
+      box.innerHTML = '';
+      if (player.hp <= 0) {
+        const dead = document.createElement('div');
+        dead.className = 'entity';
+        dead.innerHTML = `<div class="entity-title" style="color:#f3a6a2;">Сигнал прерван — вы пали в секторе</div>`;
+        const btnRevive = document.createElement('button');
+        btnRevive.className = 'btn btn-danger';
+        btnRevive.textContent = 'Возродиться на периметре [0,0]';
+        btnRevive.onclick = () => {
+          const anchor = dead.closest('fieldset.box');
+          clearMoveTimer(); clearSearchTimer();
+          runWithStableScroll(() => {
+            player.hp = player.maxHp; player.pendingMove = null; player.pendingSearch = null;
+            x = 0; y = 0; player.x = 0; player.y = 0;
+            currentLogMsg = 'Медики периметра вернули вас в строй.';
+            cell = getCellRecord(0, 0);
+            persistOnly();
+            try { history.replaceState(null, '', buildPageUrl(0, 0)); } catch (_) {}
+            render();
+            sendToServer({ type: 'move', x: 0, y: 0 });
+          }, anchor);
+        };
+        dead.appendChild(btnRevive);
+        box.appendChild(dead);
+      } else {
+        if (cell.monster) {
+          const m = cell.monster;
+          const div = document.createElement('div');
+          div.className = 'entity';
+          div.innerHTML = `<div class="entity-title">Цель: ${nameSafe(m.name)} (HP ${m.hp}/${m.maxHp}, урон ${m.atk})</div>`;
+          const btnAtk = document.createElement('button');
+          btnAtk.className = 'btn btn-danger';
+          btnAtk.textContent = 'Атаковать';
+          btnAtk.disabled = isBusy;
+          btnAtk.onclick = () => {
+            if (getActiveMove() || getActiveSearch()) return;
+            const anchor = div.closest('fieldset.box');
+            if (socketConnected && sendToServer({ type: 'cell-attack', x, y, atk: player.atk })) {
+              return;
+            }
+            m.hp -= player.atk;
+            if (m.hp <= 0) {
+              const name = m.name; const reward = m.reward;
+              cell.monster = null; player.money += reward;
+              pushRadio('Система', `${player.username} зачистил клетку [${x},${y}] от «${name}».`);
+              applyAction(`Цель устранена: ${name} (+${reward} ◈).`, anchor);
+            } else {
+              player.hp = Math.max(0, player.hp - m.atk);
+              applyAction(`Удар по ${nameSafe(m.name)} (-${player.atk}). В ответ получено -${m.atk} HP.`, anchor);
+            }
+          };
+          div.appendChild(btnAtk);
+          box.appendChild(div);
+        }
+        if (cell.loot) {
+          const l = cell.loot;
+          const div = document.createElement('div');
+          div.className = 'entity';
+          div.innerHTML = `<div class="entity-title">Находка: ${nameSafe(l.name)} (${nameSafe(l.desc || '')})</div>`;
+          const btnTake = document.createElement('button');
+          btnTake.className = 'btn btn-loot';
+          btnTake.textContent = 'В рюкзак';
+          btnTake.disabled = isBusy;
+          btnTake.onclick = () => {
+            if (getActiveMove() || getActiveSearch()) return;
+            const anchor = div.closest('fieldset.box');
+            if (player.bag.length >= BAG_CAPACITY) {
+              applyAction('Рюкзак полон — освободите слот на странице инвентаря.', anchor);
+              return;
+            }
+            if (socketConnected && sendToServer({ type: 'cell-take-loot', x, y })) {
+              return;
+            }
+            const name = l.name;
+            player.bag.push({ ...l });
+            cell.loot = null;
+            applyAction(`Положил в рюкзак: ${name}.`, anchor);
+          };
+          div.appendChild(btnTake);
+          box.appendChild(div);
+        }
+      }
+      const leftSec = Math.max(0, Math.ceil((SPAWN_INTERVAL_MS - (Date.now() - (Number(cell.lastSpawn) || 0))) / 1000));
+      document.getElementById('spawn-timer').textContent = searchReady
+        ? 'Сектор готов к осмотру.'
+        : `Повторный осмотр сектора через ${leftSec} сек.`;
+      ensureCooldownWatcher();
+      renderRadio();
+      const bindNav = (id, label, nx, ny) => {
+        const el = document.getElementById(id);
+        const outOfBounds = nx < 0 || ny < 0 || nx >= MAP_SIZE || ny >= MAP_SIZE;
+        const disabled = outOfBounds || isBusy || player.hp <= 0;
+        if (outOfBounds) { el.textContent = label; el.title = ''; }
+        else {
+          const moveInfo = getMoveTimeDetails(nx, ny, player.bag.length);
+          el.textContent = `${label} · ${(moveInfo.totalMs / 1000).toFixed(1)}с`;
+          el.title = `${moveInfo.sector.name}: рельеф ${(moveInfo.terrainMs / 1000).toFixed(1)}с + рюкзак ${(moveInfo.bagMs / 1000).toFixed(1)}с`;
+        }
+        el.disabled = disabled;
+        el.onclick = disabled ? null : () => moveTo(nx, ny);
+      };
+      bindNav('btn-n', '▲ С', x, y - 1);
+      bindNav('btn-s', '▼ Ю', x, y + 1);
+      bindNav('btn-w', '◀ З', x - 1, y);
+      bindNav('btn-e', '▶ В', x + 1, y);
+      const stayBtn = document.getElementById('btn-stay');
+      stayBtn.disabled = isBusy;
+      stayBtn.onclick = isBusy ? null : stayAndRefresh;
+      const remoteCount = remotePlayers.size;
+      document.getElementById('radar-caption').textContent =
+        `Радар 5×5 • сектор ${MAP_SIZE}×${MAP_SIZE}` +
+        (remoteCount > 0 ? ` • в секторе: ${remoteCount}` : '');
+      document.getElementById('radar-coords').textContent = `[${x}, ${y}]`;
+      if (isMoving) updateMoveProgressUI();
+      else if (isSearching) updateSearchProgressUI();
+      else { updateMoveProgressUI(); document.getElementById('search-fill').style.width = '0%'; }
+      const mapEl = document.getElementById('minimap');
+      mapEl.innerHTML = '';
+      for (let dy = -RADAR_RADIUS; dy <= RADAR_RADIUS; dy++) {
+        for (let dx = -RADAR_RADIUS; dx <= RADAR_RADIUS; dx++) {
+          const mx = x + dx;
+          const my = y + dy;
+          const span = document.createElement('span');
+          span.setAttribute('aria-disabled', 'true');
+          if (mx < 0 || my < 0 || mx >= MAP_SIZE || my >= MAP_SIZE) {
+            span.className = 'mcell oob';
+            span.textContent = '';
+          } else {
+            const isCurrent = mx === x && my === y;
+            const isTarget = pm && mx === pm.toX && my === pm.toY;
+            const isAdj = !isCurrent && isAdjacentOrSame(mx, my, x, y);
+            span.className = 'mcell' + (isCurrent ? ' active' : isTarget ? ' moving-to' : isAdj ? ' adj' : ' locked');
+            if (isCurrent) span.innerHTML = STALKER_ICON_SVG;
+            else span.textContent = isTarget ? '◎' : '';
+          }
+          mapEl.appendChild(span);
+        }
+      }
+      const prevX = lastDrawnX;
+      const prevY = lastDrawnY;
+      lastDrawnX = x;
+      lastDrawnY = y;
+      if (prevX !== null && prevY !== null && Math.abs(x - prevX) + Math.abs(y - prevY) === 1) {
+        triggerRadarGlide(x - prevX, y - prevY);
+      } else if (!radarAnim) {
+        drawRadarCanvas(0, 0);
+      }
+      renderRemotePlayers();
+    }
+
+    function connectToServer() {
+      if (socket && (socket.readyState === 0 || socket.readyState === 1)) return;
+      try { socket = new WebSocket(SERVER_URL); }
+      catch (e) { console.error('[ws] create error:', e); scheduleReconnect(); return; }
+      socket.onopen = () => {
+        socketConnected = true;
+        console.log('[ws] connected');
+        sendToServer({ type: 'hello', name: player.username, x, y, atk: player.atk });
+      };
+      socket.onmessage = (event) => {
+        let msg;
+        try { msg = JSON.parse(event.data); } catch (_) { return; }
+        if (!msg || typeof msg !== 'object') return;
+        handleServerMessage(msg);
+      };
+      socket.onclose = () => {
+        socketConnected = false;
+        console.log('[ws] disconnected');
+        scheduleReconnect();
+      };
+      socket.onerror = (e) => { console.error('[ws] error:', e && e.message ? e.message : e); };
+    }
+    function scheduleReconnect() {
+      if (socketReconnectTimer) return;
+      socketReconnectTimer = setTimeout(() => {
+        socketReconnectTimer = null;
+        connectToServer();
+      }, 3000);
+    }
+    function sendToServer(obj) {
+      if (!socket || socket.readyState !== 1) return false;
+      try { socket.send(JSON.stringify(obj)); return true; }
+      catch (_) { return false; }
+    }
+    function handleServerMessage(msg) {
+      switch (msg.type) {
+        case 'welcome': {
+          myServerId = msg.id;
+          remotePlayers.clear();
+          if (Array.isArray(msg.players)) {
+            msg.players.forEach((p) => {
+              if (p && p.id && p.id !== msg.id) {
+                remotePlayers.set(p.id, { name: p.name, x: p.x, y: p.y });
+              }
+            });
+          }
+          if (Array.isArray(msg.cells)) {
+            msg.cells.forEach((c) => {
+              if (!c || !c.key) return;
+              const [cx, cy] = c.key.split(',').map(Number);
+              const targetCell = getCellRecord(cx, cy);
+              targetCell.lastSpawn = Number(c.lastSpawn) || 0;
+              targetCell.loot = c.loot || null;
+              targetCell.monster = c.monster || null;
+            });
+            cell = getCellRecord(x, y);
+          }
+          renderRemotePlayers();
+          render();
+          break;
+        }
+        case 'player-joined': {
+          remotePlayers.set(msg.id, { name: msg.name, x: msg.x, y: msg.y });
+          pushRadio('Система', `Игрок ${msg.name || 'Гость'} вошёл в сектор [${msg.x}, ${msg.y}].`);
+          renderRadio();
+          renderRemotePlayers();
+          break;
+        }
+        case 'player-left': {
+          const left = remotePlayers.get(msg.id);
+          remotePlayers.delete(msg.id);
+          if (left) {
+            pushRadio('Система', `Игрок ${left.name || 'Гость'} покинул сектор.`);
+            renderRadio();
+          }
+          renderRemotePlayers();
+          break;
+        }
+        case 'player-moved': {
+          const existing = remotePlayers.get(msg.id);
+          if (existing) { existing.x = msg.x; existing.y = msg.y; }
+          else remotePlayers.set(msg.id, { name: 'Игрок', x: msg.x, y: msg.y });
+          renderRemotePlayers();
+          if (msg.id === myServerId) {
+            const endsAt = Number(msg.endsAt) || Date.now();
+            runWithStableScroll(() => {
+              player.pendingMove = {
+                toX: msg.x,
+                toY: msg.y,
+                startedAt: Date.now(),
+                endsAt
+              };
+              persistOnly();
+              render();
+            });
+            startMoveTimer();
+          }
+          break;
+        }
+        case 'player-renamed': {
+          const existing = remotePlayers.get(msg.id);
+          if (existing) existing.name = msg.name;
+          renderRemotePlayers();
+          break;
+        }
+        case 'radio': {
+          const list = readJson(RADIO_KEY, [{ author: 'Пост-3', text: 'Сектор КВАДРАТ-7 открыт. Берегите Осколки.' }]);
+          list.push({ author: msg.from || 'Гость', text: msg.text || '' });
+          writeJson(RADIO_KEY, list.slice(-30));
+          renderRadio();
+          break;
+        }
+        case 'player-move-complete': {
+          if (msg.id === myServerId) {
+            const pm = getActiveMove();
+            if (pm && pm.toX === msg.x && pm.toY === msg.y) {
+              completePendingMove();
+            }
+          }
+          break;
+        }
+        case 'player-search-started': {
+          if (msg.id === myServerId) {
+            const endsAt = Number(msg.endsAt) || Date.now();
+            runWithStableScroll(() => {
+              player.pendingSearch = {
+                x: msg.x,
+                y: msg.y,
+                startedAt: Date.now(),
+                endsAt
+              };
+              persistOnly();
+              render();
+            });
+            startSearchTimer();
+          }
+          break;
+        }
+        case 'player-search-complete': {
+          if (msg.id === myServerId) {
+            completePendingSearch();
+          }
+          break;
+        }
+        case 'cell-updated': {
+          const key = msg.key;
+          const [cx, cy] = key.split(',').map(Number);
+          const targetCell = getCellRecord(cx, cy);
+          targetCell.lastSpawn = Number(msg.lastSpawn) || 0;
+          targetCell.loot = msg.loot || null;
+          targetCell.monster = msg.monster || null;
+          if (cx === x && cy === y) {
+            cell = targetCell;
+            render();
+          }
+          break;
+        }
+        case 'loot-taken': {
+          const item = msg.item;
+          if (item && player.bag.length < BAG_CAPACITY) {
+            player.bag.push({ ...item });
+            currentLogMsg = `Положил в рюкзак: ${item.name}.`;
+            persistOnly();
+            render();
+          } else if (item) {
+            currentLogMsg = 'Рюкзак полон — предмет остался на клетке.';
+            render();
+          }
+          break;
+        }
+        case 'monster-damaged': {
+          player.hp = Math.max(0, player.hp - (Number(msg.monsterAtk) || 0));
+          currentLogMsg = `Удар по монстру (-${msg.atk}). В ответ получено -${msg.monsterAtk} HP.`;
+          persistOnly();
+          render();
+          break;
+        }
+        case 'monster-killed': {
+          player.money += Number(msg.reward) || 0;
+          currentLogMsg = `Цель устранена: ${msg.name} (+${msg.reward} ◈).`;
+          pushRadio('Система', `${player.username} зачистил клетку [${x},${y}] от «${msg.name}».`);
+          persistOnly();
+          render();
+          break;
+        }
+        case 'action-rejected': {
+          const reason = msg.reason || 'unknown';
+          const reasonText = reason === 'not-on-cell' ? 'Вы не на этой клетке.'
+            : reason === 'no-loot' ? 'Лута уже нет — кто-то забрал.'
+            : reason === 'no-monster' ? 'Монстра уже нет — кто-то убил.'
+            : 'Действие отклонено сервером.';
+          currentLogMsg = reasonText;
+          render();
+          break;
+        }
+        case 'move-rejected': {
+          const reason = msg.reason || 'unknown';
+          const reasonText = reason === 'busy' ? 'Вы уже в пути.'
+            : reason === 'not-adjacent' ? 'Слишком далеко — только соседняя клетка.'
+            : reason === 'same-cell' ? 'Вы уже здесь.'
+            : reason === 'searching' ? 'Сначала завершите осмотр.'
+            : 'Переход отклонён сервером.';
+          currentLogMsg = reasonText;
+          render();
+          break;
+        }
+        case 'search-rejected': {
+          const reason = msg.reason || 'unknown';
+          const reasonText = reason === 'busy' ? 'Осмотр уже идёт.'
+            : reason === 'moving' ? 'Сначала завершите переход.'
+            : reason === 'wrong-cell' ? 'Клетка не совпадает с вашей позицией.'
+            : reason === 'cooldown' ? 'Сектор недавно осмотрен. Подождите обновления.'
+            : 'Осмотр отклонён сервером.';
+          currentLogMsg = reasonText;
+          render();
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    connectToServer();
+
+    function syncFromStorage(payload) {
+      const freshCtx = KV7.loadPlayer();
+      const freshPlayer = freshCtx.player;
+      Object.assign(player, freshPlayer);
+      ctx.users = freshCtx.users;
+      ctx.isGuestFallback = freshCtx.isGuestFallback;
+      ctx.currentUsername = freshCtx.currentUsername;
+      const freshCells = readJson(CELLS_KEY, {});
+      Object.keys(cells).forEach((k) => { delete cells[k]; });
+      Object.assign(cells, freshCells);
+      x = player.x;
+      y = player.y;
+      cell = getCellRecord(x, y);
+      if (getActiveMove()) { if (moveTimerId === null) startMoveTimer(); }
+      else clearMoveTimer();
+      if (getActiveSearch()) { if (searchTimerId === null) startSearchTimer(); }
+      else clearSearchTimer();
+      render();
+    }
+    KV7.onStateChange((payload) => {
+      try { syncFromStorage(payload); }
+      catch (e) { console.error('[game] sync error:', e); }
+    });
+
+    const saveBeforeLeave = () => {
+      KV7.rememberSectorPage();
+      persistOnly();
+      KV7.saveScrollPosition();
+    };
+    document.getElementById('nav-link-bag').addEventListener('click', saveBeforeLeave);
+    document.getElementById('nav-link-player').addEventListener('click', saveBeforeLeave);
+    document.getElementById('btn-to-radar').addEventListener('click', () => {
+      document.getElementById('radar-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('radio-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('radio-input');
+      const text = input.value.trim();
+      if (!text) return;
+      runWithStableScroll(() => {
+        input.value = '';
+        if (socketConnected && sendToServer({ type: 'radio', from: player.username, text })) {
+        } else {
+          pushRadio(player.username, text);
+          renderRadio();
+          KV7.broadcastStateChange('game');
+        }
+      }, document.getElementById('radio-form'));
+    });
+
+    let scrollSaveScheduled = false;
+    window.addEventListener('scroll', () => {
+      if (scrollSaveScheduled) return;
+      scrollSaveScheduled = true;
+      requestAnimationFrame(() => { scrollSaveScheduled = false; KV7.saveScrollPosition(); });
+    }, { passive: true });
+    window.addEventListener('pagehide', KV7.saveScrollPosition);
+    window.addEventListener('resize', () => {
+      cachedMapKey = '';
+      if (!radarAnim) drawRadarCanvas(0, 0);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        if (getActiveMove()) updateMoveProgressUI();
+        if (getActiveSearch()) updateSearchProgressUI();
+      }
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        clearFlashMessage();
+        currentLogMsg = DEFAULT_CELL_MSG;
+        document.getElementById('search-log').textContent = DEFAULT_CELL_MSG;
+      }
+    });
+    if ('scrollRestoration' in history) { try { history.scrollRestoration = 'manual'; } catch (_) {} }
+
+    if (!isRedirecting) {
+      try {
+        cell = getCellRecord(x, y);
+        const restoredSearch = (!getActiveMove() && player.hp > 0) ? getValidPendingSearch(x, y) : null;
+        if (restoredSearch && Date.now() >= restoredSearch.endsAt) {
+          player.pendingSearch = null;
+          const { targetCell, leveledSearch } = performSectorLootGeneration(x, y);
+          cell = targetCell;
+          currentLogMsg = `Осмотр завершён: найдено «${targetCell.loot ? targetCell.loot.name : '—'}».` +
+            (targetCell.monster ? ` Замечен враг: ${targetCell.monster.name}!` : '') +
+            (leveledSearch ? ` Поиск повышен до ур. ${player.skills.search}!` : '');
+        } else if (restoredSearch) {
+          player.pendingSearch = restoredSearch;
+        } else {
+          player.pendingSearch = null;
+        }
+        persistOnly();
+        render();
+        restoreScrollPosition();
+        if (getActiveMove()) startMoveTimer();
+        else if (getActiveSearch()) startSearchTimer();
+      } catch (err) {
+        document.getElementById('loc-info').textContent = `Ошибка инициализации: ${err && err.message ? err.message : err}`;
+      }
+    }
+  </script>
+</body>
+</html>
