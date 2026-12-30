@@ -121,7 +121,6 @@
       .replace(/'/g, '&#39;');
   }
 
-  /* Обратная совместимость: nameSafe = escapeHtml */
   const nameSafe = escapeHtml;
 
   /* ---------- Утилиты ---------- */
@@ -192,10 +191,6 @@
     return p;
   }
 
-  /**
-   * Загружает игрока: зарегистрированного (из USERS) или гостя (из GUEST).
-   * Возвращает { player, users, currentUsername, isGuestFallback }
-   */
   function loadPlayer() {
     const currentUsername = readString(KEYS.CURRENT_USER);
     const users = readJson(KEYS.USERS, {});
@@ -218,11 +213,6 @@
     return { player, users, currentUsername, isGuestFallback };
   }
 
-  /**
-   * Сохраняет игрока.
-   * @param {object} ctx — результат loadPlayer()
-   * @param {object} [extra] — { cells } опционально, чтобы сохранить и клетки
-   */
   function savePlayer(ctx, extra) {
     const { player, users, currentUsername, isGuestFallback } = ctx;
     player.lastMsg = CONST.DEFAULT_CELL_MSG;
@@ -304,11 +294,6 @@
     return { x: sx, y: sy, startedAt, endsAt };
   }
 
-  /**
-   * Завершает переход, если он уже назрел. Начисляет XP ориентирования.
-   * Возвращает { moved: boolean, leveledOrient: boolean, x, y }.
-   * Мутирует player (x/y/pendingMove), если moved.
-   */
   function finalizeMoveIfDue(player, now) {
     const pm = player.pendingMove;
     if (!pm || typeof pm !== 'object') return { moved: false, leveledOrient: false, x: player.x, y: player.y };
@@ -436,22 +421,119 @@
     } catch (_) {}
   }
 
-  /* ---------- Синхронизация вкладок (этап 6, задел) ---------- */
+  /* ============================================================
+     СИНХРОНИЗАЦИЯ ВКЛАДОК
+     ============================================================ */
+
+  // Уникальный идентификатор вкладки (чтобы не реагировать на свои же сообщения)
+  const TAB_ID = `tab_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+  // Источник (страница), от которой пришло последнее сообщение
+  let currentSource = 'unknown';
+
+  // BroadcastChannel — основной канал
   const channel = (typeof BroadcastChannel !== 'undefined')
     ? new BroadcastChannel('kvadrat7_sync')
     : null;
 
-  function broadcast(detail) {
-    if (!channel) return;
-    try { channel.postMessage(detail); } catch (_) {}
+  // Подписчики на изменения состояния
+  const stateListeners = new Set();
+
+  // Последняя известная сигнатура состояния (чтобы не рендерить дважды)
+  let lastStateSignature = '';
+
+  function computeStateSignature() {
+    // Сигнатура = хэш от users/guest/cells/radio в localStorage.
+    // Простое сравнение строк — достаточно для нашей задачи.
+    try {
+      const users = primaryStorage ? (primaryStorage.getItem(KEYS.USERS) || '') : '';
+      const guest = primaryStorage ? (primaryStorage.getItem(KEYS.GUEST) || '') : '';
+      const cells = primaryStorage ? (primaryStorage.getItem(KEYS.CELLS) || '') : '';
+      const radio = primaryStorage ? (primaryStorage.getItem(KEYS.RADIO) || '') : '';
+      return `${users.length}:${users.slice(-80)}|${guest.length}:${guest.slice(-80)}|${cells.length}:${cells.slice(-80)}|${radio.length}:${radio.slice(-80)}`;
+    } catch (_) {
+      return '';
+    }
   }
 
-  function onBroadcast(handler) {
-    if (!channel) return () => {};
-    const listener = (e) => handler(e.data);
-    channel.addEventListener('message', listener);
-    return () => channel.removeEventListener('message', listener);
+  /**
+   * Отправляет сигнал «состояние изменилось» другим вкладкам.
+   * @param {string} source — идентификатор страницы: 'game' | 'inventory' | 'player' | ...
+   */
+  function broadcastStateChange(source) {
+    const src = source || 'unknown';
+    currentSource = src;
+    const payload = { type: 'state-changed', source: src, tabId: TAB_ID, ts: Date.now() };
+
+    // 1) BroadcastChannel
+    if (channel) {
+      try { channel.postMessage(payload); } catch (_) {}
+    }
+
+    // 2) Fallback: storage event (если BroadcastChannel недоступен).
+    //    Пишем в специальный ключ — другие вкладки получат storage event.
+    //    Но только если BroadcastChannel нет, иначе будет дубль.
+    if (!channel && primaryStorage) {
+      try {
+        primaryStorage.setItem('kvadrat7_sync_ping', JSON.stringify(payload));
+        primaryStorage.removeItem('kvadrat7_sync_ping');
+      } catch (_) {}
+    }
   }
+
+  /**
+   * Подписка на изменения состояния из других вкладок.
+   * @param {function} handler — вызывается без аргументов (или с payload)
+   * @returns {function} — функция отписки
+   */
+  function onStateChange(handler) {
+    if (typeof handler !== 'function') return () => {};
+    stateListeners.add(handler);
+    return () => stateListeners.delete(handler);
+  }
+
+  function notifyStateListeners(payload) {
+    const sig = computeStateSignature();
+    if (sig === lastStateSignature) return; // состояние не изменилось — не дёргаем
+    lastStateSignature = sig;
+    stateListeners.forEach((fn) => {
+      try { fn(payload); } catch (e) {
+        // Не даём одному слушателю сломать остальных
+        console.error('[KV7 sync] listener error:', e);
+      }
+    });
+  }
+
+  // Подписка на BroadcastChannel
+  if (channel) {
+    channel.addEventListener('message', (e) => {
+      const data = e.data;
+      if (!data || data.type !== 'state-changed') return;
+      if (data.tabId === TAB_ID) return; // своё же сообщение — игнорируем
+      currentSource = data.source || 'unknown';
+      notifyStateListeners(data);
+    });
+  }
+
+  // Fallback: storage event
+  window.addEventListener('storage', (e) => {
+    if (!e.key) return;
+    // Реагируем на изменения игровых ключей или на ping
+    const isGameKey = e.key === KEYS.USERS || e.key === KEYS.GUEST ||
+      e.key === KEYS.CELLS || e.key === KEYS.RADIO ||
+      e.key === 'kvadrat7_sync_ping';
+    if (!isGameKey) return;
+    // Если BroadcastChannel работает — он уже обработал сообщение,
+    // но storage event всё равно прилетит. Проверим: если это ping,
+    // и BroadcastChannel есть — игнорируем (дубль).
+    if (channel && e.key === 'kvadrat7_sync_ping') return;
+    if (channel && e.key !== 'kvadrat7_sync_ping') {
+      // Сообщение от BroadcastChannel уже пришло (или придёт) — не дублируем.
+      // Но если BroadcastChannel по какой-то причине не сработал, storage event — страховка.
+      // Компромисс: обрабатываем, но notifyStateListeners сам отфильтрует по сигнатуре.
+    }
+    notifyStateListeners({ type: 'state-changed', source: 'storage', via: 'storage' });
+  });
 
   /* ---------- Экспорт ---------- */
   global.KV7 = {
@@ -475,6 +557,10 @@
     // flash
     setFlashMessage, consumeFlashMessage, clearFlashMessage,
     // sync
-    broadcast, onBroadcast
+    TAB_ID,
+    broadcastStateChange,
+    onStateChange,
+    computeStateSignature,
+    getCurrentSource: () => currentSource
   };
 })(window);
