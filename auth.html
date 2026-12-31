@@ -109,6 +109,7 @@
       background-size: 100% 100%;
       animation: ashRise 14s linear infinite;
       opacity: 0.7;
+      will-change: transform, opacity;
     }
     @keyframes ashRise {
       0% { transform: translateY(0); opacity: 0; }
@@ -128,67 +129,49 @@
       0% { transform: translateY(0px) translateX(0px); opacity: 0.4; }
       100% { transform: translateY(-8px) translateX(6px); opacity: 0.7; }
     }
+
+    /* === Карточка: без cardBreath, без backdrop-filter, без borderShift === */
     .card {
       position: relative; z-index: 4; width: 100%; max-width: 380px;
-      background: linear-gradient(180deg, rgba(30, 28, 24, 0.92) 0%, rgba(18, 18, 16, 0.86) 100%);
-      backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+      background: linear-gradient(180deg, rgba(30, 28, 24, 0.98) 0%, rgba(18, 18, 16, 0.96) 100%);
       border: 1px solid rgba(227, 192, 114, 0.22);
       border-radius: 16px;
       padding: 28px 24px 26px;
       box-shadow:
         0 30px 80px rgba(0, 0, 0, 0.75),
-        0 0 120px rgba(227, 192, 114, 0.1),
         0 0 40px rgba(227, 192, 114, 0.06),
         inset 0 1px 0 rgba(227, 192, 114, 0.18),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-        inset 0 0 60px rgba(227, 192, 114, 0.05),
-        inset 0 0 120px rgba(0, 0, 0, 0.4);
-      animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), cardBreath 8s ease-in-out 1s infinite;
-      transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+      animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.15s ease-out;
       overflow: hidden;
     }
-    .card.success {
-      animation: successFlash 0.8s ease-out, cardBreath 8s ease-in-out 1s infinite;
+    @keyframes cardIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      60% { opacity: 1; transform: translateY(10px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes successFlash {
-      0% {
-        box-shadow:
-          0 0 0 0 rgba(143,214,151,0.6),
-          0 30px 80px rgba(0, 0, 0, 0.75),
-          0 0 120px rgba(143,214,151,0.4),
-          inset 0 1px 0 rgba(227, 192, 114, 0.18),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.4);
-      }
-      100% {
-        box-shadow:
-          0 0 0 40px rgba(143,214,151,0),
-          0 30px 80px rgba(0, 0, 0, 0.75),
-          0 0 120px rgba(227, 192, 114, 0.1),
-          inset 0 1px 0 rgba(227, 192, 114, 0.18),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.4);
-      }
+    .card-glow {
+      position: absolute; inset: -20px;
+      border-radius: 30px;
+      background: radial-gradient(circle, rgba(227,192,114,0.22), transparent 60%);
+      filter: blur(20px);
+      opacity: 0.6;
+      animation: glowBreath 8s ease-in-out infinite;
+      pointer-events: none;
+      z-index: -1;
+      will-change: opacity;
     }
-    @keyframes cardBreath {
-      0%, 100% {
-        box-shadow:
-          0 30px 80px rgba(0, 0, 0, 0.75),
-          0 0 120px rgba(227, 192, 114, 0.1),
-          0 0 40px rgba(227, 192, 114, 0.06),
-          inset 0 1px 0 rgba(227, 192, 114, 0.18),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-          inset 0 0 60px rgba(227, 192, 114, 0.05),
-          inset 0 0 120px rgba(0, 0, 0, 0.4);
-      }
-      50% {
-        box-shadow:
-          0 30px 80px rgba(0, 0, 0, 0.75),
-          0 0 140px rgba(227, 192, 114, 0.16),
-          0 0 50px rgba(227, 192, 114, 0.1),
-          inset 0 1px 0 rgba(227, 192, 114, 0.24),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-          inset 0 0 60px rgba(227, 192, 114, 0.08),
-          inset 0 0 120px rgba(0, 0, 0, 0.4);
-      }
+    @keyframes glowBreath {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 0.9; }
+    }
+    .card.success .card-glow {
+      animation: glowSuccess 0.8s ease-out, glowBreath 8s ease-in-out 1s infinite;
+    }
+    @keyframes glowSuccess {
+      0% { opacity: 1; background: radial-gradient(circle, rgba(143,214,151,0.6), transparent 60%); }
+      100% { opacity: 0.6; background: radial-gradient(circle, rgba(227,192,114,0.22), transparent 60%); }
     }
     .card::before {
       content: "";
@@ -201,8 +184,6 @@
         rgba(227, 192, 114, 0.05) 50%,
         rgba(227, 192, 114, 0.1) 75%,
         rgba(245, 221, 150, 0.7) 100%);
-      background-size: 200% 200%;
-      animation: borderShift 10s ease-in-out infinite;
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -212,10 +193,6 @@
     @supports not (mask-composite: exclude) {
       .card::before,
       .card-perimeter { display: none; }
-    }
-    @keyframes borderShift {
-      0%, 100% { background-position: 0% 0%; }
-      50% { background-position: 100% 100%; }
     }
     .card::after {
       content: "";
@@ -230,11 +207,6 @@
     @keyframes lineIn {
       from { transform: scaleX(0); opacity: 0; }
       to { transform: scaleX(1); opacity: 0.9; }
-    }
-    @keyframes cardIn {
-      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
-      60% { opacity: 1; transform: translateY(10px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .card-perimeter {
       position: absolute; inset: -2px;
@@ -257,34 +229,35 @@
       padding: 2px;
       animation: perimeterSpin 8s linear infinite;
       opacity: 0.75;
+      will-change: transform;
     }
     @keyframes perimeterSpin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
     .card-scan {
-      position: absolute; left: 0; right: 0; height: 2px;
+      position: absolute; left: 0; right: 0; top: 0; height: 2px;
       background: linear-gradient(90deg, transparent, rgba(227,192,114,0.5), transparent);
-      filter: blur(1px);
       pointer-events: none;
       z-index: 2;
       animation: scanMove 6s linear infinite;
       opacity: 0.6;
+      will-change: transform, opacity;
     }
     @keyframes scanMove {
-      0% { top: -2px; opacity: 0; }
+      0% { transform: translateY(-2px); opacity: 0; }
       10% { opacity: 0.6; }
       90% { opacity: 0.6; }
-      100% { top: 100%; opacity: 0; }
+      100% { transform: translateY(620px); opacity: 0; }
     }
+    /* card-noise: без mix-blend-mode, просто лёгкий шум */
     .card-noise {
       position: absolute; inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      opacity: 0.04;
+      opacity: 0.03;
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
       z-index: 1;
-      mix-blend-mode: overlay;
     }
     .shine {
       position: absolute; inset: 0;
@@ -340,6 +313,7 @@
       pointer-events: none;
       z-index: -1;
       animation: logoGlowShift 8s ease-in-out infinite;
+      will-change: background-position;
     }
     @keyframes logoGlowShift {
       0%, 100% { background-position: 0% 50%; }
@@ -363,6 +337,7 @@
         0 4px 8px rgba(0, 0, 0, 0.55);
       margin-bottom: 6px;
       animation: logoShift 8s ease-in-out infinite;
+      will-change: background-position;
     }
     .logo-title::after {
       content: attr(data-text);
@@ -388,6 +363,7 @@
       background-size: 200% 100%;
       animation: dividerShift 6s ease-in-out infinite;
       overflow: visible;
+      will-change: background-position;
     }
     .logo-divider::after {
       content: "";
@@ -452,11 +428,7 @@
         inset 0 -2px 6px rgba(120, 90, 40, 0.35);
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
       z-index: 0;
-      animation: tabPulse 3s ease-in-out infinite;
-    }
-    @keyframes tabPulse {
-      0%, 100% { box-shadow: 0 4px 16px rgba(227, 192, 114, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 6px rgba(120, 90, 40, 0.35); }
-      50% { box-shadow: 0 4px 22px rgba(227, 192, 114, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 6px rgba(120, 90, 40, 0.4); }
+      will-change: transform;
     }
     .tab {
       position: relative; z-index: 1;
@@ -504,14 +476,13 @@
       width: 18px; height: 18px; opacity: 0.55; pointer-events: none; color: var(--gold);
       transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
     }
+    /* Поля: без backdrop-filter, простой градиент */
     .field input {
       width: 100%; height: 48px;
       background: linear-gradient(180deg, rgba(20,20,18,0.95), rgba(12,12,10,0.95));
       border: 1px solid var(--border); border-radius: 10px;
       color: var(--text); font-size: 16px; padding: 0 14px 0 42px;
       outline: none;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.06),
         inset 0 -1px 0 rgba(0, 0, 0, 0.25);
@@ -753,7 +724,6 @@
     .hint a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; font-style: normal; transition: color 0.18s ease, transform 0.15s ease; display: inline-block; }
     .hint a:hover { color: var(--gold-hi); transform: translateY(-1px); }
 
-    /* === Новые фичи === */
     .remember {
       display: flex; align-items: center; gap: 8px;
       margin-top: 12px; margin-left: -8px; padding: 6px 8px;
@@ -950,6 +920,7 @@
       animation: shieldSpin 3s linear infinite;
       -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%);
       mask: radial-gradient(circle, transparent 60%, #000 62%);
+      will-change: transform;
     }
     .twofa-shield::after {
       content: "";
@@ -1010,10 +981,9 @@
       transition: transform 1s linear;
     }
 
-    /* Автономные анимации для тач-устройств (если гироскоп недоступен) */
     @media (hover: none) {
       .card {
-        animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), cardFloat 7s ease-in-out 0.6s infinite, cardBreath 8s ease-in-out 1s infinite;
+        animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), cardFloat 7s ease-in-out 0.6s infinite;
       }
       @keyframes cardFloat {
         0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
@@ -1068,13 +1038,14 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
       }
-      .card, .card::after, .card::before, .card-perimeter, .card-scan, .card-noise, .corner, .logo::before, .logo-title, .logo-divider, .logo-divider::after, .logo-diamond, .twofa, .twofa-shield::before, .twofa-shield::after, .remember input[type="checkbox"]:checked, .remember input[type="checkbox"]:checked::after, .captcha-q.flash, .captcha-refresh, .tab.active::after, .tab-indicator, .tabs::before, .twofa-title strong, .oauth-icon svg, .msg.err svg, .msg.ok svg, .field input:focus, .bg-ash { animation: none; }
+      .card, .card::after, .card::before, .card-perimeter, .card-scan, .card-noise, .card-glow, .corner, .logo::before, .logo-title, .logo-divider, .logo-divider::after, .logo-diamond, .twofa, .twofa-shield::before, .twofa-shield::after, .remember input[type="checkbox"]:checked, .remember input[type="checkbox"]:checked::after, .captcha-q.flash, .captcha-refresh, .tab.active::after, .tab-indicator, .tabs::before, .twofa-title strong, .oauth-icon svg, .msg.err svg, .msg.ok svg, .field input:focus, .bg-ash { animation: none; }
       .bg-scene { animation: none; }
       .bg-dust, .bg-dust-2, .bg-dust-3, .bg-ash { animation: none !important; }
       .tab, .submit, .field input, .toggle-pass, .msg, .forgot, .strength .seg, .strength, .input-icon, .card, .shine, .oauth-btn, .oauth-icon, .remember input, .remember, .twofa-resend, .twofa-back, .captcha-q, .hint a, .resend-progress span, .tab-indicator { transition: none; }
       .msg.err, .msg.ok { animation: none; }
       .submit::after, .submit::before { display: none; }
       .card { transform: none !important; animation: none !important; }
+      .card.success .card-glow { animation: none !important; }
       .field input:focus { transform: none; }
       .field input:hover { transform: none; }
       .tab:hover, .tab:active, .tab.active:hover, .tab.active:active { transform: none; }
@@ -1094,11 +1065,7 @@
       .shine { display: none !important; }
       .card-scan { display: none !important; }
       .card-noise { display: none !important; }
-      .card.success { animation: none !important; }
-    }
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .card { background: rgba(22, 22, 20, 0.98); }
-      .field input { background: rgba(14, 14, 12, 0.98); }
+      .card-glow { display: none !important; }
     }
     @media (max-width: 360px) {
       .card { padding: 24px 18px 22px; }
@@ -1121,7 +1088,6 @@
       display: flex; align-items: center; justify-content: center;
       background: rgba(8, 8, 8, 0.85);
       color: var(--muted); font-size: 13px;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       opacity: 0; pointer-events: none;
       transition: opacity 0.2s ease;
     }
@@ -1156,6 +1122,7 @@
   </div>
 
   <div class="card" id="card">
+    <span class="card-glow" aria-hidden="true"></span>
     <span class="card-perimeter" aria-hidden="true"></span>
     <span class="card-scan" aria-hidden="true"></span>
     <span class="card-noise" aria-hidden="true"></span>
@@ -1402,6 +1369,14 @@
     }
     const RETURN_TO = getReturnTo();
 
+    // === После окончания cardIn — фиксируем animation: none, чтобы tilt не перезапускал ===
+    card.addEventListener('animationend', function onCardIn(e) {
+      if (e.animationName === 'cardIn') {
+        card.style.animation = 'none';
+        card.removeEventListener('animationend', onCardIn);
+      }
+    });
+
     // === Hover-устройства: мышь ===
     if (!reduceMotion && canHover) {
       let cardRect = null;
@@ -1458,7 +1433,6 @@
     if (!reduceMotion && !canHover) {
       let touchRect = null;
       let gyroEnabled = false;
-      let savedAnimation = null;
       let gyroAttempts = 0;
       let gyroFallbackTimer = null;
       const MAX_GYRO_ATTEMPTS = 3;
@@ -1473,8 +1447,6 @@
         if (isInteractive(e.target)) return;
         touchRect = card.getBoundingClientRect();
         card.classList.add('touch-active');
-        savedAnimation = card.style.animation;
-        card.style.animation = 'none';
         const t = e.touches[0];
         const x = (t.clientX - touchRect.left) / touchRect.width - 0.5;
         const y = (t.clientY - touchRect.top) / touchRect.height - 0.5;
@@ -1509,8 +1481,6 @@
         touchRect = null;
         card.classList.remove('touch-active');
         card.style.transform = '';
-        card.style.animation = savedAnimation || '';
-        savedAnimation = null;
         if (shine) {
           shine.style.removeProperty('--mx');
           shine.style.removeProperty('--my');
@@ -1524,7 +1494,6 @@
         gyroEnabled = true;
         gyroAttempts++;
         card.classList.add('gyro-active');
-        card.style.animation = 'none';
         let gyroRaf = null;
         let lastGyroAt = 0;
 
@@ -1560,7 +1529,6 @@
           if (Date.now() - lastGyroAt > 3000) {
             gyroEnabled = false;
             card.classList.remove('gyro-active');
-            card.style.animation = '';
             card.style.transform = '';
             if (shine) {
               shine.style.removeProperty('--mx');
@@ -1636,7 +1604,7 @@
       }
     } catch (_) {}
 
-    // === Капча (серверная с fallback) ===
+    // === Капча ===
     function randomInt(max) {
       if (window.crypto && window.crypto.getRandomValues) {
         const arr = new Uint32Array(1);
@@ -1878,7 +1846,6 @@
       setMsg('Восстановление пароля пока недоступно.', false);
     });
 
-    // === OAuth ===
     function goOAuth(provider) {
       const next = encodeURIComponent(RETURN_TO);
       window.location.href = `/api/oauth/${provider}?next=${next}`;
@@ -1886,7 +1853,6 @@
     oauthGoogle.addEventListener('click', () => goOAuth('google'));
     oauthGithub.addEventListener('click', () => goOAuth('github'));
 
-    // === 2FA ===
     function resetResendButton() {
       twofaResend.disabled = false;
       twofaResend.textContent = 'Отправить код повторно';
@@ -2021,7 +1987,6 @@
       }
     });
 
-    // === Offline/online ===
     let offlineNoticeShown = false;
     function setOfflineState(isOffline) {
       if (isOffline) {
