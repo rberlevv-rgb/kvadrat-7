@@ -31,21 +31,18 @@
       position: relative;
       background-color: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       font-size: 14px;
       line-height: 1.45;
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 12px 10px calc(188px + env(safe-area-inset-bottom, 0px));
+      padding: 12px 10px calc(var(--nav-h, 188px) + 16px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
     }
 
     .bg-scene {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
         radial-gradient(circle at 18% 12%, rgba(217, 184, 108, 0.14) 0%, transparent 42%),
         radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.16) 0%, transparent 46%),
@@ -53,10 +50,7 @@
     }
 
     .bg-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background-image:
         linear-gradient(rgba(217, 184, 108, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(217, 184, 108, 0.045) 1px, transparent 1px);
@@ -66,10 +60,7 @@
     }
 
     .bg-dust {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background-image:
         radial-gradient(1.5px 1.5px at 15% 25%, rgba(217, 184, 108, 0.45), transparent),
         radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
@@ -85,12 +76,7 @@
       100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
     }
 
-    .wrap {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      max-width: 440px;
-    }
+    .wrap { position: relative; z-index: 3; width: 100%; max-width: 440px; }
 
     fieldset.box {
       background: var(--card);
@@ -103,73 +89,39 @@
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
 
-    fieldset.box legend {
-      color: var(--gold);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 0 6px;
-    }
+    fieldset.box legend { color: var(--gold); font-size: 14px; font-weight: 600; padding: 0 6px; }
 
-    .meta {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 
     .search-track {
-      width: 100%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 2px;
-      overflow: hidden;
-      margin-top: 6px;
+      width: 100%; height: 3px; background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px; overflow: hidden; margin-top: 6px;
     }
 
-    .search-fill {
-      width: 0%;
-      height: 100%;
-      background: var(--gold);
-    }
+    .search-fill { width: 0%; height: 100%; background: var(--gold); }
 
     .log {
-      font-size: 13px;
-      color: var(--text);
-      background: var(--panel);
-      border-left: 3px solid var(--gold);
-      padding: 8px 10px;
-      border-radius: 4px;
+      font-size: 13px; color: var(--text); background: var(--panel);
+      border-left: 3px solid var(--gold); padding: 8px 10px; border-radius: 4px;
       margin-top: 8px;
     }
 
     .log b { color: var(--gold); font-variant-numeric: tabular-nums; }
 
     .entity {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 10px;
-      margin-top: 8px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 5px; padding: 10px; margin-top: 8px;
     }
 
     .entity-title { font-weight: 600; margin-bottom: 6px; }
 
     .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--dark-btn);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      margin-top: 6px;
-      font-variant-numeric: tabular-nums;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; min-height: 40px; padding: 8px 12px;
+      border-radius: 5px; border: 1px solid var(--border);
+      background: var(--dark-btn); color: var(--text);
+      font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer;
+      margin-top: 6px; font-variant-numeric: tabular-nums;
       transition: background 0.14s ease, transform 0.08s ease, border-color 0.14s ease;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -179,47 +131,19 @@
     .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-gold {
-      background: var(--gold-btn);
-      border-color: #edd087;
-      color: #141410;
-    }
+    .btn-gold { background: var(--gold-btn); border-color: #edd087; color: #141410; }
     .btn-gold:hover { background: var(--gold-btn-hover); }
-
-    .btn-danger {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
-    }
-
-    .btn-loot {
-      background: var(--loot-bg);
-      border-color: var(--loot-border);
-      color: var(--loot-text);
-    }
-
-    .btn-sm {
-      width: auto;
-      min-height: 30px;
-      padding: 4px 9px;
-      margin-top: 0;
-      font-size: 11px;
-      flex-shrink: 0;
-    }
+    .btn-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .btn-loot { background: var(--loot-bg); border-color: var(--loot-border); color: var(--loot-text); }
+    .btn-sm { width: auto; min-height: 30px; padding: 4px 9px; margin-top: 0; font-size: 11px; flex-shrink: 0; }
 
     .radar-caption {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 12px; color: var(--muted); margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
     }
 
     .radar-frame {
-      position: relative;
-      border-radius: 8px;
-      overflow: hidden;
+      position: relative; border-radius: 8px; overflow: hidden;
       border: 1px solid rgba(217, 184, 108, 0.45);
       background-color: transparent;
       box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -227,80 +151,42 @@
     }
 
     .radar-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 0;
-      pointer-events: none;
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; z-index: 0; pointer-events: none;
     }
 
     .radar-frame::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
+      content: ""; position: absolute; inset: 0; pointer-events: none;
       background: radial-gradient(circle at center, transparent 60%, rgba(7, 7, 6, 0.25) 100%);
       z-index: 1;
     }
 
     .minimap {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+      position: relative; z-index: 2; display: grid;
+      grid-template-columns: repeat(5, 1fr); gap: 4px;
     }
 
     .mcell {
-      aspect-ratio: 1;
-      background: transparent;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff2c6;
+      aspect-ratio: 1; background: transparent; border: none;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: #fff2c6;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98), 0 0 6px rgba(0, 0, 0, 0.95);
-      user-select: none;
-      pointer-events: none;
-      position: relative;
+      user-select: none; pointer-events: none; position: relative;
     }
 
-    .mcell.adj,
-    .mcell.locked {
-      background: transparent;
-      border: none;
-    }
-
-    .mcell.oob {
-      background: transparent;
-      border: none;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .mcell.active {
-      background: transparent;
-      border: none;
-      color: #fff2c6;
-    }
+    .mcell.adj, .mcell.locked { background: transparent; border: none; }
+    .mcell.oob { background: transparent; border: none; visibility: hidden; pointer-events: none; }
+    .mcell.active { background: transparent; border: none; color: #fff2c6; }
 
     .stalker-icon {
-      width: 64%;
-      height: 64%;
-      display: block;
+      width: 64%; height: 64%; display: block;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 6px rgba(217, 184, 108, 0.45));
       pointer-events: none;
     }
 
     .mcell.moving-to {
       background: radial-gradient(circle, rgba(217, 184, 108, 0.28) 0%, transparent 62%);
-      border: none;
-      color: #fff2c6;
-      font-size: 14px;
+      border: none; color: #fff2c6; font-size: 14px;
       animation: pulseTarget 0.85s ease-in-out infinite alternate;
     }
 
@@ -310,15 +196,11 @@
     }
 
     .other-dot {
-      position: absolute;
-      width: 22%;
-      height: 22%;
-      border-radius: 50%;
+      position: absolute; width: 22%; height: 22%; border-radius: 50%;
       background: #6ad47b;
       box-shadow: 0 0 6px rgba(106, 212, 123, 0.9), 0 0 2px rgba(0, 0, 0, 0.8);
       border: 1px solid rgba(0, 0, 0, 0.55);
-      pointer-events: none;
-      z-index: 3;
+      pointer-events: none; z-index: 3;
     }
 
     .other-dot.self {
@@ -327,20 +209,11 @@
     }
 
     .other-name {
-      position: absolute;
-      bottom: 2px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 8px;
-      font-weight: 700;
-      color: #fff2c6;
+      position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      font-size: 8px; font-weight: 700; color: #fff2c6;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98);
-      white-space: nowrap;
-      max-width: 90%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-      z-index: 4;
+      white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+      pointer-events: none; z-index: 4;
     }
 
     .fixed-nav {
@@ -361,27 +234,15 @@
     }
 
     .fixed-nav-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      padding: 0 2px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; font-size: 11px; color: var(--muted);
+      margin-bottom: 6px; padding: 0 2px;
     }
 
-    .nav-signal {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
+    .nav-signal { display: flex; align-items: center; gap: 6px; min-width: 0; }
 
     .nav-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
+      width: 7px; height: 7px; border-radius: 50%;
       background: #6ad47b;
       box-shadow: 0 0 6px rgba(106, 212, 123, 0.75);
       flex-shrink: 0;
@@ -398,30 +259,21 @@
       box-shadow: 0 0 8px rgba(226, 100, 94, 0.85);
     }
 
-    @keyframes pulseDot {
-      0% { opacity: 0.45; }
-      100% { opacity: 1; }
-    }
+    @keyframes pulseDot { 0% { opacity: 0.45; } 100% { opacity: 1; } }
 
     #nav-status {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       font-variant-numeric: tabular-nums;
     }
 
     .fixed-nav-meta b { color: var(--gold); }
 
     .nav-hp-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: #a8e4b0;
+      font-size: 11px; font-weight: 700; color: #a8e4b0;
       background: rgba(31, 56, 36, 0.65);
       border: 1px solid rgba(71, 120, 80, 0.55);
-      border-radius: 999px;
-      padding: 2px 8px;
-      white-space: nowrap;
-      flex-shrink: 0;
+      border-radius: 999px; padding: 2px 8px;
+      white-space: nowrap; flex-shrink: 0;
       font-variant-numeric: tabular-nums;
     }
 
@@ -432,35 +284,21 @@
     }
 
     .travel-track {
-      width: 100%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 2px;
-      overflow: hidden;
-      margin-bottom: 7px;
+      width: 100%; height: 3px; background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px; overflow: hidden; margin-bottom: 7px;
     }
 
     .travel-fill {
-      width: 0%;
-      height: 100%;
+      width: 0%; height: 100%;
       background: linear-gradient(90deg, #b89448, #f2d58b);
       box-shadow: 0 0 8px rgba(217, 184, 108, 0.6);
     }
 
-    .nav-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
+    .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
     .fixed-nav .btn {
-      margin-top: 0;
-      min-height: 38px;
-      padding: 5px 6px;
-      font-size: 12px;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      border-radius: 7px;
+      margin-top: 0; min-height: 38px; padding: 5px 6px; font-size: 12px;
+      white-space: nowrap; font-variant-numeric: tabular-nums; border-radius: 7px;
     }
 
     .fixed-nav .btn-dir {
@@ -478,17 +316,14 @@
       border-radius: 999px;
       background: radial-gradient(circle at 50% 35%, rgba(72, 64, 44, 0.96), rgba(26, 26, 22, 0.98));
       border-color: rgba(217, 184, 108, 0.5);
-      color: var(--gold);
-      font-size: 16px;
+      color: var(--gold); font-size: 16px;
       box-shadow: inset 0 1px 0 rgba(255, 240, 195, 0.14), 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
     .fixed-nav .btn-util {
       background: rgba(22, 22, 19, 0.92);
       border-color: rgba(255, 255, 255, 0.12);
-      color: #d0d0c6;
-      font-size: 11px;
-      font-weight: 600;
+      color: #d0d0c6; font-size: 11px; font-weight: 600;
     }
 
     .fixed-nav .btn-util:hover:not(:disabled) {
@@ -502,14 +337,9 @@
     }
 
     .radio-log {
-      max-height: 120px;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 8px;
-      font-size: 12px;
-      margin-bottom: 8px;
+      max-height: 120px; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 5px; padding: 8px; font-size: 12px; margin-bottom: 8px;
     }
 
     .radio-line { margin-bottom: 4px; color: #d5d5cc; }
@@ -518,20 +348,18 @@
     .radio-form { display: flex; gap: 6px; }
 
     .radio-form input {
-      flex: 1;
-      height: 36px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      color: var(--text);
-      padding: 0 10px;
-      font-size: 13px;
-      outline: none;
+      flex: 1; height: 36px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 5px;
+      color: var(--text); padding: 0 10px; font-size: 13px; outline: none;
     }
 
     .radio-form input:focus { border-color: var(--gold); }
 
     .muted { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    #mobtop-counter {
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -561,7 +389,7 @@
       </div>
       <div class="radar-frame" id="radar-frame">
         <canvas class="radar-canvas" id="radar-canvas" aria-hidden="true"></canvas>
-        <div class="minimap" id="minimap"></div>
+        <div class="minimap" id="minimap" role="img" aria-label="Мини-карта 5×5"></div>
       </div>
     </fieldset>
 
@@ -575,7 +403,7 @@
     </fieldset>
   </div>
 
-  <div class="fixed-nav" aria-label="Панель управления игроком">
+  <div class="fixed-nav" role="toolbar" aria-label="Панель управления игроком">
     <div class="fixed-nav-meta">
       <div class="nav-signal">
         <span class="nav-dot" id="nav-dot"></span>
@@ -587,15 +415,18 @@
       <div class="travel-fill" id="travel-fill"></div>
     </div>
     <div class="nav-grid">
-      <button type="button" class="btn btn-util btn-util-search" id="nav-btn-search">🔍 Осмотр</button>
-      <button type="button" class="btn btn-dir" id="btn-n">▲ С</button>
-      <button type="button" class="btn btn-util" id="btn-to-radar">🎯 Радар</button>
-      <button type="button" class="btn btn-dir" id="btn-w">◀ З</button>
-      <button type="button" class="btn btn-core" id="btn-stay" title="Обновить сектор">↻</button>
-      <button type="button" class="btn btn-dir" id="btn-e">▶ В</button>
-      <a href="inventory.html" class="btn btn-util" id="nav-link-bag" title="Открыть рюкзак">🎒 Рюкзак</a>
-      <button type="button" class="btn btn-dir" id="btn-s">▼ Ю</button>
-      <a href="player.html" class="btn btn-util" id="nav-link-player" title="Открыть профиль игрока">👤 Профиль</a>
+      <button type="button" class="btn btn-util btn-util-search" id="nav-btn-search" aria-label="Осмотреть сектор">🔍 Осмотр</button>
+      <button type="button" class="btn btn-dir" id="btn-n" aria-label="Север">▲ С</button>
+      <button type="button" class="btn btn-util" id="btn-to-radar" aria-label="Показать радар">🎯 Радар</button>
+      <button type="button" class="btn btn-dir" id="btn-w" aria-label="Запад">◀ З</button>
+      <button type="button" class="btn btn-core" id="btn-stay" title="Обновить сектор" aria-label="Обновить сектор">↻</button>
+      <button type="button" class="btn btn-dir" id="btn-e" aria-label="Восток">▶ В</button>
+      <a href="inventory.html" class="btn btn-util" id="nav-link-bag" title="Открыть рюкзак" aria-label="Рюкзак">🎒 Рюкзак</a>
+      <button type="button" class="btn btn-dir" id="btn-s" aria-label="Юг">▼ Ю</button>
+      <a href="player.html" class="btn btn-util" id="nav-link-player" title="Открыть профиль игрока" aria-label="Профиль">👤 Профиль</a>
+    </div>
+    <div class="nav-grid" style="margin-top:6px;grid-template-columns:1fr;">
+      <button type="button" class="btn btn-util" id="btn-logout" title="Выйти из аккаунта" aria-label="Выйти из аккаунта">⏻ Выход</button>
     </div>
   </div>
 
@@ -656,44 +487,7 @@
     let render = () => {};
     let getCellRecord = () => null;
 
-    (async function checkAuth() {
-      const me = await KV7.apiMe();
-      if (me === null) {
-        window.location.replace('auth.html');
-        return;
-      }
-      if (me === undefined) {
-        currentLogMsg = 'Нет связи с сервером — играем локально.';
-        return;
-      }
-      window.__KV7_AUTH_USER = me;
-      const serverPlayer = await KV7.apiGetPlayer();
-      if (serverPlayer && typeof serverPlayer === 'object') {
-        const usersMap = KV7.readJson(KV7.KEYS.USERS, {});
-        usersMap[me.displayName] = serverPlayer;
-        KV7.writeJson(KV7.KEYS.USERS, usersMap);
-        KV7.writeString(KV7.KEYS.CURRENT_USER, me.displayName);
-        const fresh = KV7.loadPlayer();
-        if (typeof ctx !== 'undefined' && ctx && ctx.player) {
-          Object.assign(ctx.player, fresh.player);
-          ctx.users = fresh.users;
-          ctx.isGuestFallback = fresh.isGuestFallback;
-          ctx.currentUsername = fresh.currentUsername;
-          player = ctx.player;
-        }
-        if (typeof player !== 'undefined' && player) {
-          x = player.x;
-          y = player.y;
-          if (typeof cell !== 'undefined' && typeof getCellRecord === 'function') {
-            try { cell = getCellRecord(x, y); } catch (_) {}
-          }
-          if (typeof render === 'function') {
-            try { render(); } catch (_) {}
-          }
-        }
-      }
-    })();
-
+    /* === WebSocket === */
     const SERVER_URL = window.KV7_WS_URL ||
       ((window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host);
 
@@ -795,6 +589,15 @@
     const highwayY = (px) => Math.max(1, Math.min(MAP_SIZE - 2, Math.round(2 + (px - 3) * 0.35 + Math.sin(px / 7) * 2)));
     const tractX = (py) => Math.max(1, Math.min(MAP_SIZE - 2, Math.round(2 + (py - 3) * 0.28 + Math.cos(py / 8) * 2)));
     const railY = (px) => Math.max(0, Math.min(MAP_SIZE - 1, Math.round(20 + Math.sin(px / 11) * 3)));
+
+    let sectorCache = new Map();
+    function clearSectorCache() { sectorCache = new Map(); }
+    function getSectorCached(mx, my) {
+      const k = mx + ',' + my;
+      let v = sectorCache.get(k);
+      if (v === undefined) { v = getSectorInfo(mx, my); sectorCache.set(k, v); }
+      return v;
+    }
 
     function getRegionAtFloat(wx, wy) {
       if (wx <= 3.6 && wy <= 3.6) {
@@ -973,7 +776,7 @@
       const cx = tx + tw * 0.5, cy = ty + th * 0.5;
       const isConnected = (nx, ny) => {
         if (nx < 0 || ny < 0 || nx >= MAP_SIZE || ny >= MAP_SIZE) return false;
-        const info = getSectorInfo(nx, ny);
+        const info = getSectorCached(nx, ny);
         return info.name === roadName || info.group === 'road' || info.group === 'base';
       };
       const n = isConnected(mx, my - 1), s = isConnected(mx, my + 1);
@@ -1189,7 +992,7 @@
     let lastDrawnY = null;
 
     function ensureMapBuffer(stepX, stepY, dpr) {
-      const key = `${x},${y},${stepX.toFixed(2)},${stepY.toFixed(2)},${dpr}`;
+      const key = `${x},${y},${MAP_SIZE},${RADAR_RADIUS},${stepX.toFixed(2)},${stepY.toFixed(2)},${dpr}`;
       if (cachedMapKey === key) return;
       cachedMapKey = key;
       const bufW = Math.max(1, Math.round(9 * stepX));
@@ -1209,6 +1012,7 @@
         cctx.save(); cctx.globalCompositeOperation = 'overlay'; cctx.globalAlpha = 0.28;
         cctx.fillStyle = pat; cctx.fillRect(0, 0, bufW, bufH); cctx.restore();
       }
+      clearSectorCache();
       for (let dy = -2; dy <= 6; dy++) {
         for (let dx = -2; dx <= 6; dx++) {
           const mx = x + (dx - RADAR_RADIUS);
@@ -1216,20 +1020,15 @@
           if (mx < 0 || my < 0 || mx >= MAP_SIZE || my >= MAP_SIZE) continue;
           const tx = (dx + 2) * stepX;
           const ty = (dy + 2) * stepY;
-          const sector = getSectorInfo(mx, my);
+          const sector = getSectorCached(mx, my);
           drawRealisticCellDetails(cctx, mx, my, tx, ty, stepX, stepY, sector);
         }
       }
     }
 
-    function drawRadarCanvas(offsetX = 0, offsetY = 0) {
-      const frame = document.getElementById('radar-frame');
-      const minimap = document.getElementById('minimap');
+    function drawRadarCanvasWithRects(frameRect, mapRect, offsetX, offsetY) {
       const canvas = document.getElementById('radar-canvas');
-      if (!frame || !minimap || !canvas) return;
-      const frameRect = frame.getBoundingClientRect();
-      const mapRect = minimap.getBoundingClientRect();
-      if (frameRect.width <= 0 || mapRect.width <= 0) return;
+      if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = Math.max(1, Math.round(frameRect.width));
       const ch = Math.max(1, Math.round(frameRect.height));
@@ -1264,8 +1063,24 @@
       );
     }
 
+    function drawRadarCanvas(offsetX = 0, offsetY = 0) {
+      const frame = document.getElementById('radar-frame');
+      const minimap = document.getElementById('minimap');
+      if (!frame || !minimap) return;
+      const frameRect = frame.getBoundingClientRect();
+      const mapRect = minimap.getBoundingClientRect();
+      if (frameRect.width <= 0 || mapRect.width <= 0) return;
+      drawRadarCanvasWithRects(frameRect, mapRect, offsetX, offsetY);
+    }
+
     function triggerRadarGlide(fromDx, fromDy) {
       if (radarAnimRaf !== null) { cancelAnimationFrame(radarAnimRaf); radarAnimRaf = null; }
+      const frame = document.getElementById('radar-frame');
+      const minimap = document.getElementById('minimap');
+      if (!frame || !minimap) { drawRadarCanvas(0, 0); return; }
+      const frameRect = frame.getBoundingClientRect();
+      const mapRect = minimap.getBoundingClientRect();
+      if (frameRect.width <= 0 || mapRect.width <= 0) { drawRadarCanvas(0, 0); return; }
       radarAnim = { fromDx, fromDy, start: performance.now(), duration: 260 };
       const stepFrame = (now) => {
         if (!radarAnim) return;
@@ -1273,9 +1088,9 @@
         const ease = 1 - Math.pow(1 - p, 3);
         const curOffX = radarAnim.fromDx * (1 - ease);
         const curOffY = radarAnim.fromDy * (1 - ease);
-        drawRadarCanvas(curOffX, curOffY);
+        drawRadarCanvasWithRects(frameRect, mapRect, curOffX, curOffY);
         if (p < 1) radarAnimRaf = requestAnimationFrame(stepFrame);
-        else { radarAnim = null; radarAnimRaf = null; drawRadarCanvas(0, 0); }
+        else { radarAnim = null; radarAnimRaf = null; drawRadarCanvasWithRects(frameRect, mapRect, 0, 0); }
       };
       radarAnimRaf = requestAnimationFrame(stepFrame);
     }
@@ -1442,6 +1257,7 @@
       if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
     }
 
+    /* === Прогресс перехода: textContent для секунд === */
     function updateMoveProgressUI() {
       const pm = getActiveMove();
       const ps = getActiveSearch();
@@ -1463,7 +1279,15 @@
       const logSecEl = document.getElementById('travel-log-sec');
       if (logSecEl) logSecEl.textContent = leftSec;
       if (statusEl) {
-        statusEl.innerHTML = `Переход → <b>[${pm.toX}, ${pm.toY}] (<span id="nav-move-sec">${leftSec}</span> с)</b>`;
+        let moveTo = document.getElementById('nav-move-to');
+        let moveSec = document.getElementById('nav-move-sec');
+        if (!moveTo || !moveSec) {
+          statusEl.innerHTML = 'Переход → <b>[<span id="nav-move-to"></span>] (<span id="nav-move-sec"></span> с)</b>';
+          moveTo = document.getElementById('nav-move-to');
+          moveSec = document.getElementById('nav-move-sec');
+        }
+        if (moveTo) moveTo.textContent = `[${pm.toX}, ${pm.toY}]`;
+        if (moveSec) moveSec.textContent = leftSec;
       }
       if (leftMs <= 0) {
         completePendingMove();
@@ -1471,35 +1295,48 @@
       }
     }
 
+    /* [FIX] startMoveTimer: не перезапускаем setInterval, если он уже идёт */
     function startMoveTimer() {
-      clearMoveTimer();
       const pm = getActiveMove();
-      if (!pm) return;
-      if (Date.now() >= pm.endsAt) { completePendingMove(); return; }
+      if (!pm) { clearMoveTimer(); return; }
+      if (Date.now() >= pm.endsAt) { clearMoveTimer(); completePendingMove(); return; }
+
+      if (moveTimerId !== null) {
+        updateMoveProgressUI();
+        return;
+      }
       updateMoveProgressUI();
       if (!getActiveMove()) return;
       moveTimerId = setInterval(updateMoveProgressUI, MOVE_TICK_MS);
     }
 
+    /* [FIX] Защита от двойного завершения перехода */
+    let moveCompleting = false;
     function completePendingMove() {
+      if (moveCompleting) return;
       const pm = getActiveMove();
       if (!pm) { clearMoveTimer(); return; }
       if (Date.now() < pm.endsAt) return;
+      moveCompleting = true;
       clearMoveTimer();
-      runWithStableScroll(() => {
-        const res = KV7.finalizeMoveIfDue(player, Date.now());
-        x = player.x; y = player.y;
-        cell = getCellRecord(x, y);
-        const sector = getSectorInfo(x, y);
-        currentLogMsg = `Прибыл в ${sector.name} [${x}, ${y}].` +
-          (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '');
-        persistOnly();
-        try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {}
-        render();
-        if (socketConnected) {
-          sendToServer({ type: 'move', x, y });
-        }
-      });
+      try {
+        runWithStableScroll(() => {
+          const res = KV7.finalizeMoveIfDue(player, Date.now());
+          x = player.x; y = player.y;
+          cell = getCellRecord(x, y);
+          const sector = getSectorInfo(x, y);
+          currentLogMsg = `Прибыл в ${sector.name} [${x}, ${y}].` +
+            (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '');
+          persistOnly();
+          try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {}
+          render();
+          if (socketConnected) {
+            sendToServer({ type: 'move', x, y });
+          }
+        });
+      } finally {
+        moveCompleting = false;
+      }
     }
 
     function updateSearchProgressUI() {
@@ -1526,20 +1363,33 @@
       const navSearchSecEl = document.getElementById('nav-search-sec');
       if (navSearchSecEl) navSearchSecEl.textContent = leftSec;
       if (statusEl && !getActiveMove()) {
-        statusEl.innerHTML = `Осмотр [${x}, ${y}] (<b><span id="nav-search-top-sec">${leftSec}</span> с</b>)`;
+        let topSec = document.getElementById('nav-search-top-sec');
+        if (!topSec) {
+          statusEl.innerHTML = `Осмотр [${x}, ${y}] (<b><span id="nav-search-top-sec"></span> с</b>)`;
+          topSec = document.getElementById('nav-search-top-sec');
+        }
+        if (topSec) topSec.textContent = leftSec;
       }
       if (leftMs <= 0) completePendingSearch();
     }
 
+    /* [FIX] startSearchTimer: не перезапускаем setInterval, если он уже идёт */
     function startSearchTimer() {
-      clearSearchTimer();
       const ps = getActiveSearch();
-      if (!ps) return;
-      if (Date.now() >= ps.endsAt) { completePendingSearch(); return; }
+      if (!ps) { clearSearchTimer(); return; }
+      if (Date.now() >= ps.endsAt) { clearSearchTimer(); completePendingSearch(); return; }
+
+      if (searchTimerId !== null) {
+        updateSearchProgressUI();
+        return;
+      }
       updateSearchProgressUI();
       if (!getActiveSearch()) return;
       searchTimerId = setInterval(updateSearchProgressUI, MOVE_TICK_MS);
     }
+
+    /* === Защита от двойного завершения поиска === */
+    let searchCompleting = false;
 
     function performSectorLootGeneration(cx, cy) {
       const targetCell = getCellRecord(cx, cy);
@@ -1549,33 +1399,39 @@
     }
 
     function completePendingSearch() {
+      if (searchCompleting) return;
       const ps = getActiveSearch();
       if (!ps) { clearSearchTimer(); return; }
+      searchCompleting = true;
       clearSearchTimer();
       player.pendingSearch = null;
-      runWithStableScroll(() => {
-        const { targetCell, sector, leveledSearch } = performSectorLootGeneration(x, y);
-        cell = targetCell;
-        if (!socketConnected && !targetCell.loot) {
-          targetCell.loot = rollSectorLoot(sector.group);
-          if (Math.random() < 0.35) {
-            const m = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
-            targetCell.monster = { ...m, maxHp: m.hp };
+      try {
+        runWithStableScroll(() => {
+          const { targetCell, sector, leveledSearch } = performSectorLootGeneration(x, y);
+          cell = targetCell;
+          if (!socketConnected && !targetCell.loot) {
+            targetCell.loot = rollSectorLoot(sector.group);
+            if (Math.random() < 0.35) {
+              const m = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+              targetCell.monster = { ...m, maxHp: m.hp };
+            }
+            targetCell.lastSpawn = Date.now();
           }
-          targetCell.lastSpawn = Date.now();
-        }
-        let msg;
-        if (targetCell.loot) {
-          msg = `Осмотр завершён: найдено «${targetCell.loot.name}» (${targetCell.loot.desc}).`;
-          if (targetCell.monster) msg += ` Замечен враг: ${targetCell.monster.name}!`;
-        } else {
-          msg = 'Осмотр завершён. Сервер ещё не прислал данные — подождите…';
-        }
-        if (leveledSearch) msg += ` Поиск повышен до ур. ${player.skills.search} (+1 очко таланта)!`;
-        currentLogMsg = msg;
-        persistOnly();
-        render();
-      }, document.getElementById('btn-search').closest('fieldset.box'));
+          let msg;
+          if (targetCell.loot) {
+            msg = `Осмотр завершён: найдено «${targetCell.loot.name}» (${targetCell.loot.desc}).`;
+            if (targetCell.monster) msg += ` Замечен враг: ${targetCell.monster.name}!`;
+          } else {
+            msg = 'Осмотр завершён. Сервер ещё не прислал данные — подождите…';
+          }
+          if (leveledSearch) msg += ` Поиск повышен до ур. ${player.skills.search} (+1 очко таланта)!`;
+          currentLogMsg = msg;
+          persistOnly();
+          render();
+        }, document.getElementById('btn-search').closest('fieldset.box'));
+      } finally {
+        searchCompleting = false;
+      }
     }
 
     function startSearch() {
@@ -1594,10 +1450,15 @@
       startSearchTimer();
     }
 
+    /* [FIX] moveTo: анти-дребезг по времени отправки */
+    let lastMoveSendAt = 0;
     function moveTo(targetX, targetY) {
       if (player.hp <= 0 || getActiveMove() || getActiveSearch()) return;
       if (targetX < 0 || targetY < 0 || targetX >= MAP_SIZE || targetY >= MAP_SIZE) return;
       if (!isAdjacentOrSame(targetX, targetY, x, y) || (targetX === x && targetY === y)) return;
+      const nowMs = Date.now();
+      if (nowMs - lastMoveSendAt < 220) return;
+      lastMoveSendAt = nowMs;
       if (socketConnected && sendToServer({
         type: 'move-start',
         toX: targetX,
@@ -1708,7 +1569,26 @@
       });
     }
 
+    /* === Переиспользуемые mcell-элементы === */
+    let mcellEls = null;
+    let minimapEl = null;
+    function ensureMinimapCells() {
+      minimapEl = document.getElementById('minimap');
+      if (!minimapEl) return;
+      if (mcellEls && mcellEls.length === 25 && mcellEls[0].parentElement === minimapEl) return;
+      minimapEl.innerHTML = '';
+      mcellEls = [];
+      for (let i = 0; i < 25; i++) {
+        const s = document.createElement('span');
+        s.setAttribute('aria-disabled', 'true');
+        s.setAttribute('aria-hidden', 'true');
+        minimapEl.appendChild(s);
+        mcellEls.push(s);
+      }
+    }
+
     render = function () {
+      ensureMinimapCells();
       const pm = getActiveMove();
       const ps = getActiveSearch();
       const isMoving = Boolean(pm);
@@ -1850,8 +1730,11 @@
         : `Повторный осмотр сектора через ${leftSec} сек.`;
       ensureCooldownWatcher();
       renderRadio();
-      const bindNav = (id, label, nx, ny) => {
+
+      const bindNav = (id, label, ariaLabel, nx, ny) => {
         const el = document.getElementById(id);
+        if (!el) return;
+        el.setAttribute('aria-label', ariaLabel);
         const outOfBounds = nx < 0 || ny < 0 || nx >= MAP_SIZE || ny >= MAP_SIZE;
         const disabled = outOfBounds || isBusy || player.hp <= 0;
         if (outOfBounds) { el.textContent = label; el.title = ''; }
@@ -1863,10 +1746,10 @@
         el.disabled = disabled;
         el.onclick = disabled ? null : () => moveTo(nx, ny);
       };
-      bindNav('btn-n', '▲ С', x, y - 1);
-      bindNav('btn-s', '▼ Ю', x, y + 1);
-      bindNav('btn-w', '◀ З', x - 1, y);
-      bindNav('btn-e', '▶ В', x + 1, y);
+      bindNav('btn-n', '▲ С', 'Север', x, y - 1);
+      bindNav('btn-s', '▼ Ю', 'Юг', x, y + 1);
+      bindNav('btn-w', '◀ З', 'Запад', x - 1, y);
+      bindNav('btn-e', '▶ В', 'Восток', x + 1, y);
       const stayBtn = document.getElementById('btn-stay');
       stayBtn.disabled = isBusy;
       stayBtn.onclick = isBusy ? null : stayAndRefresh;
@@ -1875,6 +1758,8 @@
         `Радар 5×5 • сектор ${MAP_SIZE}×${MAP_SIZE}` +
         (remoteCount > 0 ? ` • в секторе: ${remoteCount}` : '');
       document.getElementById('radar-coords').textContent = `[${x}, ${y}]`;
+      const minimapNow = document.getElementById('minimap');
+      if (minimapNow) minimapNow.setAttribute('aria-label', `Мини-карта 5×5, вы в [${x}, ${y}]`);
       if (isMoving) {
         const left = pm.endsAt - Date.now();
         if (left <= 0) { completePendingMove(); return; }
@@ -1887,18 +1772,20 @@
         updateMoveProgressUI();
         document.getElementById('search-fill').style.width = '0%';
       }
-      const mapEl = document.getElementById('minimap');
-      mapEl.innerHTML = '';
-      for (let dy = -RADAR_RADIUS; dy <= RADAR_RADIUS; dy++) {
-        for (let dx = -RADAR_RADIUS; dx <= RADAR_RADIUS; dx++) {
-          const mx = x + dx;
-          const my = y + dy;
-          const span = document.createElement('span');
-          span.setAttribute('aria-disabled', 'true');
-          if (mx < 0 || my < 0 || mx >= MAP_SIZE || my >= MAP_SIZE) {
-            span.className = 'mcell oob';
-            span.textContent = '';
-          } else {
+
+      /* === Мини-карта: переиспользуем mcell-элементы === */
+      if (mcellEls) {
+        let idx = 0;
+        for (let dy = -RADAR_RADIUS; dy <= RADAR_RADIUS; dy++) {
+          for (let dx = -RADAR_RADIUS; dx <= RADAR_RADIUS; dx++) {
+            const mx = x + dx;
+            const my = y + dy;
+            const span = mcellEls[idx++];
+            if (mx < 0 || my < 0 || mx >= MAP_SIZE || my >= MAP_SIZE) {
+              span.className = 'mcell oob';
+              span.textContent = '';
+              continue;
+            }
             const isCurrent = mx === x && my === y;
             const isTarget = pm && mx === pm.toX && my === pm.toY;
             const isAdj = !isCurrent && isAdjacentOrSame(mx, my, x, y);
@@ -1906,9 +1793,9 @@
             if (isCurrent) span.innerHTML = STALKER_ICON_SVG;
             else span.textContent = isTarget ? '◎' : '';
           }
-          mapEl.appendChild(span);
         }
       }
+
       const prevX = lastDrawnX;
       const prevY = lastDrawnY;
       lastDrawnX = x;
@@ -1921,20 +1808,35 @@
       renderRemotePlayers();
     };
 
+    /* === WebSocket === */
     function connectToServer() {
       if (socket && (socket.readyState === 0 || socket.readyState === 1)) return;
       try { socket = new WebSocket(SERVER_URL); }
       catch (e) { console.error('[ws] create error:', e); scheduleReconnect(); return; }
+      const connectTimeout = setTimeout(() => {
+        if (socket && socket.readyState === 0) {
+          try { socket.close(); } catch (_) {}
+        }
+      }, 10000);
       socket.onopen = async () => {
+        clearTimeout(connectTimeout);
         socketConnected = true;
         reconnectAttempt = 0;
         if (socketReconnectTimer) { clearTimeout(socketReconnectTimer); socketReconnectTimer = null; }
         startHeartbeat();
         console.log('[ws] connected');
         try {
-          const ticket = await KV7.apiGameTicket();
+          const ticket = await Promise.race([
+            KV7.apiGameTicket(),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('ticket_timeout')), 5000))
+          ]);
+          if (ticket === null) {
+            const next = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.replace('auth.html?next=' + next + '&reason=expired');
+            return;
+          }
           if (!ticket) {
-            console.warn('[ws] no ticket — auth failed');
+            console.warn('[ws] no ticket — retry');
             socketConnected = false;
             try { socket.close(); } catch (_) {}
             return;
@@ -1960,6 +1862,7 @@
         handleServerMessage(msg);
       };
       socket.onclose = () => {
+        clearTimeout(connectTimeout);
         socketConnected = false;
         stopHeartbeat();
         console.log('[ws] disconnected');
@@ -2038,6 +1941,8 @@
           renderRemotePlayers();
           break;
         }
+        /* [FIX] player-moved: корректная обработка дублей, startedAt от endsAt,
+           не перезапускаем setInterval, не рвём таймер раньше endsAt */
         case 'player-moved': {
           const existing = remotePlayers.get(msg.id);
           if (existing) { existing.x = msg.x; existing.y = msg.y; }
@@ -2046,13 +1951,22 @@
           if (msg.id === myServerId) {
             const now = Date.now();
             const endsAt = Number(msg.endsAt) || now;
-            if (!player.pendingMove && player.x === msg.x && player.y === msg.y && endsAt <= now) {
+            const durationMs = Number(msg.durationMs) || Math.max(0, endsAt - now);
+
+            // 1) Уже в движении к той же цели с тем же endsAt — дубль/эхо, игнорируем.
+            if (player.pendingMove &&
+                player.pendingMove.toX === msg.x &&
+                player.pendingMove.toY === msg.y &&
+                player.pendingMove.endsAt === endsAt) {
               break;
             }
+
+            // 2) Движение уже завершилось по времени — фиксируем финальную позицию.
             if (endsAt <= now) {
               player.x = msg.x; player.y = msg.y;
               x = player.x; y = player.y;
               player.pendingMove = null;
+              clearMoveTimer();
               cell = getCellRecord(x, y);
               const sector = getSectorInfo(x, y);
               currentLogMsg = `Прибыл в ${sector.name} [${x}, ${y}].`;
@@ -2061,7 +1975,17 @@
               render();
               break;
             }
-            const startedAt = Math.max(now - 1000, Math.min(now, endsAt - 1000));
+
+            // 3) Новый переход (или первый ответ на наш move-start).
+            //    startedAt вычисляем ОТ endsAt, а не от now — прогресс не «прыгает».
+            const startedAt = endsAt - durationMs;
+
+            // Если уже идёт другой переход с другим endsAt — не перезапускаем,
+            // просто синхронизируем целевую клетку.
+            if (player.pendingMove && player.pendingMove.endsAt === endsAt) {
+              break;
+            }
+
             runWithStableScroll(() => {
               player.x = msg.x;
               player.y = msg.y;
@@ -2074,7 +1998,8 @@
               persistOnly();
               render();
             });
-            startMoveTimer();
+            // Таймер запускаем только если его ещё нет — не перезапускаем setInterval.
+            if (moveTimerId === null) startMoveTimer();
           }
           break;
         }
@@ -2091,6 +2016,7 @@
           renderRadio();
           break;
         }
+        /* [FIX] player-move-complete: не рвём таймер раньше endsAt */
         case 'player-move-complete': {
           if (msg.id === myServerId) {
             if (msg.x != null && msg.y != null) {
@@ -2098,9 +2024,12 @@
               x = player.x; y = player.y;
               cell = getCellRecord(x, y);
             }
-            if (player.pendingMove) {
+            const pm = getActiveMove();
+            if (pm && Date.now() >= pm.endsAt) {
               completePendingMove();
             } else {
+              // Позиция уже финальная, но таймер ещё тикает — оставляем как есть,
+              // чтобы прогресс-бар не дёргался.
               render();
             }
           }
@@ -2205,6 +2134,7 @@
           break;
         }
         default:
+          if (location.search.includes('debug')) console.debug('[ws] unknown msg:', msg.type, msg);
           break;
       }
     }
@@ -2236,6 +2166,10 @@
       render();
     }
     KV7.onStateChange((payload) => {
+      if (payload && payload.type === 'logout') {
+        window.location.replace('auth.html');
+        return;
+      }
       try { syncFromStorage(payload); }
       catch (e) { console.error('[game] sync error:', e); }
     });
@@ -2247,8 +2181,14 @@
     };
     document.getElementById('nav-link-bag').addEventListener('click', saveBeforeLeave);
     document.getElementById('nav-link-player').addEventListener('click', saveBeforeLeave);
-    document.getElementById('btn-to-radar').addEventListener('click', () => {
-      document.getElementById('radar-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      if (socket && socket.readyState === 1) {
+        try { socket.send(JSON.stringify({ type: 'bye' })); } catch (_) {}
+      }
+      KV7.flushPendingSave();
+      persistOnly();
+      await KV7.apiLogout();
+      window.location.replace('auth.html');
     });
     document.getElementById('radio-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2282,9 +2222,13 @@
       persistOnly();
     });
 
+    let resizeTimer = null;
     window.addEventListener('resize', () => {
-      cachedMapKey = '';
-      if (!radarAnim) drawRadarCanvas(0, 0);
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        cachedMapKey = '';
+        if (!radarAnim) drawRadarCanvas(0, 0);
+      }, 150);
     });
 
     document.addEventListener('visibilitychange', () => {
@@ -2307,9 +2251,29 @@
           reconnectAttempt = 0;
           connectToServer();
         }
+        const pm = getActiveMove();
+        if (pm && Date.now() >= pm.endsAt) completePendingMove();
+        const ps = getActiveSearch();
+        if (ps && Date.now() >= ps.endsAt) completePendingSearch();
       }
     });
     if ('scrollRestoration' in history) { try { history.scrollRestoration = 'manual'; } catch (_) {} }
+
+    /* === --nav-h через ResizeObserver === */
+    (function setupNavHeight() {
+      const nav = document.querySelector('.fixed-nav');
+      if (!nav) return;
+      const setH = () => {
+        document.body.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+      };
+      setH();
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(setH);
+        ro.observe(nav);
+      } else {
+        window.addEventListener('resize', setH);
+      }
+    })();
 
     if (!isRedirecting) {
       try {
@@ -2332,10 +2296,53 @@
         restoreScrollPosition();
         if (getActiveMove()) startMoveTimer();
         else if (getActiveSearch()) startSearchTimer();
+        requestAnimationFrame(() => { if (!radarAnim) drawRadarCanvas(0, 0); });
       } catch (err) {
         document.getElementById('loc-info').textContent = `Ошибка инициализации: ${err && err.message ? err.message : err}`;
       }
     }
+
+    /* ============================================================
+       CHECK AUTH — после всей инициализации (не в TDZ)
+       ============================================================ */
+    (async function checkAuth() {
+      const me = await KV7.apiMe();
+      if (me === null) {
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.replace('auth.html?next=' + next);
+        return;
+      }
+      if (me === undefined) {
+        currentLogMsg = 'Нет связи с сервером — играем локально.';
+        render();
+        return;
+      }
+      window.__KV7_AUTH_USER = me;
+      const serverPlayer = await KV7.apiGetPlayer();
+      if (serverPlayer === null) {
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.replace('auth.html?next=' + next + '&reason=expired');
+        return;
+      }
+      if (serverPlayer && typeof serverPlayer === 'object') {
+        serverPlayer.username = me.displayName;
+        const usersMap = KV7.readJson(KV7.KEYS.USERS, {});
+        usersMap[me.displayName] = serverPlayer;
+        KV7.writeJson(KV7.KEYS.USERS, usersMap);
+        KV7.writeString(KV7.KEYS.CURRENT_USER, me.displayName);
+        const fresh = KV7.loadPlayer();
+        Object.assign(player, fresh.player);
+        ctx.users = fresh.users;
+        ctx.isGuestFallback = fresh.isGuestFallback;
+        ctx.currentUsername = fresh.currentUsername;
+        player.username = me.displayName;
+        x = player.x; y = player.y;
+        cell = getCellRecord(x, y);
+        render();
+        if (socketConnected) sendToServer({ type: 'move', x, y });
+      }
+    })();
+
   </script>
 
   <div id="mobtop-counter" style="
@@ -2345,7 +2352,7 @@
     transform: translateX(-50%);
     z-index: 1;
     opacity: 0.18;
-    pointer-events: auto;
+    pointer-events: none;
     font-size: 8px;
     line-height: 1;
     text-align: center;
