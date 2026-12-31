@@ -29,7 +29,18 @@
   }
 
   async function apiLogout() {
+    flushPendingSave();
     try { await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' }); } catch (_) {}
+    try { removeKey(KEYS.CURRENT_USER); } catch (_) {}
+    if (channel) {
+      try { channel.postMessage({ type: 'logout', tabId: TAB_ID }); } catch (_) {}
+    }
+    if (primaryStorage) {
+      try {
+        primaryStorage.setItem('kvadrat7_sync_ping', JSON.stringify({ type: 'logout', tabId: TAB_ID }));
+        primaryStorage.removeItem('kvadrat7_sync_ping');
+      } catch (_) {}
+    }
   }
 
   async function apiMe() {
@@ -47,7 +58,8 @@
       if (r.status === 401 || r.status === 403) return null;
       if (!r.ok) throw new Error(`api_player_${r.status}`);
       const data = await r.json();
-      return data.player || null;
+      if (data.player === null || data.player === undefined) return undefined;
+      return data.player;
     } catch (e) { console.warn('[KV7] apiGetPlayer error:', e && e.message); return undefined; }
   }
 
@@ -99,10 +111,10 @@
     try {
       const r = await fetch(`${API_BASE}/api/game-ticket`, { method: 'POST', credentials: 'include' });
       if (r.status === 401 || r.status === 403) return null;
-      if (!r.ok) throw new Error(`api_ticket_${r.status}`);
+      if (!r.ok) return undefined;
       const data = await r.json();
-      return data.ticket || null;
-    } catch (e) { console.warn('[KV7] apiGameTicket error:', e && e.message); return null; }
+      return data.ticket || undefined;
+    } catch (e) { console.warn('[KV7] apiGameTicket error:', e && e.message); return undefined; }
   }
 
   const KEYS = {
@@ -138,6 +150,7 @@
   })();
 
   function isStorageAvailable() { return storageAvailable; }
+  function isOnline() { return navigator.onLine !== false; }
 
   function readJson(key, fallback) {
     if (!primaryStorage) return fallback;
@@ -201,7 +214,7 @@
     if (f === 'Тень') money = 100;
     return {
       username: username || 'Гость', faction: f,
-      hp: maxHp, maxHp, atk, money, x: 0, y: 0, bag: [],
+      hp: maxHp, maxHp, atk, bonusAtk: 0, money, x: 0, y: 0, bag: [],
       equipment: { weapon: null, armor: null, device: null },
       skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
       talents: { pathfinder: false, scavenger: false, keenEye: false },
@@ -215,6 +228,7 @@
     let maxHp = BASE_MAX_HP;
     if (p.faction === 'Контур') maxHp += 20;
     if (p.faction === 'Искры') atk += 3;
+    atk += Number(p.bonusAtk) || 0;
     const eq = p.equipment || {};
     for (const slot of ['weapon', 'armor', 'device']) {
       const it = eq[slot];
@@ -236,6 +250,7 @@
     p.maxHp = Number(p.maxHp) || BASE_MAX_HP;
     p.hp = Number.isFinite(Number(p.hp)) ? Number(p.hp) : p.maxHp;
     p.atk = Number(p.atk) || BASE_ATK;
+    p.bonusAtk = Math.max(0, Number(p.bonusAtk) || 0);
     p.money = Number(p.money) || 0;
     p.x = Math.max(0, Math.min(CONST.MAP_SIZE - 1, Number.isFinite(Number(p.x)) ? Number(p.x) : 0));
     p.y = Math.max(0, Math.min(CONST.MAP_SIZE - 1, Number.isFinite(Number(p.y)) ? Number(p.y) : 0));
@@ -478,6 +493,12 @@
   }
 
   function notifyStateListeners(payload) {
+    if (payload && payload.type === 'logout') {
+      stateListeners.forEach((fn) => {
+        try { fn(payload); } catch (e) { console.error('[KV7 sync] listener error:', e); }
+      });
+      return;
+    }
     const sig = computeStateSignature();
     if (sig === lastStateSignature) return;
     lastStateSignature = sig;
@@ -489,7 +510,13 @@
   if (channel) {
     channel.addEventListener('message', (e) => {
       const data = e.data;
-      if (!data || data.type !== 'state-changed') return;
+      if (!data) return;
+      if (data.type === 'logout') {
+        try { removeKey(KEYS.CURRENT_USER); } catch (_) {}
+        notifyStateListeners({ type: 'logout' });
+        return;
+      }
+      if (data.type !== 'state-changed') return;
       if (data.tabId === TAB_ID) return;
       currentSource = data.source || 'unknown';
       notifyStateListeners(data);
@@ -498,6 +525,16 @@
 
   window.addEventListener('storage', (e) => {
     if (!e.key) return;
+    if (e.key === 'kvadrat7_sync_ping' && e.newValue) {
+      try {
+        const data = JSON.parse(e.newValue);
+        if (data && data.type === 'logout') {
+          try { removeKey(KEYS.CURRENT_USER); } catch (_) {}
+          notifyStateListeners({ type: 'logout' });
+          return;
+        }
+      } catch (_) {}
+    }
     const isGameKey = e.key === KEYS.USERS || e.key === KEYS.GUEST ||
       e.key === KEYS.CELLS || e.key === KEYS.RADIO ||
       e.key === KEYS.SETTINGS || e.key === 'kvadrat7_sync_ping';
@@ -510,7 +547,7 @@
     KEYS, CONST, API_BASE,
     apiRegister, apiLogin, apiLogout, apiMe,
     apiGetPlayer, apiSavePlayerDebounced, flushPendingSave, apiGameTicket,
-    isStorageAvailable,
+    isStorageAvailable, isOnline,
     readJson, writeJson, readString, writeString, removeKey,
     DEFAULT_SETTINGS, loadSettings, saveSettings,
     escapeHtml, nameSafe, isAdjacentOrSame,

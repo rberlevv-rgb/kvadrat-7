@@ -10,7 +10,7 @@
   <style>
     :root {
       --bg: #080808;
-      --card-bg: linear-gradient(180deg, rgba(30, 28, 24, 0.98) 0%, rgba(18, 18, 16, 0.96) 100%);
+      --card-bg: linear-gradient(180deg, rgba(30,28,24,.98) 0%, rgba(18,18,16,.96) 100%);
       --border: #3a3a35;
       --text: #e6e6e0;
       --muted: #b5b5ad;
@@ -19,109 +19,67 @@
       --err: #e8958e;
       --ok: #8fd697;
       --warn: #e0b65a;
-      --input-bg: rgba(14, 14, 12, 0.92);
+      --input-bg: rgba(14,14,12,.92);
       --placeholder: #6e6e66;
       --hint: #9a9a90;
-      --tabs-bg: rgba(14, 14, 12, 0.75);
-      --oauth-bg: rgba(14, 14, 12, 0.75);
-      --resend-track: rgba(255, 255, 255, 0.08);
-      --checking-bg: rgba(8, 8, 8, 0.85);
-      --field-bg: linear-gradient(180deg, rgba(20, 20, 18, 0.95), rgba(12, 12, 10, 0.95));
-      --field-bg-focus: linear-gradient(180deg, rgba(20, 20, 18, 0.98), rgba(12, 12, 10, 0.98));
-      --field-focus-solid: rgba(22, 22, 18, 0.98);
+      --tabs-bg: rgba(14,14,12,.75);
+      --oauth-bg: rgba(14,14,12,.75);
+      --resend-track: rgba(255,255,255,.08);
+      --checking-bg: rgba(8,8,8,.85);
+      --field-bg: linear-gradient(180deg, rgba(20,20,18,.95), rgba(12,12,10,.95));
+      --field-bg-focus: linear-gradient(180deg, rgba(20,20,18,.98), rgba(12,12,10,.98));
+      --field-focus-solid: rgba(22,22,18,.98);
       --logo-grad: linear-gradient(180deg, #fff4c8 0%, #f5dd96 20%, #c9a558 50%, #8a6a2e 70%, #f5dd96 90%);
-      --logo-stroke: rgba(0, 0, 0, 0.4);
-      --logo-text-shadow-2: rgba(120, 90, 40, 0.6);
-      --logo-text-shadow-3: rgba(0, 0, 0, 0.55);
+      --logo-stroke: rgba(0,0,0,.4);
+      --logo-text-shadow-2: rgba(120,90,40,.6);
+      --logo-text-shadow-3: rgba(0,0,0,.55);
       --tab-indicator-grad: linear-gradient(180deg, #f5dd96 0%, #c9a558 100%);
-      --tab-indicator-inset: rgba(120, 90, 40, 0.35);
+      --tab-indicator-inset: rgba(120,90,40,.35);
       --submit-bg: linear-gradient(180deg, #f5dd96 0%, #c9a558 50%, #f5dd96 100%);
       --submit-border: #edd087;
       --submit-text: #141410;
-      --bg-scene-1: rgba(227, 192, 114, 0.2);
-      --bg-scene-2: rgba(92, 114, 72, 0.22);
-      --bg-scene-3: rgba(40, 44, 36, 0.45);
+      --bg-scene-1: rgba(227,192,114,.2);
+      --bg-scene-2: rgba(92,114,72,.22);
+      --bg-scene-3: rgba(40,44,36,.45);
       --bg-scene-4: #070706;
-      --bg-scene-5: rgba(227, 192, 114, 0.16);
-      --bg-scene-6: rgba(227, 192, 114, 0.12);
-      --bg-scene-7: rgba(227, 192, 114, 0.07);
-      --grid-color: rgba(227, 192, 114, 0.055);
-      --dust-gold: rgba(227, 192, 114, 0.45);
-      --dust-white: rgba(255, 255, 255, 0.25);
-      --dust-gold-soft: rgba(227, 192, 114, 0.35);
-      --dust-gold-mid: rgba(227, 192, 114, 0.3);
-      --dust-gold-weak: rgba(227, 192, 114, 0.28);
-      --dust-gold-faint: rgba(227, 192, 114, 0.24);
-      --dust-gold-dim: rgba(227, 192, 114, 0.22);
-      --dust-gold-soft-2: rgba(227, 192, 114, 0.25);
-      --dust-gold-2: rgba(227, 192, 114, 0.2);
-      --dust-white-2: rgba(255, 255, 255, 0.2);
-      --dust-white-3: rgba(255, 255, 255, 0.18);
-      --dust-white-4: rgba(255, 255, 255, 0.15);
-      --dust-white-5: rgba(255, 255, 255, 0.12);
-      --ash-gold: rgba(227, 192, 114, 0.6);
-      --ash-gold-mid: rgba(227, 192, 114, 0.5);
-      --ash-gold-soft: rgba(227, 192, 114, 0.55);
-      --ash-gold-dim: rgba(227, 192, 114, 0.4);
-      --ash-white: rgba(255, 255, 255, 0.3);
-      --ash-white-soft: rgba(255, 255, 255, 0.25);
-      --corner-glow: rgba(227, 192, 114, 0.5);
-      --corner-glow-hi: rgba(227, 192, 114, 0.8);
-      --gold-05: rgba(227, 192, 114, 0.05);
-      --gold-06: rgba(227, 192, 114, 0.06);
-      --gold-08: rgba(227, 192, 114, 0.08);
-      --gold-10: rgba(227, 192, 114, 0.1);
-      --gold-12: rgba(227, 192, 114, 0.12);
-      --gold-14: rgba(227, 192, 114, 0.14);
-      --gold-16: rgba(227, 192, 114, 0.16);
-      --gold-18: rgba(227, 192, 114, 0.18);
-      --gold-20: rgba(227, 192, 114, 0.2);
-      --gold-22: rgba(227, 192, 114, 0.22);
-      --gold-24: rgba(227, 192, 114, 0.24);
-      --gold-28: rgba(227, 192, 114, 0.28);
-      --gold-30: rgba(227, 192, 114, 0.3);
-      --gold-32: rgba(227, 192, 114, 0.32);
-      --gold-35: rgba(227, 192, 114, 0.35);
-      --gold-38: rgba(227, 192, 114, 0.38);
-      --gold-40: rgba(227, 192, 114, 0.4);
-      --gold-45: rgba(227, 192, 114, 0.45);
-      --gold-50: rgba(227, 192, 114, 0.5);
-      --gold-60: rgba(227, 192, 114, 0.6);
-      --gold-80: rgba(227, 192, 114, 0.8);
-      --gold-solid: #e3c072;
-      --card-shadow-strong: rgba(0, 0, 0, 0.75);
-      --card-shadow-soft: rgba(0, 0, 0, 0.4);
-      --msg-shadow: rgba(0, 0, 0, 0.3);
-      --msg-err-bg: linear-gradient(90deg, rgba(232, 149, 142, 0.18), rgba(232, 149, 142, 0.06));
-      --msg-ok-bg: linear-gradient(90deg, rgba(143, 214, 151, 0.18), rgba(143, 214, 151, 0.06));
-      --msg-err-pulse: rgba(232, 149, 142, 0.12);
-      --oauth-google-hover: rgba(66, 133, 244, 0.6);
-      --oauth-google-glow: rgba(66, 133, 244, 0.25);
-      --oauth-github-hover: rgba(255, 255, 255, 0.4);
-      --oauth-github-glow: rgba(255, 255, 255, 0.12);
-      --oauth-hover-bg: linear-gradient(135deg, rgba(227, 192, 114, 0.1), rgba(227, 192, 114, 0.02));
-      --divider-color: rgba(227, 192, 114, 0.35);
-      --card-glow: rgba(227, 192, 114, 0.22);
-      --card-glow-success: rgba(143, 214, 151, 0.6);
-      --capslock-glow: rgba(224, 182, 90, 0.5);
-      --strength-track: rgba(255, 255, 255, 0.08);
-      --strength-weak-glow: rgba(232, 149, 142, 0.5);
-      --strength-medium-glow: rgba(224, 182, 90, 0.5);
-      --strength-strong-glow: rgba(143, 214, 151, 0.5);
-      --tab-hover-bg: rgba(227, 192, 114, 0.06);
-      --check-track: rgba(255, 255, 255, 0.08);
-      --focus-glow-color: rgba(227, 192, 114, 0.2);
-      --focus-glow-color-hi: rgba(227, 192, 114, 0.3);
-      --focus-glow-outer: rgba(227, 192, 114, 0.16);
-      --focus-glow-outer-hi: rgba(227, 192, 114, 0.24);
-      --focus-glow-inner: rgba(227, 192, 114, 0.08);
-      --focus-glow-inner-hi: rgba(227, 192, 114, 0.12);
+      --bg-scene-5: rgba(227,192,114,.16);
+      --bg-scene-6: rgba(227,192,114,.12);
+      --bg-scene-7: rgba(227,192,114,.07);
+      --grid-color: rgba(227,192,114,.055);
+      --corner-glow: rgba(227,192,114,.5);
+      --corner-glow-hi: rgba(227,192,114,.8);
+      --card-shadow-strong: rgba(0,0,0,.75);
+      --card-shadow-soft: rgba(0,0,0,.4);
+      --msg-shadow: rgba(0,0,0,.3);
+      --msg-err-bg: linear-gradient(90deg, rgba(232,149,142,.18), rgba(232,149,142,.06));
+      --msg-ok-bg: linear-gradient(90deg, rgba(143,214,151,.18), rgba(143,214,151,.06));
+      --msg-info-bg: linear-gradient(90deg, rgba(227,192,114,.18), rgba(227,192,114,.06));
+      --msg-err-pulse: rgba(232,149,142,.12);
+      --oauth-google-hover: rgba(66,133,244,.6);
+      --oauth-google-glow: rgba(66,133,244,.25);
+      --oauth-github-hover: rgba(255,255,255,.4);
+      --oauth-github-glow: rgba(255,255,255,.12);
+      --oauth-hover-bg: linear-gradient(135deg, rgba(227,192,114,.1), rgba(227,192,114,.02));
+      --divider-color: rgba(227,192,114,.35);
+      --card-glow: rgba(227,192,114,.22);
+      --card-glow-success: rgba(143,214,151,.6);
+      --capslock-glow: rgba(224,182,90,.5);
+      --strength-track: rgba(255,255,255,.08);
+      --strength-weak-glow: rgba(232,149,142,.5);
+      --strength-medium-glow: rgba(224,182,90,.5);
+      --strength-strong-glow: rgba(143,214,151,.5);
+      --tab-hover-bg: rgba(227,192,114,.06);
+      --focus-glow-color: rgba(227,192,114,.2);
+      --focus-glow-color-hi: rgba(227,192,114,.3);
+      --focus-glow-outer: rgba(227,192,114,.16);
+      --focus-glow-outer-hi: rgba(227,192,114,.24);
+      --focus-glow-inner: rgba(227,192,114,.08);
+      --focus-glow-inner-hi: rgba(227,192,114,.12);
     }
-
     @media (prefers-color-scheme: light) {
       :root {
         --bg: #f5f2ea;
-        --card-bg: linear-gradient(180deg, rgba(255, 252, 245, 0.98) 0%, rgba(240, 236, 228, 0.96) 100%);
+        --card-bg: linear-gradient(180deg, rgba(255,252,245,.98) 0%, rgba(240,236,228,.96) 100%);
         --border: #d8d2c2;
         --text: #1a1814;
         --muted: #5c584e;
@@ -130,132 +88,201 @@
         --err: #c0392b;
         --ok: #2e7d32;
         --warn: #b8860b;
-        --input-bg: rgba(255, 252, 245, 0.9);
+        --input-bg: rgba(255,252,245,.9);
         --placeholder: #9a9488;
         --hint: #7a756a;
-        --tabs-bg: rgba(230, 225, 215, 0.6);
-        --oauth-bg: rgba(230, 225, 215, 0.6);
-        --resend-track: rgba(0, 0, 0, 0.08);
-        --checking-bg: rgba(245, 242, 234, 0.9);
-        --field-bg: linear-gradient(180deg, rgba(255, 252, 245, 0.95), rgba(245, 242, 234, 0.95));
-        --field-bg-focus: linear-gradient(180deg, rgba(255, 252, 245, 0.98), rgba(245, 242, 234, 0.98));
-        --field-focus-solid: rgba(255, 252, 245, 0.98);
+        --tabs-bg: rgba(230,225,215,.6);
+        --oauth-bg: rgba(230,225,215,.6);
+        --resend-track: rgba(0,0,0,.08);
+        --checking-bg: rgba(245,242,234,.9);
+        --field-bg: linear-gradient(180deg, rgba(255,252,245,.95), rgba(245,242,234,.95));
+        --field-bg-focus: linear-gradient(180deg, rgba(255,252,245,.98), rgba(245,242,234,.98));
+        --field-focus-solid: rgba(255,252,245,.98);
         --logo-grad: linear-gradient(180deg, #6a4f1f 0%, #8a6a2e 30%, #a67c2e 50%, #c9a558 70%, #8a6a2e 90%);
-        --logo-stroke: rgba(0, 0, 0, 0.2);
-        --logo-text-shadow-2: rgba(255, 255, 255, 0.6);
-        --logo-text-shadow-3: rgba(0, 0, 0, 0.15);
+        --logo-stroke: rgba(0,0,0,.2);
+        --logo-text-shadow-2: rgba(255,255,255,.6);
+        --logo-text-shadow-3: rgba(0,0,0,.15);
         --tab-indicator-grad: linear-gradient(180deg, #c9a558 0%, #a67c2e 100%);
-        --tab-indicator-inset: rgba(255, 255, 255, 0.35);
+        --tab-indicator-inset: rgba(255,255,255,.35);
         --submit-bg: linear-gradient(180deg, #c9a558 0%, #a67c2e 50%, #c9a558 100%);
         --submit-border: #a67c2e;
         --submit-text: #fffaf0;
-        --bg-scene-1: rgba(166, 124, 46, 0.12);
-        --bg-scene-2: rgba(92, 114, 72, 0.1);
-        --bg-scene-3: rgba(200, 195, 185, 0.5);
+        --bg-scene-1: rgba(166,124,46,.12);
+        --bg-scene-2: rgba(92,114,72,.1);
+        --bg-scene-3: rgba(200,195,185,.5);
         --bg-scene-4: #ece7dc;
-        --bg-scene-5: rgba(166, 124, 46, 0.08);
-        --bg-scene-6: rgba(166, 124, 46, 0.06);
-        --bg-scene-7: rgba(166, 124, 46, 0.04);
-        --grid-color: rgba(166, 124, 46, 0.08);
-        --dust-gold: rgba(166, 124, 46, 0.35);
-        --dust-white: rgba(0, 0, 0, 0.15);
-        --dust-gold-soft: rgba(166, 124, 46, 0.28);
-        --dust-gold-mid: rgba(166, 124, 46, 0.24);
-        --dust-gold-weak: rgba(166, 124, 46, 0.22);
-        --dust-gold-faint: rgba(166, 124, 46, 0.18);
-        --dust-gold-dim: rgba(166, 124, 46, 0.16);
-        --dust-gold-soft-2: rgba(166, 124, 46, 0.2);
-        --dust-gold-2: rgba(166, 124, 46, 0.15);
-        --dust-white-2: rgba(0, 0, 0, 0.12);
-        --dust-white-3: rgba(0, 0, 0, 0.1);
-        --dust-white-4: rgba(0, 0, 0, 0.09);
-        --dust-white-5: rgba(0, 0, 0, 0.08);
-        --ash-gold: rgba(166, 124, 46, 0.45);
-        --ash-gold-mid: rgba(166, 124, 46, 0.38);
-        --ash-gold-soft: rgba(166, 124, 46, 0.42);
-        --ash-gold-dim: rgba(166, 124, 46, 0.3);
-        --ash-white: rgba(0, 0, 0, 0.2);
-        --ash-white-soft: rgba(0, 0, 0, 0.16);
-        --corner-glow: rgba(166, 124, 46, 0.35);
-        --corner-glow-hi: rgba(166, 124, 46, 0.6);
-        --gold-05: rgba(166, 124, 46, 0.05);
-        --gold-06: rgba(166, 124, 46, 0.06);
-        --gold-08: rgba(166, 124, 46, 0.08);
-        --gold-10: rgba(166, 124, 46, 0.1);
-        --gold-12: rgba(166, 124, 46, 0.12);
-        --gold-14: rgba(166, 124, 46, 0.14);
-        --gold-16: rgba(166, 124, 46, 0.16);
-        --gold-18: rgba(166, 124, 46, 0.18);
-        --gold-20: rgba(166, 124, 46, 0.2);
-        --gold-22: rgba(166, 124, 46, 0.22);
-        --gold-24: rgba(166, 124, 46, 0.24);
-        --gold-28: rgba(166, 124, 46, 0.28);
-        --gold-30: rgba(166, 124, 46, 0.3);
-        --gold-32: rgba(166, 124, 46, 0.32);
-        --gold-35: rgba(166, 124, 46, 0.35);
-        --gold-38: rgba(166, 124, 46, 0.38);
-        --gold-40: rgba(166, 124, 46, 0.4);
-        --gold-45: rgba(166, 124, 46, 0.45);
-        --gold-50: rgba(166, 124, 46, 0.5);
-        --gold-60: rgba(166, 124, 46, 0.6);
-        --gold-80: rgba(166, 124, 46, 0.8);
-        --gold-solid: #a67c2e;
-        --card-shadow-strong: rgba(60, 50, 30, 0.25);
-        --card-shadow-soft: rgba(60, 50, 30, 0.12);
-        --msg-shadow: rgba(60, 50, 30, 0.12);
-        --msg-err-bg: linear-gradient(90deg, rgba(192, 57, 43, 0.12), rgba(192, 57, 43, 0.04));
-        --msg-ok-bg: linear-gradient(90deg, rgba(46, 125, 50, 0.12), rgba(46, 125, 50, 0.04));
-        --msg-err-pulse: rgba(192, 57, 43, 0.1);
-        --oauth-google-hover: rgba(66, 133, 244, 0.6);
-        --oauth-google-glow: rgba(66, 133, 244, 0.2);
-        --oauth-github-hover: rgba(0, 0, 0, 0.3);
-        --oauth-github-glow: rgba(0, 0, 0, 0.08);
-        --oauth-hover-bg: linear-gradient(135deg, rgba(166, 124, 46, 0.1), rgba(166, 124, 46, 0.02));
-        --divider-color: rgba(166, 124, 46, 0.3);
-        --card-glow: rgba(166, 124, 46, 0.15);
-        --card-glow-success: rgba(46, 125, 50, 0.5);
-        --capslock-glow: rgba(166, 124, 46, 0.4);
-        --strength-track: rgba(0, 0, 0, 0.08);
-        --strength-weak-glow: rgba(192, 57, 43, 0.4);
-        --strength-medium-glow: rgba(184, 134, 11, 0.4);
-        --strength-strong-glow: rgba(46, 125, 50, 0.4);
-        --tab-hover-bg: rgba(166, 124, 46, 0.08);
-        --check-track: rgba(0, 0, 0, 0.08);
-        --focus-glow-color: rgba(166, 124, 46, 0.2);
-        --focus-glow-color-hi: rgba(166, 124, 46, 0.3);
-        --focus-glow-outer: rgba(166, 124, 46, 0.14);
-        --focus-glow-outer-hi: rgba(166, 124, 46, 0.22);
-        --focus-glow-inner: rgba(166, 124, 46, 0.08);
-        --focus-glow-inner-hi: rgba(166, 124, 46, 0.12);
+        --bg-scene-5: rgba(166,124,46,.08);
+        --bg-scene-6: rgba(166,124,46,.06);
+        --bg-scene-7: rgba(166,124,46,.04);
+        --grid-color: rgba(166,124,46,.08);
+        --corner-glow: rgba(166,124,46,.35);
+        --corner-glow-hi: rgba(166,124,46,.6);
+        --card-shadow-strong: rgba(60,50,30,.25);
+        --card-shadow-soft: rgba(60,50,30,.12);
+        --msg-shadow: rgba(60,50,30,.12);
+        --msg-err-bg: linear-gradient(90deg, rgba(192,57,43,.12), rgba(192,57,43,.04));
+        --msg-ok-bg: linear-gradient(90deg, rgba(46,125,50,.12), rgba(46,125,50,.04));
+        --msg-info-bg: linear-gradient(90deg, rgba(166,124,46,.12), rgba(166,124,46,.04));
+        --msg-err-pulse: rgba(192,57,43,.1);
+        --oauth-google-hover: rgba(66,133,244,.6);
+        --oauth-google-glow: rgba(66,133,244,.2);
+        --oauth-github-hover: rgba(0,0,0,.3);
+        --oauth-github-glow: rgba(0,0,0,.08);
+        --oauth-hover-bg: linear-gradient(135deg, rgba(166,124,46,.1), rgba(166,124,46,.02));
+        --divider-color: rgba(166,124,46,.3);
+        --card-glow: rgba(166,124,46,.15);
+        --card-glow-success: rgba(46,125,50,.5);
+        --capslock-glow: rgba(166,124,46,.4);
+        --strength-track: rgba(0,0,0,.08);
+        --strength-weak-glow: rgba(192,57,43,.4);
+        --strength-medium-glow: rgba(184,134,11,.4);
+        --strength-strong-glow: rgba(46,125,50,.4);
+        --tab-hover-bg: rgba(166,124,46,.08);
+        --focus-glow-color: rgba(166,124,46,.2);
+        --focus-glow-color-hi: rgba(166,124,46,.3);
+        --focus-glow-outer: rgba(166,124,46,.14);
+        --focus-glow-outer-hi: rgba(166,124,46,.22);
+        --focus-glow-inner: rgba(166,124,46,.08);
+        --focus-glow-inner-hi: rgba(166,124,46,.12);
+      }
+    }
+
+    :root {
+      --gold-05: rgba(227,192,114,.05);
+      --gold-06: rgba(227,192,114,.06);
+      --gold-08: rgba(227,192,114,.08);
+      --gold-10: rgba(227,192,114,.1);
+      --gold-12: rgba(227,192,114,.12);
+      --gold-14: rgba(227,192,114,.14);
+      --gold-16: rgba(227,192,114,.16);
+      --gold-18: rgba(227,192,114,.18);
+      --gold-20: rgba(227,192,114,.2);
+      --gold-22: rgba(227,192,114,.22);
+      --gold-24: rgba(227,192,114,.24);
+      --gold-28: rgba(227,192,114,.28);
+      --gold-30: rgba(227,192,114,.3);
+      --gold-32: rgba(227,192,114,.32);
+      --gold-35: rgba(227,192,114,.35);
+      --gold-38: rgba(227,192,114,.38);
+      --gold-40: rgba(227,192,114,.4);
+      --gold-45: rgba(227,192,114,.45);
+      --gold-50: rgba(227,192,114,.5);
+      --gold-60: rgba(227,192,114,.6);
+      --gold-80: rgba(227,192,114,.8);
+      --dust-gold: rgba(227,192,114,.45);
+      --dust-gold-soft: rgba(227,192,114,.35);
+      --dust-gold-mid: rgba(227,192,114,.3);
+      --dust-gold-weak: rgba(227,192,114,.28);
+      --dust-gold-faint: rgba(227,192,114,.24);
+      --dust-gold-dim: rgba(227,192,114,.22);
+      --dust-gold-soft-2: rgba(227,192,114,.25);
+      --dust-gold-2: rgba(227,192,114,.2);
+      --dust-white: rgba(255,255,255,.25);
+      --dust-white-2: rgba(255,255,255,.2);
+      --dust-white-3: rgba(255,255,255,.18);
+      --dust-white-4: rgba(255,255,255,.15);
+      --dust-white-5: rgba(255,255,255,.12);
+      --ash-gold: rgba(227,192,114,.6);
+      --ash-gold-mid: rgba(227,192,114,.5);
+      --ash-gold-soft: rgba(227,192,114,.55);
+      --ash-gold-dim: rgba(227,192,114,.4);
+      --ash-white: rgba(255,255,255,.3);
+      --ash-white-soft: rgba(255,255,255,.25);
+    }
+    @supports (color: color-mix(in srgb, red, blue)) {
+      :root {
+        --gold-05: color-mix(in srgb, var(--gold) 5%, transparent);
+        --gold-06: color-mix(in srgb, var(--gold) 6%, transparent);
+        --gold-08: color-mix(in srgb, var(--gold) 8%, transparent);
+        --gold-10: color-mix(in srgb, var(--gold) 10%, transparent);
+        --gold-12: color-mix(in srgb, var(--gold) 12%, transparent);
+        --gold-14: color-mix(in srgb, var(--gold) 14%, transparent);
+        --gold-16: color-mix(in srgb, var(--gold) 16%, transparent);
+        --gold-18: color-mix(in srgb, var(--gold) 18%, transparent);
+        --gold-20: color-mix(in srgb, var(--gold) 20%, transparent);
+        --gold-22: color-mix(in srgb, var(--gold) 22%, transparent);
+        --gold-24: color-mix(in srgb, var(--gold) 24%, transparent);
+        --gold-28: color-mix(in srgb, var(--gold) 28%, transparent);
+        --gold-30: color-mix(in srgb, var(--gold) 30%, transparent);
+        --gold-32: color-mix(in srgb, var(--gold) 32%, transparent);
+        --gold-35: color-mix(in srgb, var(--gold) 35%, transparent);
+        --gold-38: color-mix(in srgb, var(--gold) 38%, transparent);
+        --gold-40: color-mix(in srgb, var(--gold) 40%, transparent);
+        --gold-45: color-mix(in srgb, var(--gold) 45%, transparent);
+        --gold-50: color-mix(in srgb, var(--gold) 50%, transparent);
+        --gold-60: color-mix(in srgb, var(--gold) 60%, transparent);
+        --gold-80: color-mix(in srgb, var(--gold) 80%, transparent);
+        --dust-gold: color-mix(in srgb, var(--gold) 45%, transparent);
+        --dust-gold-soft: color-mix(in srgb, var(--gold) 35%, transparent);
+        --dust-gold-mid: color-mix(in srgb, var(--gold) 30%, transparent);
+        --dust-gold-weak: color-mix(in srgb, var(--gold) 28%, transparent);
+        --dust-gold-faint: color-mix(in srgb, var(--gold) 24%, transparent);
+        --dust-gold-dim: color-mix(in srgb, var(--gold) 22%, transparent);
+        --dust-gold-soft-2: color-mix(in srgb, var(--gold) 25%, transparent);
+        --dust-gold-2: color-mix(in srgb, var(--gold) 20%, transparent);
+        --ash-gold: color-mix(in srgb, var(--gold) 60%, transparent);
+        --ash-gold-mid: color-mix(in srgb, var(--gold) 50%, transparent);
+        --ash-gold-soft: color-mix(in srgb, var(--gold) 55%, transparent);
+        --ash-gold-dim: color-mix(in srgb, var(--gold) 40%, transparent);
+      }
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --dust-gold: rgba(166,124,46,.35);
+        --dust-gold-soft: rgba(166,124,46,.28);
+        --dust-gold-mid: rgba(166,124,46,.24);
+        --dust-gold-weak: rgba(166,124,46,.22);
+        --dust-gold-faint: rgba(166,124,46,.18);
+        --dust-gold-dim: rgba(166,124,46,.16);
+        --dust-gold-soft-2: rgba(166,124,46,.2);
+        --dust-gold-2: rgba(166,124,46,.15);
+        --dust-white: rgba(0,0,0,.15);
+        --dust-white-2: rgba(0,0,0,.12);
+        --dust-white-3: rgba(0,0,0,.1);
+        --dust-white-4: rgba(0,0,0,.09);
+        --dust-white-5: rgba(0,0,0,.08);
+        --ash-gold: rgba(166,124,46,.45);
+        --ash-gold-mid: rgba(166,124,46,.38);
+        --ash-gold-soft: rgba(166,124,46,.42);
+        --ash-gold-dim: rgba(166,124,46,.3);
+        --ash-white: rgba(0,0,0,.2);
+        --ash-white-soft: rgba(0,0,0,.16);
+      }
+      @supports (color: color-mix(in srgb, red, blue)) {
+        :root {
+          --dust-gold: color-mix(in srgb, var(--gold) 35%, transparent);
+          --dust-gold-soft: color-mix(in srgb, var(--gold) 28%, transparent);
+          --dust-gold-mid: color-mix(in srgb, var(--gold) 24%, transparent);
+          --dust-gold-weak: color-mix(in srgb, var(--gold) 22%, transparent);
+          --dust-gold-faint: color-mix(in srgb, var(--gold) 18%, transparent);
+          --dust-gold-dim: color-mix(in srgb, var(--gold) 16%, transparent);
+          --dust-gold-soft-2: color-mix(in srgb, var(--gold) 20%, transparent);
+          --dust-gold-2: color-mix(in srgb, var(--gold) 15%, transparent);
+          --ash-gold: color-mix(in srgb, var(--gold) 45%, transparent);
+          --ash-gold-mid: color-mix(in srgb, var(--gold) 38%, transparent);
+          --ash-gold-soft: color-mix(in srgb, var(--gold) 42%, transparent);
+          --ash-gold-dim: color-mix(in srgb, var(--gold) 30%, transparent);
+        }
       }
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      position: relative;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      position: relative; background-color: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       font-size: 14px; line-height: 1.45; min-height: 100vh;
       display: flex; justify-content: center; align-items: center;
       padding: 16px; overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+      transition: background-color .3s ease, color .3s ease;
     }
     body::after {
-      content: "";
-      position: fixed; inset: 0; z-index: 3; pointer-events: none;
+      content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none;
       background: radial-gradient(circle at 50% 50%, transparent 55%, var(--card-shadow-strong) 100%);
     }
     .sr-only {
-      position: absolute;
-      width: 1px; height: 1px;
-      padding: 0; margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
     }
     .bg-scene {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -268,27 +295,17 @@
         radial-gradient(circle at 50% 50%, var(--bg-scene-7) 0%, transparent 40%);
       animation: bgBreath 20s ease-in-out infinite;
     }
-    @keyframes bgBreath {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.9; }
-    }
-    .bg-noise {
-      position: fixed; inset: 0; z-index: 2; pointer-events: none;
-      opacity: 0.06;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    }
+    @keyframes bgBreath { 0%,100%{opacity:1;} 50%{opacity:.9;} }
     .bg-grid {
       position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background-image:
         linear-gradient(var(--grid-color) 1px, transparent 1px),
         linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
       background-size: 36px 36px;
-      mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
-      -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+      mask-image: radial-gradient(circle at 50% 40%, rgba(0,0,0,.9) 10%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0,0,0,.9) 10%, transparent 82%);
     }
-    .bg-dust, .bg-dust-2, .bg-dust-3 {
-      position: fixed; inset: 0; z-index: 2; pointer-events: none;
-    }
+    .bg-dust, .bg-dust-2, .bg-dust-3 { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
     .bg-dust {
       background-image:
         radial-gradient(1.5px 1.5px at 15% 25%, var(--dust-gold), transparent),
@@ -329,452 +346,264 @@
         radial-gradient(1px 1px at 95% 110%, var(--ash-gold-dim), transparent);
       background-size: 100% 100%;
       animation: ashRise 14s linear infinite;
-      opacity: 0.7;
-      will-change: transform, opacity;
+      opacity: .7;
     }
     @keyframes ashRise {
       0% { transform: translateY(0); opacity: 0; }
-      10% { opacity: 0.7; }
-      90% { opacity: 0.7; }
+      10% { opacity: .7; }
+      90% { opacity: .7; }
       100% { transform: translateY(-110vh); opacity: 0; }
     }
-    @keyframes driftDust {
-      0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
-      100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
-    }
-    @keyframes driftDust2 {
-      0% { transform: translateY(0px) translateX(0px); opacity: 0.5; }
-      100% { transform: translateY(-14px) translateX(-8px); opacity: 0.9; }
-    }
-    @keyframes driftDust3 {
-      0% { transform: translateY(0px) translateX(0px); opacity: 0.4; }
-      100% { transform: translateY(-8px) translateX(6px); opacity: 0.7; }
-    }
+    @keyframes driftDust { 0%{transform:translateY(0) translateX(0);opacity:.7;} 100%{transform:translateY(-22px) translateX(10px);opacity:1;} }
+    @keyframes driftDust2 { 0%{transform:translateY(0) translateX(0);opacity:.5;} 100%{transform:translateY(-14px) translateX(-8px);opacity:.9;} }
+    @keyframes driftDust3 { 0%{transform:translateY(0) translateX(0);opacity:.4;} 100%{transform:translateY(-8px) translateX(6px);opacity:.7;} }
 
     .card {
       position: relative; z-index: 4; width: 100%; max-width: 380px;
-      --card-h: 620px;
       background: var(--card-bg);
       border: 1px solid var(--gold-22);
-      border-radius: 16px;
-      padding: 28px 24px 26px;
-      box-shadow:
-        0 30px 80px var(--card-shadow-strong),
-        0 0 40px var(--gold-06),
-        inset 0 1px 0 var(--gold-18),
-        inset 0 -1px 0 var(--card-shadow-soft);
-      animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transition: transform 0.15s ease-out, background 0.3s ease, border-color 0.3s ease;
+      border-radius: 16px; padding: 28px 24px 26px;
+      box-shadow: 0 30px 80px var(--card-shadow-strong), 0 0 40px var(--gold-06), inset 0 1px 0 var(--gold-18), inset 0 -1px 0 var(--card-shadow-soft);
+      animation: cardIn .6s cubic-bezier(.34,1.56,.64,1);
+      transition: transform .15s ease-out, background .3s ease, border-color .3s ease;
       overflow: hidden;
     }
     .card.card-animated-done { animation: none; }
     @keyframes cardIn {
-      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
-      60% { opacity: 1; transform: translateY(10px) scale(0.99); }
+      0% { opacity: 0; transform: translateY(18px) scale(.96); }
+      60% { opacity: 1; transform: translateY(10px) scale(.99); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .card-glow {
-      position: absolute; inset: -20px;
-      border-radius: 30px;
+      position: absolute; inset: -20px; border-radius: 30px;
       background: radial-gradient(circle, var(--card-glow), transparent 60%);
-      filter: blur(20px);
-      opacity: 0.6;
+      filter: blur(20px); opacity: .6;
       animation: glowBreath 8s ease-in-out infinite;
-      pointer-events: none;
-      z-index: -1;
-      will-change: opacity;
-      transition: background 0.3s ease;
+      pointer-events: none; z-index: -1;
+      transition: background .3s ease;
     }
-    @keyframes glowBreath {
-      0%, 100% { opacity: 0.6; }
-      50% { opacity: 0.9; }
-    }
-    .card.success .card-glow {
-      animation: glowSuccess 0.8s ease-out, glowBreath 8s ease-in-out 1s infinite;
-    }
+    @keyframes glowBreath { 0%,100%{opacity:.6;} 50%{opacity:.9;} }
+    .card.success .card-glow { animation: glowSuccess .8s ease-out, glowBreath 8s ease-in-out 1s infinite; }
     @keyframes glowSuccess {
       0% { opacity: 1; background: radial-gradient(circle, var(--card-glow-success), transparent 60%); }
-      100% { opacity: 0.6; background: radial-gradient(circle, var(--card-glow), transparent 60%); }
+      100% { opacity: .6; background: radial-gradient(circle, var(--card-glow), transparent 60%); }
     }
     .card::before {
-      content: "";
-      position: absolute; inset: -1px;
-      border-radius: 16px;
-      padding: 1px;
-      background: linear-gradient(135deg,
-        var(--gold-60) 0%,
-        var(--gold-10) 25%,
-        var(--gold-05) 50%,
-        var(--gold-10) 75%,
-        var(--gold-60) 100%);
+      content: ""; position: absolute; inset: -1px; border-radius: 16px; padding: 1px;
+      background: linear-gradient(135deg, var(--gold-60) 0%, var(--gold-10) 25%, var(--gold-05) 50%, var(--gold-10) 75%, var(--gold-60) 100%);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-      z-index: 2;
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      pointer-events: none; z-index: 2;
     }
-    @supports not (mask-composite: exclude) {
-      .card::before,
-      .card-perimeter { display: none; }
-    }
+    @supports not (mask-composite: exclude) { .card::before, .card-perimeter { display: none; } }
     .card::after {
-      content: "";
-      position: absolute; left: 15%; right: 15%; top: -1px; height: 2px;
+      content: ""; position: absolute; left: 15%; right: 15%; top: -1px; height: 2px;
       background: linear-gradient(90deg, transparent, var(--gold-hi), transparent);
-      border-radius: 2px;
-      opacity: 0.9;
-      transform-origin: center;
-      animation: lineIn 0.8s ease-out;
-      z-index: 3;
+      border-radius: 2px; opacity: .9; transform-origin: center;
+      animation: lineIn .8s ease-out; z-index: 3;
     }
-    @keyframes lineIn {
-      from { transform: scaleX(0); opacity: 0; }
-      to { transform: scaleX(1); opacity: 0.9; }
-    }
+    @keyframes lineIn { from{transform:scaleX(0);opacity:0;} to{transform:scaleX(1);opacity:.9;} }
     .card-perimeter {
-      position: absolute; inset: -2px;
-      border-radius: 18px;
-      pointer-events: none;
-      z-index: 1;
-      background: conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        var(--gold-80) 18deg,
-        transparent 40deg,
-        transparent 180deg,
-        var(--gold-50) 200deg,
-        transparent 220deg,
-        transparent 360deg
-      );
+      position: absolute; inset: -2px; border-radius: 18px; pointer-events: none; z-index: 1;
+      background: conic-gradient(from 0deg, transparent 0deg, var(--gold-80) 18deg, transparent 40deg, transparent 180deg, var(--gold-50) 200deg, transparent 220deg, transparent 360deg);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      padding: 2px;
-      animation: perimeterSpin 8s linear infinite;
-      opacity: 0.75;
-      will-change: transform;
+      -webkit-mask-composite: xor; mask-composite: exclude; padding: 2px;
+      animation: perimeterSpin 8s linear infinite; opacity: .75;
     }
-    @keyframes perimeterSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
+    @keyframes perimeterSpin { 0%{transform:rotate(0);} 100%{transform:rotate(360deg);} }
     .card-scan {
       position: absolute; left: 0; right: 0; top: 0; height: 2px;
       background: linear-gradient(90deg, transparent, var(--gold-50), transparent);
-      pointer-events: none;
-      z-index: 2;
-      animation: scanMove 6s linear infinite;
-      opacity: 0.6;
-      will-change: transform, opacity;
+      pointer-events: none; z-index: 2;
+      animation: scanMove 6s linear infinite; opacity: .6;
     }
     @keyframes scanMove {
       0% { transform: translateY(-2px); opacity: 0; }
-      10% { opacity: 0.6; }
-      90% { opacity: 0.6; }
-      100% { transform: translateY(var(--card-h)); opacity: 0; }
+      10% { opacity: .6; }
+      90% { opacity: .6; }
+      100% { transform: translateY(200%); opacity: 0; }
     }
     .card-noise {
-      position: absolute; inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      opacity: 0.03;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .035;
+      background-image:
+        radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+        radial-gradient(1px 1px at 70% 60%, #fff, transparent),
+        radial-gradient(1px 1px at 40% 80%, #000, transparent),
+        radial-gradient(1px 1px at 85% 15%, #000, transparent);
+      background-size: 90px 90px, 70px 70px, 110px 110px, 50px 50px;
       z-index: 1;
+    }
+    @media (prefers-color-scheme: light) {
+      .card-noise {
+        opacity: .02;
+        background-image:
+          radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+          radial-gradient(1px 1px at 70% 60%, #fff, transparent);
+        background-size: 90px 90px, 70px 70px;
+      }
     }
     .shine {
-      position: absolute; inset: 0;
-      border-radius: 16px;
-      pointer-events: none;
-      z-index: 1;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--gold-14), transparent 42%);
-      opacity: 0;
-      transition: opacity 0.4s ease;
+      position: absolute; inset: 0; border-radius: 16px; pointer-events: none; z-index: 1;
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), var(--gold-14), transparent 42%);
+      opacity: 0; transition: opacity .4s ease;
     }
-    .card:hover .shine,
-    .card.touch-active .shine,
-    .card.gyro-active .shine { opacity: 1; }
+    .card:hover .shine, .card.touch-active .shine, .card.gyro-active .shine { opacity: 1; }
     .corner {
       position: absolute; width: 16px; height: 16px;
-      border-color: var(--gold); border-style: solid;
-      opacity: 0.75;
+      border-color: var(--gold); border-style: solid; opacity: .75;
       filter: drop-shadow(0 0 6px var(--corner-glow));
       pointer-events: none;
-      animation: cornerIn 0.6s ease-out 0.25s both, cornerPulse 4s ease-in-out 1s infinite;
-      z-index: 3;
-      transition: opacity 0.3s ease, filter 0.3s ease;
+      animation: cornerIn .6s ease-out .25s both, cornerPulse 4s ease-in-out 1s infinite;
+      z-index: 3; transition: opacity .3s ease, filter .3s ease;
     }
-    .card:hover .corner {
-      opacity: 1;
-      filter: drop-shadow(0 0 10px var(--corner-glow-hi));
-    }
-    @keyframes cornerIn {
-      from { opacity: 0; transform: scale(0.4); }
-      to { opacity: 0.75; transform: scale(1); }
-    }
-    @keyframes cornerPulse {
-      0%, 100% { opacity: 0.75; }
-      50% { opacity: 0.95; }
-    }
+    .card:hover .corner { opacity: 1; filter: drop-shadow(0 0 10px var(--corner-glow-hi)); }
+    @keyframes cornerIn { from{opacity:0;transform:scale(.4);} to{opacity:.75;transform:scale(1);} }
+    @keyframes cornerPulse { 0%,100%{opacity:.75;} 50%{opacity:.95;} }
     .corner.tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; border-top-left-radius: 5px; transform-origin: top left; }
     .corner.tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; border-top-right-radius: 5px; transform-origin: top right; }
     .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; border-bottom-left-radius: 5px; transform-origin: bottom left; }
     .corner.br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; border-bottom-right-radius: 5px; transform-origin: bottom right; }
     .logo { text-align: center; margin-bottom: 18px; position: relative; z-index: 1; }
     .logo::before {
-      content: "";
-      position: absolute; left: 50%; top: 50%;
-      width: 180px; height: 80px;
-      transform: translate(-50%, -50%);
-      background: linear-gradient(135deg,
-        var(--gold-40) 0%,
-        var(--gold-10) 50%,
-        var(--gold-40) 100%);
-      background-size: 200% 200%;
-      filter: blur(20px);
-      opacity: 0.6;
-      pointer-events: none;
-      z-index: -1;
+      content: ""; position: absolute; left: 50%; top: 50%; width: 180px; height: 80px;
+      transform: translate(-50%,-50%);
+      background: linear-gradient(135deg, var(--gold-40) 0%, var(--gold-10) 50%, var(--gold-40) 100%);
+      background-size: 200% 200%; filter: blur(20px); opacity: .6;
+      pointer-events: none; z-index: -1;
       animation: logoGlowShift 8s ease-in-out infinite;
-      will-change: background-position;
     }
-    @keyframes logoGlowShift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
+    @keyframes logoGlowShift { 0%,100%{background-position:0 50%;} 50%{background-position:100% 50%;} }
     .logo-title {
-      position: relative;
-      font-size: 26px; font-weight: 800; letter-spacing: 4px; line-height: 1.15;
-      background: var(--logo-grad);
-      background-size: 100% 200%;
-      -webkit-background-clip: text; background-clip: text;
-      color: transparent;
-      text-shadow:
-        0 0 30px var(--gold-45),
-        0 2px 0 var(--logo-text-shadow-2),
-        0 4px 8px var(--logo-text-shadow-3);
+      position: relative; font-size: 26px; font-weight: 800; letter-spacing: 4px; line-height: 1.15;
+      background: var(--logo-grad); background-size: 100% 200%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 0 30px var(--gold-45), 0 2px 0 var(--logo-text-shadow-2), 0 4px 8px var(--logo-text-shadow-3);
       margin-bottom: 6px;
       animation: logoShift 8s ease-in-out infinite;
-      will-change: background-position;
     }
-    .logo-title::after {
-      content: attr(data-text);
-      position: absolute; inset: 0;
-      color: transparent;
+    .logo-stroke {
+      position: absolute; inset: 0; color: transparent;
       -webkit-text-stroke: 1px var(--logo-stroke);
-      z-index: -1;
-      transform: translateY(1px);
-      pointer-events: none;
+      transform: translateY(1px); pointer-events: none;
+      z-index: -1; user-select: none;
     }
-    @keyframes logoShift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
+    @keyframes logoShift { 0%,100%{background-position:0 50%;} 50%{background-position:100% 50%;} }
     .logo-sub {
       font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 4px;
-      text-transform: uppercase;
-      text-shadow: 0 1px 2px var(--logo-text-shadow-3);
+      text-transform: uppercase; text-shadow: 0 1px 2px var(--logo-text-shadow-3);
     }
     .logo-divider {
       position: relative; height: 1px; margin: 18px 0 22px;
       background: linear-gradient(90deg, transparent, var(--gold-60), transparent);
       background-size: 200% 100%;
-      animation: dividerShift 6s ease-in-out infinite;
-      overflow: visible;
-      will-change: background-position;
+      animation: dividerShift 6s ease-in-out infinite; overflow: visible;
     }
     .logo-divider::after {
-      content: "";
-      position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
+      content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
       background: linear-gradient(90deg, transparent, var(--gold-80), transparent);
-      animation: dividerShine 6s ease-in-out infinite;
-      border-radius: 1px;
+      animation: dividerShine 6s ease-in-out infinite; border-radius: 1px;
     }
     .logo-diamond {
-      position: absolute; left: 50%; top: 50%;
-      width: 8px; height: 8px;
-      background: var(--gold);
-      transform: translate(-50%, -50%) rotate(45deg);
+      position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+      background: var(--gold); transform: translate(-50%,-50%) rotate(45deg);
       box-shadow: 0 0 12px var(--gold-80), 0 0 24px var(--gold-40);
-      border-radius: 1px;
-      z-index: 1;
-      animation: diamondPulse 3s ease-in-out infinite;
+      border-radius: 1px; z-index: 1; animation: diamondPulse 3s ease-in-out infinite;
     }
     @keyframes diamondPulse {
-      0%, 100% { box-shadow: 0 0 12px var(--gold-80), 0 0 24px var(--gold-40); }
+      0%,100% { box-shadow: 0 0 12px var(--gold-80), 0 0 24px var(--gold-40); }
       50% { box-shadow: 0 0 16px var(--gold), 0 0 32px var(--gold-60); }
     }
-    @keyframes dividerShift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    @keyframes dividerShine {
-      0% { left: -40%; }
-      50%, 100% { left: 120%; }
-    }
-
-    .tabs-wrap {
-      position: relative;
-      margin-bottom: 22px;
-      z-index: 1;
-    }
+    @keyframes dividerShift { 0%,100%{background-position:0 50%;} 50%{background-position:100% 50%;} }
+    @keyframes dividerShine { 0%{left:-40%;} 50%,100%{left:120%;} }
+    .tabs-wrap { position: relative; margin-bottom: 22px; z-index: 1; }
     .tab-indicator {
-      position: absolute; top: 5px; bottom: 5px; left: 5px;
-      width: calc(50% - 8px);
-      background: var(--tab-indicator-grad);
-      border-radius: 8px;
-      box-shadow:
-        0 4px 16px var(--gold-45),
-        inset 0 1px 0 var(--gold-50),
-        inset 0 -2px 6px var(--tab-indicator-inset);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      z-index: 0;
-      will-change: transform;
-      pointer-events: none;
+      position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 8px);
+      background: var(--tab-indicator-grad); border-radius: 8px;
+      box-shadow: 0 4px 16px var(--gold-45), inset 0 1px 0 var(--gold-50), inset 0 -2px 6px var(--tab-indicator-inset);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      z-index: 0; pointer-events: none;
     }
     .tabs {
-      position: relative;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--tabs-bg);
-      border: 1px solid var(--gold-18);
-      border-radius: 12px; padding: 5px;
-      z-index: 1;
-      box-shadow:
-        inset 0 1px 0 var(--gold-08),
-        inset 0 -1px 0 var(--card-shadow-soft);
+      position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--tabs-bg); border: 1px solid var(--gold-18); border-radius: 12px; padding: 5px;
+      z-index: 1; box-shadow: inset 0 1px 0 var(--gold-08), inset 0 -1px 0 var(--card-shadow-soft);
       overflow: hidden;
     }
     .tabs::before {
-      content: "";
-      position: absolute; top: 0; left: -30%; width: 30%; height: 100%;
+      content: ""; position: absolute; top: 0; left: -30%; width: 30%; height: 100%;
       background: linear-gradient(90deg, transparent, var(--gold-06), transparent);
-      animation: tabsShine 8s ease-in-out infinite;
-      pointer-events: none;
+      animation: tabsShine 8s ease-in-out infinite; pointer-events: none;
     }
-    @keyframes tabsShine {
-      0% { left: -30%; }
-      40%, 100% { left: 130%; }
-    }
+    @keyframes tabsShine { 0%{left:-30%;} 40%,100%{left:130%;} }
     .tab {
-      position: relative; z-index: 1;
-      padding: 11px 6px; text-align: center; cursor: pointer; border-radius: 8px;
-      font-size: 13px; font-weight: 600; color: var(--muted);
-      transition: color 0.2s ease, transform 0.1s ease;
-      user-select: none;
+      position: relative; z-index: 1; padding: 11px 6px; text-align: center; cursor: pointer;
+      border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted);
+      transition: color .2s ease, transform .1s ease; user-select: none;
       background: transparent; border: none; font-family: inherit;
       display: flex; align-items: center; justify-content: center; gap: 7px;
-      overflow: hidden;
-      touch-action: manipulation;
+      overflow: hidden; touch-action: manipulation;
     }
     .tab svg { width: 14px; height: 14px; flex-shrink: 0; }
     .tab:hover { color: var(--text); transform: translateY(-1px); }
-    .tab:active { transform: scale(0.95); }
-    .tab.active {
-      color: var(--submit-text);
-      background: transparent;
-      box-shadow: none;
-      animation: none;
-    }
+    .tab:active { transform: scale(.95); }
+    .tab.active { color: var(--submit-text); background: transparent; box-shadow: none; animation: none; }
     .tab.active:hover { transform: translateY(0); }
-    .tab.active:active { transform: scale(0.95); }
+    .tab.active:active { transform: scale(.95); }
     .tab.active::after {
-      content: "";
-      position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
+      content: ""; position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
       background: linear-gradient(120deg, transparent, var(--gold-60), transparent);
-      transform: skewX(-20deg);
-      animation: tabShine 0.6s ease-out;
-      pointer-events: none;
+      transform: skewX(-20deg); animation: tabShine .6s ease-out; pointer-events: none;
     }
-    @keyframes tabShine {
-      0% { left: -60%; }
-      100% { left: 120%; }
-    }
+    @keyframes tabShine { 0%{left:-60%;} 100%{left:120%;} }
     .field { margin-bottom: 18px; position: relative; z-index: 1; }
     .field label {
       display: block; font-size: 11px; font-weight: 700; color: var(--muted);
-      margin-bottom: 8px; letter-spacing: 0.7px;
-      text-transform: uppercase;
+      margin-bottom: 8px; letter-spacing: .7px; text-transform: uppercase;
     }
     .input-wrap { position: relative; }
     .input-icon {
       position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-      width: 18px; height: 18px; opacity: 0.55; pointer-events: none; color: var(--gold);
-      transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+      width: 18px; height: 18px; opacity: .55; pointer-events: none; color: var(--gold);
+      transition: opacity .18s ease, transform .18s ease, filter .18s ease;
     }
     .field input {
-      width: 100%; height: 48px;
-      background: var(--field-bg);
+      width: 100%; height: 48px; background: var(--field-bg);
       border: 1px solid var(--border); border-radius: 10px;
-      color: var(--text); font-size: 16px; padding: 0 14px 0 42px;
-      outline: none;
-      box-shadow:
-        inset 0 1px 0 var(--gold-06),
-        inset 0 -1px 0 var(--card-shadow-soft);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      color: var(--text); font-size: 16px; padding: 0 14px 0 42px; outline: none;
+      box-shadow: inset 0 1px 0 var(--gold-06), inset 0 -1px 0 var(--card-shadow-soft);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, transform .15s cubic-bezier(.34,1.56,.64,1);
       touch-action: manipulation;
     }
     .field input::placeholder { color: var(--placeholder); }
-    .field input:hover {
-      border-color: var(--gold-40);
-      transform: translateY(-1px);
-    }
+    .field input:hover { border-color: var(--gold-40); transform: translateY(-1px); }
     .field input:focus {
       border-color: var(--gold);
-      background:
-        var(--field-bg-focus),
-        linear-gradient(90deg, transparent, var(--gold), transparent);
-      background-size: 100% 100%, 60% 2px;
-      background-position: 0 0, 50% 100%;
-      background-repeat: no-repeat;
-      box-shadow:
-        0 0 0 3px var(--focus-glow-color),
-        0 0 24px var(--focus-glow-outer),
-        inset 0 0 12px var(--focus-glow-inner),
-        inset 0 1px 0 var(--gold-08);
-      transform: translateY(-1px);
-      animation: focusPulse 2.4s ease-in-out infinite;
+      background: var(--field-bg-focus), linear-gradient(90deg, transparent, var(--gold), transparent);
+      background-size: 100% 100%, 60% 2px; background-position: 0 0, 50% 100%; background-repeat: no-repeat;
+      box-shadow: 0 0 0 3px var(--focus-glow-color), 0 0 24px var(--focus-glow-outer), inset 0 0 12px var(--focus-glow-inner), inset 0 1px 0 var(--gold-08);
+      transform: translateY(-1px); animation: focusPulse 2.4s ease-in-out infinite;
     }
     @keyframes focusPulse {
-      0%, 100% { box-shadow: 0 0 0 3px var(--focus-glow-color), 0 0 24px var(--focus-glow-outer), inset 0 0 12px var(--focus-glow-inner), inset 0 1px 0 var(--gold-08); }
+      0%,100% { box-shadow: 0 0 0 3px var(--focus-glow-color), 0 0 24px var(--focus-glow-outer), inset 0 0 12px var(--focus-glow-inner), inset 0 1px 0 var(--gold-08); }
       50% { box-shadow: 0 0 0 3px var(--focus-glow-color-hi), 0 0 32px var(--focus-glow-outer-hi), inset 0 0 14px var(--focus-glow-inner-hi), inset 0 1px 0 var(--gold-10); }
     }
-    @media (hover: none) {
-      .field input:hover { transform: none; }
-      .field input:focus { transform: none; animation: none; }
-    }
-    .input-wrap:focus-within .input-icon {
-      opacity: 1;
-      transform: translateY(-50%) scale(1.1) translateX(-2px);
-      filter: drop-shadow(0 0 8px var(--gold-60));
-    }
+    @media (hover: none) { .field input:hover { transform: none; } .field input:focus { transform: none; animation: none; } }
+    .input-wrap:focus-within .input-icon { opacity: 1; transform: translateY(-50%) scale(1.1) translateX(-2px); filter: drop-shadow(0 0 8px var(--gold-60)); }
     .field input.invalid {
       border-color: var(--err);
-      box-shadow:
-        0 0 0 3px rgba(232, 149, 142, 0.22),
-        0 0 16px rgba(232, 149, 142, 0.12),
-        inset 0 1px 0 var(--gold-06);
+      box-shadow: 0 0 0 3px rgba(232,149,142,.22), 0 0 16px rgba(232,149,142,.12), inset 0 1px 0 var(--gold-06);
       animation: none;
     }
-    .field-error {
-      display: none;
-      margin-top: 6px;
-      font-size: 11.5px;
-      color: var(--err);
-      font-weight: 600;
-      letter-spacing: 0.2px;
-    }
+    .field-error { display: none; margin-top: 6px; font-size: 11.5px; color: var(--err); font-weight: 600; letter-spacing: .2px; }
     .field-error.show { display: block; }
     .toggle-pass {
       position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
       width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
-      background: transparent; border: none; border-radius: 8px;
-      color: var(--muted); cursor: pointer; padding: 0;
-      transition: color 0.18s ease, background 0.18s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: transparent; border: none; border-radius: 8px; color: var(--muted); cursor: pointer; padding: 0;
+      transition: color .18s ease, background .18s ease, transform .25s cubic-bezier(.34,1.56,.64,1);
       touch-action: manipulation;
     }
-    .toggle-pass:hover {
-      color: var(--gold); background: var(--gold-12);
-      transform: translateY(-50%) rotate(8deg);
-    }
+    .toggle-pass:hover { color: var(--gold); background: var(--gold-12); transform: translateY(-50%) rotate(8deg); }
     .toggle-pass:active { transform: translateY(-50%) rotate(-8deg); }
     .toggle-pass:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
     .toggle-pass svg { width: 18px; height: 18px; }
@@ -783,507 +612,297 @@
     .toggle-pass[aria-pressed="true"] .eye-closed { display: block; }
     .field input.has-toggle { padding-right: 52px; }
     .strength {
-      display: flex; gap: 4px;
-      height: 4px; border-radius: 2px;
-      background: transparent;
-      overflow: hidden;
-      max-height: 0; opacity: 0;
-      transition: max-height 0.25s ease, opacity 0.25s ease, margin-top 0.25s ease;
-      position: relative;
+      display: flex; gap: 4px; height: 4px; border-radius: 2px; background: transparent;
+      overflow: hidden; max-height: 0; opacity: 0;
+      transition: max-height .25s ease, opacity .25s ease, margin-top .25s ease; position: relative;
     }
     .strength.show { max-height: 20px; opacity: 1; margin-top: 10px; }
-    .strength .seg {
-      flex: 1;
-      background: var(--strength-track);
-      border-radius: 2px;
-      transition: background 0.3s ease, box-shadow 0.3s ease;
-    }
+    .strength .seg { flex: 1; background: var(--strength-track); border-radius: 2px; transition: background .3s ease, box-shadow .3s ease; }
     .strength.weak .seg:nth-child(1) { background: var(--err); box-shadow: 0 0 8px var(--strength-weak-glow); }
     .strength.medium .seg:nth-child(-n+2) { background: var(--warn); box-shadow: 0 0 8px var(--strength-medium-glow); }
     .strength.strong .seg { background: var(--ok); box-shadow: 0 0 8px var(--strength-strong-glow); }
-    .strength-label {
-      margin-top: 5px; font-size: 12px; font-weight: 600; color: var(--muted);
-      display: none;
-      font-variant-numeric: tabular-nums;
-    }
+    .strength-label { margin-top: 5px; font-size: 12px; font-weight: 600; color: var(--muted); display: none; font-variant-numeric: tabular-nums; }
     .strength-label.show { display: block; }
     .strength-label.weak { color: var(--err); }
     .strength-label.medium { color: var(--warn); }
     .strength-label.strong { color: var(--ok); }
     .forgot {
-      display: block; text-align: right; margin-top: 8px;
-      font-size: 12px; color: var(--gold); text-decoration: underline;
-      text-underline-offset: 2px; text-decoration-thickness: 1px;
-      background: transparent; border: none; font-family: inherit;
-      cursor: pointer; padding: 6px 0; width: 100%;
-      transition: text-decoration-thickness 0.18s ease, color 0.18s ease, transform 0.15s ease;
+      display: block; text-align: right; margin-top: 8px; font-size: 12px;
+      color: var(--gold); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
+      background: transparent; border: none; font-family: inherit; cursor: pointer; padding: 6px 0; width: 100%;
+      transition: text-decoration-thickness .18s ease, color .18s ease, transform .15s ease;
       touch-action: manipulation;
     }
     .forgot:hover { text-decoration-thickness: 2px; color: var(--gold-hi); transform: translateY(-1px); }
     .forgot.hidden { display: none; }
     .forgot:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .forgot[aria-disabled="true"] { opacity: .55; cursor: pointer; }
+    .forgot[aria-disabled="true"]:hover { text-decoration-thickness: 2px; transform: translateY(-1px); color: var(--gold-hi); }
     .submit {
-      position: relative; overflow: hidden;
-      width: 100%; height: 50px; margin-top: 10px;
+      position: relative; overflow: hidden; width: 100%; height: 50px; margin-top: 10px;
       border-radius: 11px; border: 1px solid var(--submit-border);
-      background: var(--submit-bg);
-      background-size: 200% 100%;
-      color: var(--submit-text); font-weight: 700; font-size: 15px; letter-spacing: 0.6px;
-      cursor: pointer;
-      transition: background-position 0.7s ease, transform 0.08s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      box-shadow:
-        0 8px 24px var(--gold-32),
-        0 0 40px var(--gold-24),
-        inset 0 1px 0 var(--gold-35);
-      z-index: 1;
-      touch-action: manipulation;
+      background: var(--submit-bg); background-size: 200% 100%;
+      color: var(--submit-text); font-weight: 700; font-size: 15px; letter-spacing: .6px; cursor: pointer;
+      transition: background-position .7s ease, transform .08s ease, box-shadow .2s ease, opacity .2s ease;
+      box-shadow: 0 8px 24px var(--gold-32), 0 0 40px var(--gold-24), inset 0 1px 0 var(--gold-35);
+      z-index: 1; touch-action: manipulation;
     }
     .submit::before {
-      content: "";
-      position: absolute; inset: 0;
+      content: ""; position: absolute; inset: 0;
       background: linear-gradient(180deg, var(--gold-35), transparent 50%);
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-      border-radius: inherit;
+      opacity: 0; transition: opacity .3s ease; pointer-events: none; border-radius: inherit;
     }
     .submit:hover:not(:disabled)::before { opacity: 1; }
     .submit::after {
-      content: "";
-      position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
+      content: ""; position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
       background: linear-gradient(120deg, transparent, var(--gold-50), transparent);
-      transform: skewX(-20deg);
-      transition: left 0.6s ease 0.1s;
-      pointer-events: none;
+      transform: skewX(-20deg); transition: left .6s ease .1s; pointer-events: none;
     }
     .submit:hover:not(:disabled) {
       background-position: 100% 0;
-      box-shadow:
-        0 10px 28px var(--gold-40),
-        0 0 48px var(--gold-30),
-        inset 0 1px 0 var(--gold-40);
+      box-shadow: 0 10px 28px var(--gold-40), 0 0 48px var(--gold-30), inset 0 1px 0 var(--gold-40);
       animation: btnGlow 2.4s ease-in-out infinite;
     }
     @keyframes btnGlow {
-      0%, 100% { box-shadow: 0 10px 28px var(--gold-40), 0 0 48px var(--gold-30), inset 0 1px 0 var(--gold-40); }
+      0%,100% { box-shadow: 0 10px 28px var(--gold-40), 0 0 48px var(--gold-30), inset 0 1px 0 var(--gold-40); }
       50% { box-shadow: 0 10px 28px var(--gold-50), 0 0 60px var(--gold-38), inset 0 1px 0 var(--gold-45); }
     }
-    .submit:hover:not(:disabled)::after {
-      animation: submitAutoShine 2s ease-in-out infinite;
-    }
-    @keyframes submitAutoShine {
-      0% { left: -60%; }
-      60%, 100% { left: 120%; }
-    }
-    .submit:active:not(:disabled) { transform: scale(0.98); animation: none; }
+    .submit:hover:not(:disabled)::after { animation: submitAutoShine 2s ease-in-out infinite; }
+    @keyframes submitAutoShine { 0%{left:-60%;} 60%,100%{left:120%;} }
+    .submit:active:not(:disabled) { transform: scale(.98); animation: none; }
     .submit:active:not(:disabled)::after { animation: none; }
-    .submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .submit:disabled { opacity: .5; cursor: not-allowed; }
     .submit:disabled::after { display: none; }
-    .submit:focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
-    }
-    .tab:focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: -2px;
-    }
+    .submit:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .tab:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
     .msg {
       margin-top: 14px; font-size: 12.5px; font-weight: 600; min-height: 18px;
-      text-align: center; display: flex; align-items: center; justify-content: center;
-      gap: 8px; transition: color 0.18s ease, background 0.18s ease, padding 0.18s ease;
-      border-radius: 10px;
-      letter-spacing: 0.3px;
-      text-shadow: 0 1px 2px var(--card-shadow-soft);
+      text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: color .18s ease, background .18s ease, padding .18s ease;
+      border-radius: 10px; letter-spacing: .3px; text-shadow: 0 1px 2px var(--card-shadow-soft);
       position: relative; z-index: 1;
     }
     .msg::before {
-      content: "";
-      width: 6px; height: 6px; border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-      display: none;
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor; flex-shrink: 0; display: none;
     }
-    .msg.err, .msg.ok { padding: 10px 14px; }
-    .msg.err::before, .msg.ok::before { display: inline-block; }
+    .msg.err, .msg.ok, .msg.info { padding: 10px 14px; }
+    .msg.err::before, .msg.ok::before, .msg.info::before { display: inline-block; }
     .msg.err {
-      color: var(--err);
-      background: var(--msg-err-bg);
-      border-left: 3px solid var(--err);
+      color: var(--err); background: var(--msg-err-bg); border-left: 3px solid var(--err);
       box-shadow: 0 4px 16px var(--msg-shadow);
-      animation: msgIn 0.25s ease-out, msgPulse 2.4s ease-in-out 0.3s infinite;
+      animation: msgIn .25s ease-out, msgPulse 2.4s ease-in-out .3s infinite;
     }
     .msg.ok {
-      color: var(--ok);
-      background: var(--msg-ok-bg);
-      border-left: 3px solid var(--ok);
-      box-shadow: 0 4px 16px var(--msg-shadow);
-      animation: msgIn 0.25s ease-out;
+      color: var(--ok); background: var(--msg-ok-bg); border-left: 3px solid var(--ok);
+      box-shadow: 0 4px 16px var(--msg-shadow); animation: msgIn .25s ease-out;
     }
-    @keyframes msgIn {
-      from { opacity: 0; transform: translateY(-4px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    .msg.info {
+      color: var(--gold); background: var(--msg-info-bg); border-left: 3px solid var(--gold);
+      box-shadow: 0 4px 16px var(--msg-shadow); animation: msgIn .25s ease-out;
     }
+    @keyframes msgIn { from{opacity:0;transform:translateY(-4px) scale(.96);} to{opacity:1;transform:translateY(0) scale(1);} }
     @keyframes msgPulse {
-      0%, 100% { box-shadow: 0 4px 16px var(--msg-shadow), 0 0 0 0 transparent; }
+      0%,100% { box-shadow: 0 4px 16px var(--msg-shadow), 0 0 0 0 transparent; }
       50% { box-shadow: 0 4px 16px var(--msg-shadow), 0 0 0 4px var(--msg-err-pulse); }
     }
-    .msg.err svg, .msg.ok svg {
-      animation: msgIconIn 0.3s ease-out, msgIconSway 3s ease-in-out 0.3s infinite;
-    }
-    @keyframes msgIconIn {
-      0% { transform: scale(0.6); opacity: 0; }
-      60% { transform: scale(1.08); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    @keyframes msgIconSway {
-      0%, 100% { transform: rotate(-4deg); }
-      50% { transform: rotate(4deg); }
-    }
+    .msg.err svg, .msg.ok svg, .msg.info svg { animation: msgIconIn .3s ease-out, msgIconSway 3s ease-in-out .3s infinite; }
+    @keyframes msgIconIn { 0%{transform:scale(.6);opacity:0;} 60%{transform:scale(1.08);opacity:1;} 100%{transform:scale(1);opacity:1;} }
+    @keyframes msgIconSway { 0%,100%{transform:rotate(-4deg);} 50%{transform:rotate(4deg);} }
     .msg svg { width: 14px; height: 14px; flex-shrink: 0; }
     .hint {
-      margin-top: 18px; font-size: 11.5px; color: var(--hint);
-      text-align: center; line-height: 1.55; letter-spacing: 0.3px;
-      font-style: italic;
-      text-shadow: 0 1px 2px var(--card-shadow-soft);
-      position: relative; z-index: 1;
+      margin-top: 18px; font-size: 11.5px; color: var(--hint); text-align: center;
+      line-height: 1.55; letter-spacing: .3px; font-style: italic;
+      text-shadow: 0 1px 2px var(--card-shadow-soft); position: relative; z-index: 1;
     }
-    .hint a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; font-style: normal; transition: color 0.18s ease, transform 0.15s ease; display: inline-block; }
+    .hint a {
+      color: var(--gold); text-decoration: underline; text-underline-offset: 2px;
+      font-style: normal; transition: color .18s ease, transform .15s ease; display: inline-block;
+    }
     .hint a:hover { color: var(--gold-hi); transform: translateY(-1px); }
-
     .remember {
       display: flex; align-items: center; gap: 8px;
-      margin-top: 12px; margin-left: -8px; padding: 6px 8px;
-      border-radius: 8px;
-      cursor: pointer; user-select: none;
-      font-size: 12.5px; color: var(--muted);
-      position: relative; z-index: 1;
-      transition: transform 0.1s ease, background 0.18s ease;
+      margin-top: 12px; margin-left: -8px; padding: 6px 8px; border-radius: 8px;
+      cursor: pointer; user-select: none; font-size: 12.5px; color: var(--muted);
+      position: relative; z-index: 1; transition: transform .1s ease, background .18s ease;
     }
     .remember:hover { background: var(--tab-hover-bg); }
     .remember:active { transform: scale(1.05); }
     .remember input[type="checkbox"] {
-      appearance: none; -webkit-appearance: none;
-      width: 18px; height: 18px; border-radius: 5px;
-      border: 1px solid var(--border); background: var(--input-bg);
-      cursor: pointer; position: relative; flex-shrink: 0;
-      transition: border-color 0.18s ease, background 0.18s ease;
-      touch-action: manipulation;
+      appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--input-bg); cursor: pointer; position: relative; flex-shrink: 0;
+      transition: border-color .18s ease, background .18s ease; touch-action: manipulation;
     }
-    .remember input[type="checkbox"]:checked {
-      background: var(--tab-indicator-grad);
-      border-color: var(--gold);
-      animation: checkPulse 0.3s ease;
-    }
-    @keyframes checkPulse {
-      0% { box-shadow: 0 0 0 0 var(--gold-40); }
-      100% { box-shadow: 0 0 0 6px transparent; }
-    }
+    .remember input[type="checkbox"]:checked { background: var(--tab-indicator-grad); border-color: var(--gold); animation: checkPulse .3s ease; }
+    @keyframes checkPulse { 0%{box-shadow:0 0 0 0 var(--gold-40);} 100%{box-shadow:0 0 0 6px transparent;} }
     .remember input[type="checkbox"]:checked::after {
-      content: "";
-      position: absolute; left: 5px; top: 1px; width: 5px; height: 10px;
-      border: solid var(--submit-text); border-width: 0 2px 2px 0;
-      transform: rotate(45deg);
-      animation: checkIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px;
+      border: solid var(--submit-text); border-width: 0 2px 2px 0; transform: rotate(45deg);
+      animation: checkIn .3s cubic-bezier(.34,1.56,.64,1);
     }
     @keyframes checkIn {
       0% { transform: rotate(45deg) scale(0) translateY(-2px); }
       60% { transform: rotate(45deg) scale(1.15) translateY(-2px); }
       100% { transform: rotate(45deg) scale(1) translateY(0); }
     }
-    .remember input[type="checkbox"]:focus-visible {
-      outline: 2px solid var(--gold); outline-offset: 2px;
-    }
-    .remember span { color: var(--muted); letter-spacing: 0.3px; user-select: text; }
+    .remember input[type="checkbox"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .remember span { color: var(--muted); letter-spacing: .3px; user-select: none; }
     .remember:hover span { color: var(--text); }
-
-    .captcha {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      margin-top: 4px;
-    }
+    .captcha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
     .captcha-q {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 12px;
-      background: var(--input-bg); border: 1px solid var(--border);
-      border-radius: 10px; height: 48px;
-      font-size: 15px; font-weight: 700; color: var(--gold);
-      letter-spacing: 1px; user-select: none;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; height: 48px;
+      font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: 1px; user-select: none;
       font-variant-numeric: tabular-nums;
-      box-shadow:
-        inset 0 1px 0 var(--gold-06),
-        inset 0 -1px 0 var(--card-shadow-soft),
-        0 0 12px var(--gold-10);
-      transition: transform 0.15s ease, border-color 0.18s ease;
-      cursor: pointer;
-      font-family: inherit;
-      touch-action: manipulation;
+      box-shadow: inset 0 1px 0 var(--gold-06), inset 0 -1px 0 var(--card-shadow-soft), 0 0 12px var(--gold-10);
+      transition: transform .15s ease, border-color .18s ease; cursor: pointer; font-family: inherit; touch-action: manipulation;
     }
     .captcha-q:hover { transform: scale(1.02); border-color: var(--gold-40); }
     .captcha-q:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-    .captcha-q:disabled { opacity: 0.6; cursor: wait; }
-    .captcha-q.flash { animation: captchaFlash 0.3s ease-out; }
+    .captcha-q:disabled { opacity: .6; cursor: wait; }
+    .captcha-q.flash { animation: captchaFlash .3s ease-out; }
     .captcha-q-text { flex: 1; text-align: center; }
-    .captcha-refresh {
-      width: 14px; height: 14px;
-      opacity: 0.6;
-      transition: transform 0.3s ease, opacity 0.18s ease;
-      flex-shrink: 0;
-    }
+    .captcha-refresh { width: 14px; height: 14px; opacity: .6; transition: transform .3s ease, opacity .18s ease; flex-shrink: 0; }
     .captcha-q:hover .captcha-refresh { opacity: 1; transform: rotate(180deg); }
     @keyframes captchaFlash {
-      0% { opacity: 0.3; transform: scale(0.97) translateX(-2px); }
-      50% { opacity: 0.8; transform: scale(1.02) translateX(2px); }
+      0% { opacity: .3; transform: scale(.97) translateX(-2px); }
+      50% { opacity: .8; transform: scale(1.02) translateX(2px); }
       100% { opacity: 1; transform: scale(1) translateX(0); }
     }
     .captcha input {
       width: 100%; height: 48px; background: var(--input-bg);
       border: 1px solid var(--border); border-radius: 10px;
-      color: var(--text); font-size: 16px; padding: 0 14px; text-align: center;
-      outline: none; font-weight: 700; letter-spacing: 1px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      touch-action: manipulation;
+      color: var(--text); font-size: 16px; padding: 0 14px; text-align: center; outline: none;
+      font-weight: 700; letter-spacing: 1px;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; touch-action: manipulation;
     }
     .captcha input:focus {
       border-color: var(--gold);
       box-shadow: 0 0 0 3px var(--focus-glow-color), 0 0 18px var(--focus-glow-outer);
       background: var(--field-focus-solid);
     }
-    .captcha input.invalid {
-      border-color: var(--err);
-      box-shadow: 0 0 0 3px rgba(232, 149, 142, 0.22);
-    }
-
+    .captcha input.invalid { border-color: var(--err); box-shadow: 0 0 0 3px rgba(232,149,142,.22); }
     .divider-or {
-      display: flex; align-items: center; gap: 10px;
-      margin: 18px 0 14px; color: var(--muted);
-      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 10px; margin: 18px 0 14px;
+      color: var(--muted); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
       position: relative; z-index: 1;
     }
     .divider-or::before, .divider-or::after {
       content: ""; flex: 1; height: 1px;
       background: linear-gradient(90deg, transparent, var(--divider-color), transparent);
     }
-    .oauth-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      position: relative; z-index: 1;
-    }
+    .oauth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; z-index: 1; }
     .oauth-btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       height: 44px; border-radius: 10px; cursor: pointer;
-      background: var(--oauth-bg);
-      border: 1px solid var(--gold-18);
-      color: var(--muted); font-size: 13px; font-weight: 600;
-      font-family: inherit; letter-spacing: 0.3px;
-      transition: border-color 0.18s ease, color 0.18s ease, background 0.3s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      background: var(--oauth-bg); border: 1px solid var(--gold-18);
+      color: var(--muted); font-size: 13px; font-weight: 600; font-family: inherit; letter-spacing: .3px;
+      transition: border-color .18s ease, color .18s ease, background .3s ease, transform .15s ease, box-shadow .18s ease, opacity .18s ease;
       touch-action: manipulation;
     }
     .oauth-btn:hover {
-      border-color: var(--gold-40); color: var(--text);
-      background: var(--oauth-hover-bg);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px var(--gold-14);
+      border-color: var(--gold-40); color: var(--text); background: var(--oauth-hover-bg);
+      transform: translateY(-2px); box-shadow: 0 6px 18px var(--gold-14);
     }
-    .oauth-btn.google:hover {
-      border-color: var(--oauth-google-hover);
-      box-shadow: 0 6px 18px var(--oauth-google-glow);
-    }
-    .oauth-btn.github:hover {
-      border-color: var(--oauth-github-hover);
-      box-shadow: 0 6px 18px var(--oauth-github-glow);
-    }
-    .oauth-btn:active { transform: scale(0.96); }
+    .oauth-btn.google:hover { border-color: var(--oauth-google-hover); box-shadow: 0 6px 18px var(--oauth-google-glow); }
+    .oauth-btn.github:hover { border-color: var(--oauth-github-hover); box-shadow: 0 6px 18px var(--oauth-github-glow); }
+    .oauth-btn:active { transform: scale(.96); }
+    .oauth-btn:disabled, .oauth-btn[aria-busy="true"] { opacity: .6; cursor: progress; pointer-events: none; }
     .oauth-icon {
-      display: flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; border-radius: 50%;
-      background: var(--gold-08);
-      flex-shrink: 0;
-      transition: transform 0.18s ease;
+      display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+      border-radius: 50%; background: var(--gold-08); flex-shrink: 0; transition: transform .18s ease;
     }
     .oauth-btn:hover .oauth-icon { transform: scale(1.1) rotate(-6deg); }
-    .oauth-icon svg {
-      width: 14px; height: 14px;
-      animation: oauthIconPulse 3s ease-in-out infinite;
-    }
-    @keyframes oauthIconPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-    }
-
+    .oauth-icon svg { width: 14px; height: 14px; animation: oauthIconPulse 3s ease-in-out infinite; }
+    @keyframes oauthIconPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
     .capslock {
       position: absolute; right: 54px; top: 50%; transform: translateY(-50%);
-      font-size: 10px; color: var(--warn); font-weight: 700;
-      letter-spacing: 0.5px; text-transform: uppercase;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.18s ease;
+      font-size: 10px; color: var(--warn); font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+      opacity: 0; pointer-events: none; transition: opacity .18s ease;
       text-shadow: 0 0 6px var(--capslock-glow);
     }
     .capslock.show { opacity: 1; }
-
-    .twofa { position: relative; z-index: 1; animation: twofaIn 0.3s ease-out; }
-    @keyframes twofaIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .twofa { position: relative; z-index: 1; animation: twofaIn .3s ease-out; }
+    @keyframes twofaIn { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
     .twofa .field { margin-bottom: 14px; }
-    .twofa .field input {
-      text-align: center; letter-spacing: 6px; font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
+    .twofa .field input { text-align: center; letter-spacing: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .twofa-title {
-      font-size: 13px; color: var(--muted); text-align: center;
-      margin-bottom: 14px; line-height: 1.5; letter-spacing: 0.2px;
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 14px;
+      line-height: 1.5; letter-spacing: .2px; display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
-    .twofa-shield {
-      position: relative;
-      width: 48px; height: 48px;
-      display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
+    .twofa-shield { position: relative; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .twofa-shield::before {
-      content: "";
-      position: absolute; inset: 0;
-      border-radius: 50%;
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
       background: conic-gradient(from 0deg, transparent, var(--gold-80), transparent 60%);
       animation: shieldSpin 3s linear infinite;
       -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%);
       mask: radial-gradient(circle, transparent 60%, #000 62%);
-      will-change: transform;
     }
     .twofa-shield::after {
-      content: "";
-      width: 28px; height: 28px;
+      content: ""; width: 28px; height: 28px;
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3c072' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/></svg>");
-      background-size: contain; background-repeat: no-repeat;
-      opacity: 0.9;
+      background-size: contain; background-repeat: no-repeat; opacity: .9;
       filter: drop-shadow(0 0 8px var(--gold-40));
-      animation: shieldSway 4s ease-in-out infinite;
-      position: relative;
-      z-index: 1;
+      animation: shieldSway 4s ease-in-out infinite; position: relative; z-index: 1;
     }
-    @keyframes shieldSpin { to { transform: rotate(360deg); } }
-    @keyframes shieldSway {
-      0%, 100% { transform: rotate(-2deg); }
-      50% { transform: rotate(2deg); }
-    }
-    .twofa-title strong {
-      color: var(--gold); font-weight: 700;
-      text-shadow: 0 0 12px var(--gold-30);
-      animation: strongPulse 3s ease-in-out infinite;
-    }
-    @keyframes strongPulse {
-      0%, 100% { text-shadow: 0 0 12px var(--gold-30); }
-      50% { text-shadow: 0 0 20px var(--gold-60); }
-    }
+    @keyframes shieldSpin { to{transform:rotate(360deg);} }
+    @keyframes shieldSway { 0%,100%{transform:rotate(-2deg);} 50%{transform:rotate(2deg);} }
+    .twofa-title strong { color: var(--gold); font-weight: 700; text-shadow: 0 0 12px var(--gold-30); animation: strongPulse 3s ease-in-out infinite; }
+    @keyframes strongPulse { 0%,100%{text-shadow:0 0 12px var(--gold-30);} 50%{text-shadow:0 0 20px var(--gold-60);} }
     .twofa-back {
-      display: block; text-align: center; margin-top: 12px;
-      font-size: 12px; color: var(--gold); text-decoration: underline;
-      background: transparent; border: none; cursor: pointer;
-      font-family: inherit; padding: 4px 0; width: 100%;
-      transition: transform 0.15s ease, color 0.15s ease;
-      touch-action: manipulation;
+      display: block; text-align: center; margin-top: 12px; font-size: 12px;
+      color: var(--gold); text-decoration: underline; background: transparent; border: none;
+      cursor: pointer; font-family: inherit; padding: 4px 0; width: 100%;
+      transition: transform .15s ease, color .15s ease; touch-action: manipulation;
     }
-    .twofa-back:hover { color: var(--gold-hi); transform: translateY(-1px); }
+    .twofa-back:hover:not(:disabled) { color: var(--gold-hi); transform: translateY(-1px); }
+    .twofa-back:disabled { opacity: .5; cursor: not-allowed; text-decoration: none; }
     .twofa-resend {
-      display: block; text-align: center; margin-top: 8px;
-      font-size: 12px; color: var(--gold); text-decoration: underline;
-      background: transparent; border: none; cursor: pointer;
-      font-family: inherit; padding: 4px 0; width: 100%;
-      transition: transform 0.15s ease, color 0.15s ease;
-      touch-action: manipulation;
+      display: block; text-align: center; margin-top: 8px; font-size: 12px;
+      color: var(--gold); text-decoration: underline; background: transparent; border: none;
+      cursor: pointer; font-family: inherit; padding: 4px 0; width: 100%;
+      transition: transform .15s ease, color .15s ease; touch-action: manipulation;
     }
-    .twofa-resend:hover:not(:disabled) {
-      color: var(--gold-hi);
-      transform: translateY(-1px);
-    }
-    .twofa-resend:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
+    .twofa-resend:hover:not(:disabled) { color: var(--gold-hi); transform: translateY(-1px); }
+    .twofa-resend:disabled { opacity: .5; cursor: not-allowed; text-decoration: none; }
     .resend-progress {
-      height: 2px; background: var(--resend-track);
-      border-radius: 1px; margin-top: 6px; overflow: hidden;
-      max-width: 220px; margin-left: auto; margin-right: auto;
+      height: 2px; background: var(--resend-track); border-radius: 1px; margin-top: 6px;
+      overflow: hidden; max-width: 220px; margin-left: auto; margin-right: auto;
     }
     .resend-progress span {
       display: block; height: 100%; width: 100%;
       background: linear-gradient(90deg, var(--gold), var(--gold-hi));
-      transform-origin: left;
-      transition: transform 1s linear;
+      transform-origin: left; transform: scaleX(0); transition: transform 1s linear;
     }
-
     @media (hover: none) {
-      .card::after {
-        animation: lineIn 0.8s ease-out, lineAutoShine 6s ease-in-out 1s infinite;
-      }
-      @keyframes lineAutoShine {
-        0%, 100% { filter: brightness(1); }
-        50% { filter: brightness(1.6); }
-      }
-      .shine {
-        opacity: 1;
-        animation: shineAuto 9s ease-in-out infinite;
-      }
+      .card::after { animation: lineIn .8s ease-out, lineAutoShine 6s ease-in-out 1s infinite; }
+      @keyframes lineAutoShine { 0%,100%{filter:brightness(1);} 50%{filter:brightness(1.6);} }
+      .shine { opacity: 1; animation: shineAuto 9s ease-in-out infinite; }
       @keyframes shineAuto {
-        0%, 100% { background: radial-gradient(circle at 20% 30%, var(--gold-14), transparent 42%); }
+        0%,100% { background: radial-gradient(circle at 20% 30%, var(--gold-14), transparent 42%); }
         25% { background: radial-gradient(circle at 80% 20%, var(--gold-14), transparent 42%); }
         50% { background: radial-gradient(circle at 70% 80%, var(--gold-14), transparent 42%); }
         75% { background: radial-gradient(circle at 30% 70%, var(--gold-14), transparent 42%); }
       }
-      .submit::after {
-        animation: submitShine 4s ease-in-out infinite;
-      }
-      @keyframes submitShine {
-        0% { left: -60%; }
-        40%, 100% { left: 120%; }
-      }
+      .submit::after { animation: submitShine 4s ease-in-out infinite; }
+      @keyframes submitShine { 0%{left:-60%;} 40%,100%{left:120%;} }
       .bg-dust { animation: driftDust 18s linear infinite alternate, dustAuto1 24s ease-in-out infinite; }
       .bg-dust-2 { animation: driftDust2 25s linear infinite alternate, dustAuto2 30s ease-in-out infinite; }
       .bg-dust-3 { animation: driftDust3 30s linear infinite alternate, dustAuto3 36s ease-in-out infinite; }
-      @keyframes dustAuto1 {
-        0%, 100% { transform: translate(0, 0); }
-        50% { transform: translate(14px, -12px); }
-      }
-      @keyframes dustAuto2 {
-        0%, 100% { transform: translate(0, 0); }
-        50% { transform: translate(-12px, 10px); }
-      }
-      @keyframes dustAuto3 {
-        0%, 100% { transform: translate(0, 0); }
-        50% { transform: translate(10px, 8px); }
-      }
+      @keyframes dustAuto1 { 0%,100%{transform:translate(0,0);} 50%{transform:translate(14px,-12px);} }
+      @keyframes dustAuto2 { 0%,100%{transform:translate(0,0);} 50%{transform:translate(-12px,10px);} }
+      @keyframes dustAuto3 { 0%,100%{transform:translate(0,0);} 50%{transform:translate(10px,8px);} }
     }
-
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-      }
-      .card, .card::after, .card::before, .card-perimeter, .card-scan, .card-noise, .card-glow, .corner, .logo::before, .logo-title, .logo-divider, .logo-divider::after, .logo-diamond, .twofa, .twofa-shield::before, .twofa-shield::after, .remember input[type="checkbox"]:checked, .remember input[type="checkbox"]:checked::after, .captcha-q.flash, .captcha-refresh, .tab.active::after, .tab-indicator, .tabs::before, .twofa-title strong, .oauth-icon svg, .msg.err svg, .msg.ok svg, .field input:focus, .bg-ash { animation: none; }
-      .bg-scene { animation: none; }
-      .bg-dust, .bg-dust-2, .bg-dust-3, .bg-ash { animation: none !important; }
-      .tab, .submit, .field input, .toggle-pass, .msg, .forgot, .strength .seg, .strength, .input-icon, .card, .shine, .oauth-btn, .oauth-icon, .remember input, .remember, .twofa-resend, .twofa-back, .captcha-q, .hint a, .resend-progress span, .tab-indicator { transition: none; }
-      .msg.err, .msg.ok { animation: none; }
-      .submit::after, .submit::before { display: none; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+      .submit::after, .submit::before, .shine, .card-scan, .card-noise, .card-glow { display: none !important; }
       .card { transform: none !important; animation: none !important; }
-      .card.success .card-glow { animation: none !important; }
-      .field input:focus { transform: none; }
-      .field input:hover { transform: none; }
-      .tab:hover, .tab:active, .tab.active:hover, .tab.active:active { transform: none; }
+      .field input:focus, .field input:hover, .tab:hover, .tab:active, .tab.active:hover, .tab.active:active,
+      .submit:active:not(:disabled), .submit:hover:not(:disabled), .oauth-btn:hover, .oauth-btn:active,
+      .oauth-btn:hover .oauth-icon, .remember:active, .twofa-resend:hover:not(:disabled),
+      .twofa-back:hover:not(:disabled), .forgot:hover, .hint a:hover, .captcha-q:hover, .captcha-q:hover .captcha-refresh { transform: none; }
       .toggle-pass:hover, .toggle-pass:active { transform: translateY(-50%); }
-      .submit:active:not(:disabled) { transform: none; animation: none; }
-      .submit:hover:not(:disabled) { animation: none; }
       .submit:hover:not(:disabled)::after { animation: none; }
-      .oauth-btn:hover, .oauth-btn:active { transform: none; }
-      .oauth-btn:hover .oauth-icon { transform: none; }
-      .remember:active { transform: none; }
-      .twofa-resend:hover:not(:disabled) { transform: none; }
-      .twofa-back:hover { transform: none; }
-      .forgot:hover { transform: none; }
-      .hint a:hover { transform: none; }
-      .captcha-q:hover { transform: none; }
-      .captcha-q:hover .captcha-refresh { transform: none; }
-      .shine { display: none !important; }
-      .card-scan { display: none !important; }
-      .card-noise { display: none !important; }
-      .card-glow { display: none !important; }
     }
     @media (max-width: 360px) {
       .card { padding: 24px 18px 22px; }
@@ -1292,37 +911,25 @@
       .twofa-shield { width: 40px; height: 40px; }
       .twofa-shield::after { width: 24px; height: 24px; }
     }
-    @media (max-height: 600px) {
-      body { align-items: flex-start; padding-top: 40px; overflow-y: auto; }
-    }
+    @media (max-height: 600px) { body { align-items: flex-start; padding-top: 40px; overflow-y: auto; } }
     @media (pointer: coarse) {
       .toggle-pass { width: 44px; height: 44px; }
       .tab { padding: 13px 8px; }
       .submit { height: 52px; }
     }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .checking {
-      position: fixed; inset: 0; z-index: 10;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--checking-bg);
-      color: var(--muted); font-size: 13px;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease;
+      position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+      background: var(--checking-bg); color: var(--muted); font-size: 13px;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
     }
     .checking.show { opacity: 1; pointer-events: auto; }
     .spinner {
       width: 28px; height: 28px; margin-right: 10px;
-      border: 2px solid var(--gold-24);
-      border-top-color: var(--gold);
-      border-right-color: var(--gold-40);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      border: 2px solid var(--gold-24); border-top-color: var(--gold); border-right-color: var(--gold-40);
+      border-radius: 50%; animation: spin .8s linear infinite;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .spinner { animation: none; border-top-color: var(--gold); }
-      .checking { transition: none; }
-    }
+    @keyframes spin { to{transform:rotate(360deg);} }
   </style>
 </head>
 <body>
@@ -1332,10 +939,9 @@
   <div class="bg-dust-2"></div>
   <div class="bg-dust-3"></div>
   <div class="bg-ash"></div>
-  <div class="bg-noise"></div>
 
-  <div class="checking" id="checking" role="status" aria-live="polite" aria-hidden="true">
-    <div class="spinner"></div>
+  <div class="checking" id="checking" role="status">
+    <div class="spinner" aria-hidden="true"></div>
     <span>Проверка сессии…</span>
   </div>
 
@@ -1351,19 +957,22 @@
     <span class="corner br" aria-hidden="true"></span>
 
     <div class="logo">
-      <h1 class="logo-title" data-text="КВАДРАТ-7">КВАДРАТ-7</h1>
+      <h1 class="logo-title">
+        <span class="logo-stroke" aria-hidden="true">КВАДРАТ-7</span>
+        КВАДРАТ-7
+      </h1>
       <div class="logo-sub">Сектор · Пепел</div>
     </div>
     <div class="logo-divider"><span class="logo-diamond" aria-hidden="true"></span></div>
 
-    <div class="tabs-wrap">
+    <div class="tabs-wrap" id="tabsWrap">
       <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
       <div class="tabs" role="tablist" aria-label="Режим входа" id="tabs">
-        <button type="button" class="tab active" id="tabLogin" data-tab="login" role="tab" aria-selected="true" aria-controls="formPanel">
+        <button type="button" class="tab active" id="tabLogin" data-tab="login" role="tab" aria-selected="true" aria-controls="formPanel" tabindex="0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
           Вход
         </button>
-        <button type="button" class="tab" id="tabRegister" data-tab="register" role="tab" aria-selected="false" aria-controls="formPanel">
+        <button type="button" class="tab" id="tabRegister" data-tab="register" role="tab" aria-selected="false" aria-controls="formPanel" tabindex="-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
           Регистрация
         </button>
@@ -1371,15 +980,14 @@
     </div>
 
     <div role="tabpanel" id="formPanel" aria-labelledby="tabLogin">
-      <form id="form" autocomplete="on" novalidate aria-label="Вход или регистрация">
+      <form id="form" autocomplete="on" novalidate>
         <div class="field hidden" id="reg-name-field">
           <label for="displayName">Позывной</label>
           <div class="input-wrap">
             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
             </svg>
-            <input id="displayName" type="text" maxlength="32" autocomplete="username" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="Например, Рейдер-7" aria-describedby="err-displayName" />
+            <input id="displayName" type="text" maxlength="32" minlength="2" autocomplete="username" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="Например, Рейдер-7" />
           </div>
           <div class="field-error" id="err-displayName" role="alert"></div>
         </div>
@@ -1388,10 +996,9 @@
           <label for="email">Email</label>
           <div class="input-wrap">
             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2" y="4" width="20" height="16" rx="2"/>
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
             </svg>
-            <input id="email" type="email" maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go" placeholder="you@example.com" aria-describedby="err-email" />
+            <input id="email" type="email" maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="next" placeholder="you@example.com" aria-describedby="err-email" />
           </div>
           <div class="field-error" id="err-email" role="alert"></div>
         </div>
@@ -1400,16 +1007,14 @@
           <label for="password">Пароль</label>
           <div class="input-wrap">
             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <input id="password" class="has-toggle" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="Минимум 8 символов" aria-describedby="err-password" />
+            <input id="password" class="has-toggle" type="password" minlength="8" autocomplete="current-password" enterkeyhint="go" placeholder="Минимум 8 символов" aria-describedby="err-password" />
             <span class="capslock" id="capslock" aria-hidden="true">Caps</span>
             <span class="sr-only" id="capslockSr" role="status" aria-live="polite"></span>
-            <button type="button" class="toggle-pass" id="togglePass" aria-label="Показать пароль" aria-pressed="false" aria-controls="password">
+            <button type="button" class="toggle-pass" id="togglePass" aria-label="Показать пароль" aria-pressed="false" aria-controls="password" title="Показать пароль">
               <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                <circle cx="12" cy="12" r="3"/>
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
               </svg>
               <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
@@ -1420,25 +1025,23 @@
           </div>
           <div class="field-error" id="err-password" role="alert"></div>
           <div class="strength" id="strength" aria-hidden="true">
-            <span class="seg"></span><span class="seg"></span>
-            <span class="seg"></span><span class="seg"></span>
+            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
           </div>
           <div class="strength-label" id="strengthLabel" aria-live="polite"></div>
-          <button type="button" class="forgot" id="forgotLink">Забыли пароль?</button>
+          <button type="button" class="forgot" id="forgotLink" aria-disabled="true" title="Восстановление пароля пока недоступно">Забыли пароль?</button>
         </div>
 
         <div class="field hidden" id="captcha-field">
           <label for="captchaInput">Проверка: решите пример</label>
           <div class="captcha">
-            <button type="button" class="captcha-q" id="captchaQ" title="Нажмите, чтобы обновить пример">
-              <span class="captcha-q-text" id="captchaQText" aria-live="polite">—</span>
+            <button type="button" class="captcha-q" id="captchaQ" title="Нажмите, чтобы обновить пример" aria-label="Пример. Нажмите, чтобы обновить">
+              <span class="captcha-q-text" id="captchaQText">—</span>
               <svg class="captcha-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="23 4 23 10 17 10"/>
-                <polyline points="1 20 1 14 7 14"/>
+                <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
               </svg>
             </button>
-            <input id="captchaInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Ответ" aria-describedby="err-captcha" />
+            <input id="captchaInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Ответ" />
           </div>
           <div class="field-error" id="err-captcha" role="alert"></div>
         </div>
@@ -1448,12 +1051,10 @@
           <span>Запомнить меня</span>
         </label>
 
-        <button class="submit" type="submit" id="submitBtn" aria-describedby="msg" disabled>Войти в Сектор</button>
+        <button class="submit" type="submit" id="submitBtn" disabled aria-describedby="msg">Войти в Сектор</button>
       </form>
 
-      <div class="divider-or" id="dividerOr" role="separator" aria-label="или">
-        <span aria-hidden="true">или</span>
-      </div>
+      <div class="divider-or" id="dividerOr" role="separator" aria-label="или"><span aria-hidden="true">или</span></div>
       <div class="oauth-row" id="oauthRow">
         <button type="button" class="oauth-btn google" id="oauthGoogle" aria-label="Войти через Google">
           <span class="oauth-icon">
@@ -1474,174 +1075,233 @@
         </button>
       </div>
 
-      <div class="twofa hidden" id="twofaPanel">
-        <div class="twofa-title">
+      <div class="twofa hidden" id="twofaPanel" role="region" aria-labelledby="twofaTitle" aria-hidden="true">
+        <div class="twofa-title" id="twofaTitle">
           <span class="twofa-shield" aria-hidden="true"></span>
           Введите код из приложения
           <strong>двухфакторной аутентификации</strong>
         </div>
         <div class="field">
           <label for="twofaCode">Код (6 цифр)</label>
-          <input id="twofaCode" type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code" spellcheck="false" placeholder="000000" />
+          <input id="twofaCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" spellcheck="false" placeholder="000000" aria-describedby="err-twofa" />
+          <div class="field-error" id="err-twofa" role="alert"></div>
         </div>
-        <button type="button" class="submit" id="twofaSubmit">Подтвердить</button>
+        <button type="button" class="submit" id="twofaSubmit" disabled>Подтвердить</button>
         <button type="button" class="twofa-resend" id="twofaResend">Отправить код повторно</button>
-        <div class="resend-progress" aria-hidden="true"><span id="resendBar"></span></div>
-        <button type="button" class="twofa-back" id="twofaBack">← Назад ко входу</button>
+        <div class="resend-progress" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-valuetext="Таймер неактивен" aria-label="Таймер повторной отправки">
+          <span id="resendBar"></span>
+        </div>
+        <button type="button" class="twofa-back" id="twofaBack"><span aria-hidden="true">←</span> Назад ко входу</button>
       </div>
 
       <div class="msg" id="msg" role="status"></div>
 
       <div class="hint">
         Для игры нужен аккаунт. Гостевой режим отключён.<br />
-        <a href="index.html" aria-label="На главную">← На главную</a>
+        <a href="index.html"><span aria-hidden="true">←</span> На главную</a>
       </div>
     </div>
   </div>
 
   <script src="common.js"></script>
   <script>
+  (function () {
+    'use strict';
     if (typeof KV7 === 'undefined') {
       document.body.innerHTML = '<p style="padding:20px;color:#f3a6a2;font-family:sans-serif;">Ошибка: common.js не загружен.</p>';
       throw new Error('KV7 missing');
     }
 
+    /* ============================================================
+       КОНФИГ
+       ============================================================ */
+    const TIMEOUTS = {
+      login: 10000,
+      me: 5000,
+      captcha: 8000,
+      twofa: 12000,
+      redirectDelay: 800,
+      redirectFallback: 5000,
+      resendCooldown: 30,
+      cardInFallback: 700,
+      checkingDelay: 250
+    };
     const ERROR_MESSAGES = {
       bad_email: 'Некорректный email.',
       weak_password: 'Пароль минимум 8 символов.',
       email_taken: 'Такой email уже зарегистрирован.',
       invalid_credentials: 'Неверный email или пароль.',
-      server_error: 'Сервер недоступен. Попробуйте позже.',
+      server_error: 'Сервер вернул ошибку. Попробуйте позже.',
       unauthorized: 'Сессия истекла. Войдите снова.',
       captcha_invalid: 'Неверный ответ на пример.',
-      invalid_code: 'Неверный код.'
+      captcha_required: 'Требуется проверка. Обновите пример.',
+      captcha_expired: 'Проверка устарела. Обновите пример.',
+      invalid_code: 'Неверный код.',
+      rate_limited: 'Слишком много попыток. Подождите.',
+      network_error: 'Нет соединения. Проверьте сеть и попробуйте позже.'
     };
+    const REMEMBER_KEY = 'kv7_remember_email';
 
+    /* ============================================================
+       УТИЛИТЫ
+       ============================================================ */
+    const $ = (id) => document.getElementById(id);
+    const storage = {
+      get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+      remove(k) { try { localStorage.removeItem(k); } catch (_) {} }
+    };
+    function randomInt(max) {
+      if (max <= 0) return 0;
+      if (max > 0xFFFFFFFF) return Math.floor(Math.random() * max);
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        const limit = Math.floor(0xFFFFFFFF / max) * max;
+        let x;
+        do { window.crypto.getRandomValues(arr); x = arr[0]; } while (x >= limit);
+        return x % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+    function restartAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+    /* ============================================================
+       СОСТОЯНИЕ
+       ============================================================ */
     const state = {
       mode: 'login',
       submitting: false,
       ctrl: null,
       twofaCtrl: null,
+      initCtrl: null,
       captchaCtrl: null,
       pendingEmail: '',
-      pendingPassword: '',
       resendTimer: null,
-      resendTotal: 30,
+      resendTotal: TIMEOUTS.resendCooldown,
+      redirectTimer: null,
+      redirectFallbackTimer: null,
       captchaId: null,
       captchaAnswer: null,
       captchaLoading: false,
       lastStrength: '',
       lastCaps: false,
-      saveCardInFallback: null
+      cardInFallbackTimer: null,
+      initialCheckDone: false,
+      rememberTouched: false
     };
 
-    const form = document.getElementById('form');
-    const msg = document.getElementById('msg');
-    const btn = document.getElementById('submitBtn');
-    const regNameField = document.getElementById('reg-name-field');
-    const passwordInput = document.getElementById('password');
-    const displayNameInput = document.getElementById('displayName');
-    const emailInput = document.getElementById('email');
-    const togglePass = document.getElementById('togglePass');
-    const strength = document.getElementById('strength');
-    const strengthLabel = document.getElementById('strengthLabel');
-    const forgotLink = document.getElementById('forgotLink');
-    const formPanel = document.getElementById('formPanel');
-    const checking = document.getElementById('checking');
-    const card = document.getElementById('card');
-    const shine = document.getElementById('shine');
-    const dust1 = document.querySelector('.bg-dust');
-    const dust2 = document.querySelector('.bg-dust-2');
-    const dust3 = document.querySelector('.bg-dust-3');
-    const captchaField = document.getElementById('captcha-field');
-    const captchaQ = document.getElementById('captchaQ');
-    const captchaQText = document.getElementById('captchaQText');
-    const captchaInput = document.getElementById('captchaInput');
-    const rememberWrap = document.getElementById('rememberWrap');
-    const rememberMe = document.getElementById('rememberMe');
-    const oauthGoogle = document.getElementById('oauthGoogle');
-    const oauthGithub = document.getElementById('oauthGithub');
-    const capslock = document.getElementById('capslock');
-    const capslockSr = document.getElementById('capslockSr');
-    const twofaPanel = document.getElementById('twofaPanel');
-    const twofaCode = document.getElementById('twofaCode');
-    const twofaSubmit = document.getElementById('twofaSubmit');
-    const twofaBack = document.getElementById('twofaBack');
-    const twofaResend = document.getElementById('twofaResend');
-    const dividerOr = document.getElementById('dividerOr');
-    const oauthRow = document.getElementById('oauthRow');
-    const tabIndicator = document.getElementById('tabIndicator');
-    const resendBar = document.getElementById('resendBar');
-
+    /* ============================================================
+       DOM-ССЫЛКИ
+       ============================================================ */
+    const form = $('form'), msg = $('msg'), btn = $('submitBtn');
+    const regNameField = $('reg-name-field');
+    const passwordInput = $('password'), displayNameInput = $('displayName'), emailInput = $('email');
+    const togglePass = $('togglePass'), strength = $('strength'), strengthLabel = $('strengthLabel'), forgotLink = $('forgotLink');
+    const formPanel = $('formPanel'), checking = $('checking'), card = $('card'), shine = $('shine');
+    const dust1 = document.querySelector('.bg-dust'), dust2 = document.querySelector('.bg-dust-2'), dust3 = document.querySelector('.bg-dust-3');
+    const captchaField = $('captcha-field'), captchaQ = $('captchaQ'), captchaQText = $('captchaQText'), captchaInput = $('captchaInput');
+    const rememberWrap = $('rememberWrap'), rememberMe = $('rememberMe');
+    const oauthGoogle = $('oauthGoogle'), oauthGithub = $('oauthGithub');
+    const capslock = $('capslock'), capslockSr = $('capslockSr');
+    const twofaPanel = $('twofaPanel'), twofaCode = $('twofaCode'), twofaSubmit = $('twofaSubmit'), twofaBack = $('twofaBack'), twofaResend = $('twofaResend');
+    const errTwofa = $('err-twofa');
+    const dividerOr = $('dividerOr'), oauthRow = $('oauthRow'), tabIndicator = $('tabIndicator');
+    const tabsWrapEl = document.querySelector('.tabs');
+    const tabButtons = Array.from(document.querySelectorAll('.tab'));
     const fieldErrors = {
-      email: document.getElementById('err-email'),
-      password: document.getElementById('err-password'),
-      displayName: document.getElementById('err-displayName'),
-      captcha: document.getElementById('err-captcha')
+      email: $('err-email'),
+      password: $('err-password'),
+      displayName: $('err-displayName'),
+      captcha: $('err-captcha')
     };
-
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const canHover = window.matchMedia('(hover: hover)').matches;
     const hasGyro = 'DeviceOrientationEvent' in window;
 
+    /* ============================================================
+       RETURN_TO — безопасный редирект только на свой origin
+       ============================================================ */
     function getReturnTo() {
       try {
         const params = new URLSearchParams(window.location.search);
         const next = params.get('next');
-        if (next && /^\/(?!\/)/.test(next)) return next;
-      } catch (_) {}
-      return 'game.html';
+        if (!next) return 'game.html';
+        const url = new URL(next, window.location.origin);
+        if (url.origin !== window.location.origin) return 'game.html';
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return 'game.html';
+        return url.pathname + url.search + url.hash;
+      } catch (_) { return 'game.html'; }
     }
     const RETURN_TO = getReturnTo();
 
-    // === Fallback для cardIn: снимаем анимацию по таймеру или animationend ===
+    /* ============================================================
+       АВТО-РЕДИРЕКТ ПРИ ЖИВОЙ СЕССИИ + ?reason=expired + ?error=
+       ============================================================ */
+    (function handleQueryAndSession() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const reason = params.get('reason');
+        if (reason === 'expired') {
+          setMsg('Сессия истекла. Войдите снова.', 'err');
+          params.delete('reason');
+          const rest = params.toString();
+          try { history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); } catch (_) {}
+        }
+        const oauthErr = params.get('error');
+        if (oauthErr) {
+          const map = {
+            oauth_failed: 'Не удалось войти через провайдера.',
+            access_denied: 'Доступ запрещён.',
+            state_mismatch: 'Ошибка безопасности. Попробуйте снова.'
+          };
+          setMsg(map[oauthErr] || 'Ошибка входа.', 'err');
+          params.delete('error');
+          const rest = params.toString();
+          try { history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); } catch (_) {}
+        }
+      } catch (_) {}
+
+      (async function autoRedirect() {
+        try {
+          checking.classList.add('show');
+          const me = await KV7.apiMe();
+          if (me && me.displayName) {
+            window.location.replace(RETURN_TO);
+            return;
+          }
+        } catch (_) {}
+        checking.classList.remove('show');
+      })();
+    })();
+
+    /* ============================================================
+       АНИМАЦИЯ КАРТОЧКИ
+       ============================================================ */
+    function finishCardIn() {
+      clearTimeout(state.cardInFallbackTimer); state.cardInFallbackTimer = null;
+      card.style.animation = 'none';
+      card.classList.add('card-animated-done');
+      card.removeEventListener('animationend', onCardInEnd);
+    }
     function onCardInEnd(e) {
-      if (e.animationName === 'cardIn') {
-        clearTimeout(state.saveCardInFallback);
-        state.saveCardInFallback = null;
-        card.style.animation = '';
-        card.classList.add('card-animated-done');
-        card.removeEventListener('animationend', onCardInEnd);
-      }
+      if (e.animationName === 'cardIn') finishCardIn();
     }
     if (reduceMotion) {
-      card.style.animation = '';
+      card.style.animation = 'none';
       card.classList.add('card-animated-done');
     } else {
-      state.saveCardInFallback = setTimeout(() => {
-        card.style.animation = '';
-        card.classList.add('card-animated-done');
-        card.removeEventListener('animationend', onCardInEnd);
-        state.saveCardInFallback = null;
-      }, 700);
+      state.cardInFallbackTimer = setTimeout(finishCardIn, TIMEOUTS.cardInFallback);
       card.addEventListener('animationend', onCardInEnd);
     }
 
-    // === ResizeObserver для --card-h (сканлайн) + отключение при pagehide ===
-    function updateCardHeight() {
-      card.style.setProperty('--card-h', card.offsetHeight + 'px');
-    }
-    updateCardHeight();
-    let cardResizeObserver = null;
-    if ('ResizeObserver' in window) {
-      cardResizeObserver = new ResizeObserver(updateCardHeight);
-      cardResizeObserver.observe(card);
-    } else {
-      window.addEventListener('resize', updateCardHeight);
-    }
-    window.addEventListener('pagehide', () => {
-      if (cardResizeObserver) {
-        cardResizeObserver.disconnect();
-        cardResizeObserver = null;
-      }
-    });
-
-    // === Hover-устройства: мышь ===
+    /* ============================================================
+       TILT-ЭФФЕКТ (только после завершения cardIn)
+       ============================================================ */
     if (!reduceMotion && canHover) {
-      let cardRect = null;
-      let rafId = null;
+      let cardRect = null, rafId = null;
       const resetRect = () => { cardRect = null; };
       card.addEventListener('mouseenter', () => {
+        if (!card.classList.contains('card-animated-done')) return;
         cardRect = card.getBoundingClientRect();
         card.style.willChange = 'transform';
       });
@@ -1649,203 +1309,126 @@
         if (rafId || !cardRect) return;
         rafId = requestAnimationFrame(() => {
           rafId = null;
-          const x = (e.clientX - cardRect.left) / cardRect.width - 0.5;
-          const y = (e.clientY - cardRect.top) / cardRect.height - 0.5;
-          const rx = -y * 5;
-          const ry = x * 5;
-          card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+          const x = (e.clientX - cardRect.left) / cardRect.width - .5;
+          const y = (e.clientY - cardRect.top) / cardRect.height - .5;
+          card.style.transform = `perspective(1000px) rotateX(${-y*5}deg) rotateY(${x*5}deg)`;
           if (shine) {
-            const px = (e.clientX - cardRect.left) / cardRect.width * 100;
-            const py = (e.clientY - cardRect.top) / cardRect.height * 100;
-            shine.style.setProperty('--mx', px + '%');
-            shine.style.setProperty('--my', py + '%');
+            shine.style.setProperty('--mx', ((e.clientX - cardRect.left) / cardRect.width * 100) + '%');
+            shine.style.setProperty('--my', ((e.clientY - cardRect.top) / cardRect.height * 100) + '%');
           }
         });
       });
       card.addEventListener('mouseleave', () => {
-        cardRect = null;
-        card.style.willChange = '';
-        card.style.transform = '';
-        if (shine) {
-          shine.style.removeProperty('--mx');
-          shine.style.removeProperty('--my');
-        }
+        cardRect = null; card.style.willChange = ''; card.style.transform = '';
+        if (shine) { shine.style.removeProperty('--mx'); shine.style.removeProperty('--my'); }
       });
       window.addEventListener('resize', resetRect);
       window.addEventListener('scroll', resetRect, { passive: true });
-
       let dustRaf = null;
       window.addEventListener('mousemove', (e) => {
         if (dustRaf) return;
         dustRaf = requestAnimationFrame(() => {
           dustRaf = null;
-          const px = (e.clientX / window.innerWidth - 0.5) * 2;
-          const py = (e.clientY / window.innerHeight - 0.5) * 2;
-          if (dust1) dust1.style.transform = `translate(${px * 8}px, ${py * 8}px)`;
-          if (dust2) dust2.style.transform = `translate(${px * -5}px, ${py * -5}px)`;
-          if (dust3) dust3.style.transform = `translate(${px * 3}px, ${py * 3}px)`;
+          const px = (e.clientX / window.innerWidth - .5) * 2, py = (e.clientY / window.innerHeight - .5) * 2;
+          if (dust1) dust1.style.transform = `translate(${px*8}px,${py*8}px)`;
+          if (dust2) dust2.style.transform = `translate(${px*-5}px,${py*-5}px)`;
+          if (dust3) dust3.style.transform = `translate(${px*3}px,${py*3}px)`;
         });
       });
     }
 
-    // === Тач-устройства: касание + гироскоп ===
+    /* ============================================================
+       TOUCH + GYRO (мобильные)
+       ============================================================ */
     if (!reduceMotion && !canHover) {
-      let touchRect = null;
-      let gyroEnabled = false;
-      let gyroAttempts = 0;
-      let gyroFallbackTimer = null;
-      let gyroRaf = null;
-      let lastGyroAt = 0;
-      let onOrientation = null;
+      let touchRect = null, gyroEnabled = false, gyroAttempts = 0, gyroFallbackTimer = null, gyroRetryTimer = null, gyroRaf = null, lastGyroAt = 0, onOrientation = null;
       const MAX_GYRO_ATTEMPTS = 3;
-
-      const isInteractive = (target) => {
-        return target && typeof target.closest === 'function' &&
-          target.closest('button, input, a, label, select, textarea');
-      };
-
+      const isInteractive = (target) => target && typeof target.closest === 'function' && target.closest('button, input, a, label, select, textarea');
       card.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
         if (isInteractive(e.target)) return;
-        touchRect = card.getBoundingClientRect();
-        card.classList.add('touch-active');
+        if (!card.classList.contains('card-animated-done')) return;
+        touchRect = card.getBoundingClientRect(); card.classList.add('touch-active');
         const t = e.touches[0];
-        const x = (t.clientX - touchRect.left) / touchRect.width - 0.5;
-        const y = (t.clientY - touchRect.top) / touchRect.height - 0.5;
-        const rx = -y * 4;
-        const ry = x * 4;
-        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        const x = (t.clientX - touchRect.left) / touchRect.width - .5, y = (t.clientY - touchRect.top) / touchRect.height - .5;
+        card.style.transform = `perspective(1000px) rotateX(${-y*4}deg) rotateY(${x*4}deg)`;
         if (shine) {
-          const px = (t.clientX - touchRect.left) / touchRect.width * 100;
-          const py = (t.clientY - touchRect.top) / touchRect.height * 100;
-          shine.style.setProperty('--mx', px + '%');
-          shine.style.setProperty('--my', py + '%');
+          shine.style.setProperty('--mx', ((t.clientX - touchRect.left) / touchRect.width * 100) + '%');
+          shine.style.setProperty('--my', ((t.clientY - touchRect.top) / touchRect.height * 100) + '%');
         }
       }, { passive: true });
-
       card.addEventListener('touchmove', (e) => {
         if (e.touches.length !== 1 || !touchRect) return;
         const t = e.touches[0];
-        const x = (t.clientX - touchRect.left) / touchRect.width - 0.5;
-        const y = (t.clientY - touchRect.top) / touchRect.height - 0.5;
-        const rx = -y * 4;
-        const ry = x * 4;
-        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        const x = (t.clientX - touchRect.left) / touchRect.width - .5, y = (t.clientY - touchRect.top) / touchRect.height - .5;
+        card.style.transform = `perspective(1000px) rotateX(${-y*4}deg) rotateY(${x*4}deg)`;
         if (shine) {
-          const px = (t.clientX - touchRect.left) / touchRect.width * 100;
-          const py = (t.clientY - touchRect.top) / touchRect.height * 100;
-          shine.style.setProperty('--mx', px + '%');
-          shine.style.setProperty('--my', py + '%');
+          shine.style.setProperty('--mx', ((t.clientX - touchRect.left) / touchRect.width * 100) + '%');
+          shine.style.setProperty('--my', ((t.clientY - touchRect.top) / touchRect.height * 100) + '%');
         }
       }, { passive: true });
-
       const endTouch = () => {
-        touchRect = null;
-        card.classList.remove('touch-active');
-        card.style.transform = '';
-        if (shine) {
-          shine.style.removeProperty('--mx');
-          shine.style.removeProperty('--my');
-        }
+        touchRect = null; card.classList.remove('touch-active'); card.style.transform = '';
+        if (shine) { shine.style.removeProperty('--mx'); shine.style.removeProperty('--my'); }
       };
       card.addEventListener('touchend', endTouch, { passive: true });
       card.addEventListener('touchcancel', endTouch, { passive: true });
-
       const enableGyro = () => {
         if (gyroEnabled) return;
-        gyroEnabled = true;
-        gyroAttempts++;
-        card.classList.add('gyro-active');
-        lastGyroAt = 0;
-
+        gyroEnabled = true; gyroAttempts++; card.classList.add('gyro-active'); lastGyroAt = 0;
         onOrientation = (e) => {
           if (gyroRaf) return;
           gyroRaf = requestAnimationFrame(() => {
             gyroRaf = null;
             if (e.beta == null || e.gamma == null) return;
-            const beta = Math.max(-45, Math.min(45, e.beta));
-            const gamma = Math.max(-45, Math.min(45, e.gamma));
-            const rx = -beta * 0.08;
-            const ry = gamma * 0.08;
-            if (!touchRect) {
-              card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-            }
-            if (shine) {
-              const px = 50 + gamma * 1.1;
-              const py = 50 + beta * 1.1;
-              shine.style.setProperty('--mx', px + '%');
-              shine.style.setProperty('--my', py + '%');
-            }
-            if (dust1) dust1.style.transform = `translate(${gamma * 0.4}px, ${beta * 0.4}px)`;
-            if (dust2) dust2.style.transform = `translate(${gamma * -0.25}px, ${beta * -0.25}px)`;
-            if (dust3) dust3.style.transform = `translate(${gamma * 0.15}px, ${beta * 0.15}px)`;
+            const beta = Math.max(-45, Math.min(45, e.beta)), gamma = Math.max(-45, Math.min(45, e.gamma));
+            if (!touchRect) card.style.transform = `perspective(1000px) rotateX(${-beta*.08}deg) rotateY(${gamma*.08}deg)`;
+            if (shine) { shine.style.setProperty('--mx', (50 + gamma*1.1) + '%'); shine.style.setProperty('--my', (50 + beta*1.1) + '%'); }
+            if (dust1) dust1.style.transform = `translate(${gamma*.4}px,${beta*.4}px)`;
+            if (dust2) dust2.style.transform = `translate(${gamma*-.25}px,${beta*-.25}px)`;
+            if (dust3) dust3.style.transform = `translate(${gamma*.15}px,${beta*.15}px)`;
             lastGyroAt = Date.now();
           });
         };
-
         window.addEventListener('deviceorientation', onOrientation, { passive: true });
-
         clearTimeout(gyroFallbackTimer);
         gyroFallbackTimer = setTimeout(() => {
           if (Date.now() - lastGyroAt > 3000) {
-            gyroEnabled = false;
-            card.classList.remove('gyro-active');
-            card.style.transform = '';
-            if (shine) {
-              shine.style.removeProperty('--mx');
-              shine.style.removeProperty('--my');
-            }
-            if (onOrientation) {
-              window.removeEventListener('deviceorientation', onOrientation);
-              onOrientation = null;
-            }
+            gyroEnabled = false; card.classList.remove('gyro-active'); card.style.transform = '';
+            if (shine) { shine.style.removeProperty('--mx'); shine.style.removeProperty('--my'); }
+            if (onOrientation) { window.removeEventListener('deviceorientation', onOrientation); onOrientation = null; }
             if (gyroAttempts < MAX_GYRO_ATTEMPTS) {
-              setTimeout(() => {
-                if (!gyroEnabled) enableGyro();
-              }, 5000);
+              gyroRetryTimer = setTimeout(() => { gyroRetryTimer = null; if (!gyroEnabled) enableGyro(); }, 5000);
             }
           }
         }, 3500);
       };
-
-      window.addEventListener('pagehide', () => {
-        clearTimeout(gyroFallbackTimer);
-        gyroFallbackTimer = null;
-        if (onOrientation) {
-          window.removeEventListener('deviceorientation', onOrientation);
-          onOrientation = null;
-        }
-        if (gyroRaf) {
-          cancelAnimationFrame(gyroRaf);
-          gyroRaf = null;
-        }
-      });
-
-      const needsPermission = typeof DeviceOrientationEvent !== 'undefined' &&
-        typeof DeviceOrientationEvent.requestPermission === 'function';
-
+      const needsPermission = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
       try {
-        if (hasGyro && !needsPermission) {
-          enableGyro();
-        } else if (hasGyro && needsPermission) {
+        if (hasGyro && !needsPermission) enableGyro();
+        else if (hasGyro && needsPermission) {
           const askOnce = () => {
             try {
               const p = DeviceOrientationEvent.requestPermission();
-              if (p && typeof p.then === 'function') {
-                p.then((state) => {
-                  if (state === 'granted') enableGyro();
-                }).catch(() => {});
-              }
+              if (p && typeof p.then === 'function') p.then((res) => { if (res === 'granted') enableGyro(); }).catch(() => {});
             } catch (_) {}
           };
           card.addEventListener('touchstart', askOnce, { once: true, passive: true });
         }
       } catch (_) {}
+      window.addEventListener('pagehide', () => {
+        clearTimeout(gyroFallbackTimer); clearTimeout(gyroRetryTimer);
+        gyroFallbackTimer = null; gyroRetryTimer = null;
+        if (onOrientation) { window.removeEventListener('deviceorientation', onOrientation); onOrientation = null; }
+        if (gyroRaf) { cancelAnimationFrame(gyroRaf); gyroRaf = null; }
+      });
     }
 
-    // === Caps Lock индикатор ===
+    /* ============================================================
+       CAPS LOCK
+       ============================================================ */
     function updateCaps(e) {
-      if (!e.getModifierState) return;
+      if (!e || !e.getModifierState) return;
       const on = e.getModifierState('CapsLock');
       if (on === state.lastCaps) return;
       state.lastCaps = on;
@@ -1854,234 +1437,219 @@
     }
     function resetCaps() {
       if (!state.lastCaps) return;
-      state.lastCaps = false;
-      capslock.classList.remove('show');
-      if (capslockSr) capslockSr.textContent = '';
+      state.lastCaps = false; capslock.classList.remove('show');
     }
     passwordInput.addEventListener('keydown', updateCaps);
     passwordInput.addEventListener('keyup', updateCaps);
-    passwordInput.addEventListener('input', updateCaps);
     passwordInput.addEventListener('blur', resetCaps);
 
-    // === Скрытие пароля ===
     function resetPasswordView() {
-      passwordInput.type = 'password';
-      togglePass.setAttribute('aria-pressed', 'false');
-      togglePass.setAttribute('aria-label', 'Показать пароль');
+      if (passwordInput.type === 'text') {
+        passwordInput.type = 'password';
+        togglePass.setAttribute('aria-pressed', 'false');
+        togglePass.setAttribute('aria-label', 'Показать пароль');
+        togglePass.title = 'Показать пароль';
+      }
       resetCaps();
     }
-    passwordInput.addEventListener('blur', () => {
-      if (passwordInput.type === 'text') resetPasswordView();
-    });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        if (passwordInput.type === 'text') resetPasswordView();
-        resetCaps();
+        resetPasswordView(); resetCaps();
+        if (twofaCode && twofaCode.value) {
+          twofaCode.value = '';
+          updateTwofaSubmitState();
+        }
       }
     });
 
-    // === «Запомнить меня» ===
-    const REMEMBER_KEY = 'kv7_remember_email';
-    try {
-      const saved = localStorage.getItem(REMEMBER_KEY);
-      if (saved) {
-        emailInput.value = saved;
-        rememberMe.checked = true;
-      }
-    } catch (_) {}
+    /* ============================================================
+       ВОССТАНОВЛЕНИЕ СОХРАНЁННОГО EMAIL
+       ============================================================ */
+    (function restoreRememberedEmail() {
+      const saved = storage.get(REMEMBER_KEY);
+      if (saved) { emailInput.value = saved; rememberMe.checked = true; }
+    })();
+    rememberMe.addEventListener('change', () => { state.rememberTouched = true; });
+    emailInput.addEventListener('input', () => {
+      if (state.mode !== 'login' || state.rememberTouched) return;
+      const saved = storage.get(REMEMBER_KEY);
+      if (!saved) return;
+      rememberMe.checked = emailInput.value.trim() === saved;
+    });
 
-    // === Капча ===
-    function randomInt(max) {
-      if (max <= 0) return 0;
-      if (window.crypto && window.crypto.getRandomValues) {
-        const arr = new Uint32Array(1);
-        const limit = Math.floor(0xFFFFFFFF / max) * max;
-        let x;
-        do {
-          window.crypto.getRandomValues(arr);
-          x = arr[0];
-        } while (x >= limit);
-        return x % max;
-      }
-      return Math.floor(Math.random() * max);
+    /* ============================================================
+       КАПЧА
+       ============================================================ */
+    function setCaptchaQuestion(text, ariaText) {
+      captchaQText.textContent = text;
+      captchaQ.setAttribute('aria-label', ariaText);
+      captchaQ.title = ariaText;
     }
-
     function generateLocalCaptcha() {
-      const a = randomInt(9) + 1;
-      const b = randomInt(9) + 1;
-      const ops = ['+', '-', '×'];
-      const op = ops[randomInt(ops.length)];
-      let q, ans;
-      if (op === '+') { q = a + ' + ' + b; ans = a + b; }
-      else if (op === '-') {
-        const big = Math.max(a, b), small = Math.min(a, b);
-        q = big + ' − ' + small; ans = big - small;
-      } else {
-        const x = randomInt(5) + 2;
-        const y = randomInt(5) + 2;
-        q = x + ' × ' + y; ans = x * y;
-      }
-      state.captchaId = null;
-      state.captchaAnswer = ans;
-      captchaQText.textContent = q + ' = ?';
+      let a, b, op, q, ans;
+      do {
+        a = randomInt(9) + 1; b = randomInt(9) + 1;
+        const ops = ['+', '-', '×']; op = ops[randomInt(ops.length)];
+        if (op === '+') { q = a + ' + ' + b; ans = a + b; }
+        else if (op === '-') {
+          const big = Math.max(a, b), small = Math.min(a, b);
+          q = big + ' − ' + small; ans = big - small;
+        }
+        else { const x = randomInt(5) + 2, y = randomInt(5) + 2; q = x + ' × ' + y; ans = x * y; }
+      } while (op === '-' && ans === 0);
+      state.captchaId = null; state.captchaAnswer = ans;
+      setCaptchaQuestion(q + ' = ?', 'Пример: ' + q + '. Нажмите, чтобы обновить');
       captchaInput.value = '';
-      markInvalid(captchaInput, false);
-      clearFieldError(fieldErrors.captcha);
-      captchaQ.classList.remove('flash');
-      void captchaQ.offsetWidth;
-      captchaQ.classList.add('flash');
+      markInvalid(captchaInput, false); clearFieldError(fieldErrors.captcha);
+      restartAnim(captchaQ, 'flash');
     }
-
-    async function loadCaptcha() {
+    async function loadCaptcha(showInfoAfter) {
       if (state.captchaLoading) return;
-      state.captchaLoading = true;
-      captchaQ.disabled = true;
-      if (state.captchaCtrl) {
-        try { state.captchaCtrl.abort(); } catch (_) {}
-      }
-      state.captchaCtrl = new AbortController();
-      const timer = setTimeout(() => state.captchaCtrl && state.captchaCtrl.abort(), 8000);
+      state.captchaLoading = true; captchaQ.disabled = true;
+      captchaQ.setAttribute('aria-busy', 'true');
+      if (state.captchaCtrl) { try { state.captchaCtrl.abort(); } catch (_) {} }
+      const ctrl = new AbortController();
+      state.captchaCtrl = ctrl;
+      const timer = setTimeout(() => ctrl.abort(), TIMEOUTS.captcha);
       try {
-        const r = await fetch('/api/captcha', {
-          credentials: 'include',
-          signal: state.captchaCtrl.signal
-        });
+        const r = await fetch('/api/captcha', { credentials: 'include', signal: ctrl.signal });
         if (!r.ok) throw new Error('captcha_http_' + r.status);
         const data = await r.json();
         if (!data || !data.id || !data.question) throw new Error('captcha_bad');
-        state.captchaId = data.id;
-        state.captchaAnswer = null;
-        captchaQText.textContent = data.question + ' = ?';
-        captchaInput.value = '';
-        markInvalid(captchaInput, false);
-        clearFieldError(fieldErrors.captcha);
-        captchaQ.classList.remove('flash');
-        void captchaQ.offsetWidth;
-        captchaQ.classList.add('flash');
+        state.captchaId = data.id; state.captchaAnswer = null;
+        setCaptchaQuestion(data.question + ' = ?', 'Пример: ' + data.question + '. Нажмите, чтобы обновить');
+        captchaInput.value = ''; markInvalid(captchaInput, false); clearFieldError(fieldErrors.captcha);
+        restartAnim(captchaQ, 'flash');
+        if (showInfoAfter) setMsg('Пример обновлён. Введите новый ответ.', 'info');
       } catch (err) {
-        if (err && err.name === 'AbortError') {
-          // отмена
-        } else {
-          generateLocalCaptcha();
-        }
+        if (!(err && err.name === 'AbortError')) generateLocalCaptcha();
       } finally {
-        clearTimeout(timer);
-        state.captchaLoading = false;
-        state.captchaCtrl = null;
+        clearTimeout(timer); state.captchaLoading = false;
+        if (state.captchaCtrl === ctrl) state.captchaCtrl = null;
         captchaQ.disabled = false;
+        captchaQ.removeAttribute('aria-busy');
+        updateSubmitState();
       }
     }
+    captchaQ.addEventListener('click', () => loadCaptcha(true));
 
-    captchaQ.addEventListener('click', loadCaptcha);
-    captchaQ.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        loadCaptcha();
-      }
-    });
-
+    /* ============================================================
+       ВАЛИДАЦИЯ / СОСТОЯНИЕ КНОПКИ
+       ============================================================ */
     function updateSubmitState() {
-      const emailOk = emailInput.value.trim().length > 0;
-      const passOk = passwordInput.value.length >= 8;
-      const nameOk = state.mode !== 'register' || displayNameInput.value.trim().length >= 2;
-      const captchaOk = state.mode !== 'register' || captchaInput.value.trim().length > 0;
+      const emailOk = emailInput.value.trim().length > 0 && emailInput.checkValidity();
+      const passOk = passwordInput.value.length > 0 && passwordInput.checkValidity();
+      const nameOk = state.mode !== 'register' || (displayNameInput.value.trim().length > 0 && displayNameInput.checkValidity());
+      const captchaReady = state.captchaId !== null || state.captchaAnswer !== null;
+      const captchaOk = state.mode !== 'register' || (captchaInput.value.trim().length > 0 && captchaReady && captchaInput.checkValidity());
       btn.disabled = !(emailOk && passOk && nameOk && captchaOk) || state.submitting;
     }
+    function updateSubmitButtonText() {
+      btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
+    }
+    function updateTwofaSubmitState() {
+      const busy = twofaSubmit.getAttribute('aria-busy') === 'true';
+      twofaSubmit.disabled = twofaCode.value.length !== 6 || busy;
+    }
 
+    /* ============================================================
+       ПОКАЗ ПАРОЛЯ
+       ============================================================ */
     togglePass.addEventListener('click', () => {
       const shown = passwordInput.type === 'text';
+      const start = passwordInput.selectionStart, end = passwordInput.selectionEnd;
+      const ac = passwordInput.autocomplete;
       passwordInput.type = shown ? 'password' : 'text';
+      passwordInput.autocomplete = ac;
       togglePass.setAttribute('aria-pressed', String(!shown));
-      togglePass.setAttribute('aria-label', shown ? 'Показать пароль' : 'Скрыть пароль');
+      const label = shown ? 'Показать пароль' : 'Скрыть пароль';
+      togglePass.setAttribute('aria-label', label);
+      togglePass.title = label;
       passwordInput.focus();
+      try { passwordInput.setSelectionRange(start, end); } catch (_) {}
     });
 
-    function setMsg(text, isErr = false) {
+    /* ============================================================
+       СООБЩЕНИЯ И ОШИБКИ ПОЛЕЙ
+       ============================================================ */
+    function setMsg(text, kind) {
       if (!text) {
-        msg.textContent = '';
-        msg.className = 'msg';
+        msg.replaceChildren(); msg.className = 'msg';
         msg.setAttribute('role', 'status');
         return;
       }
-      msg.className = 'msg ' + (isErr ? 'err' : 'ok');
-      msg.setAttribute('role', isErr ? 'alert' : 'status');
-      if (isErr) {
+      const k = kind || 'ok';
+      msg.className = 'msg ' + k;
+      msg.setAttribute('role', k === 'err' ? 'alert' : 'status');
+      const icon = k === 'err'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+        : k === 'info'
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      msg.replaceChildren();
+      msg.insertAdjacentHTML('afterbegin', icon);
+      const span = document.createElement('span');
+      span.textContent = text;
+      msg.appendChild(span);
+      if (k === 'err') {
         const rect = msg.getBoundingClientRect();
         if (rect.top < 0 || rect.bottom > window.innerHeight) {
           msg.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
         }
       }
-      const icon = isErr
-        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
-        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-      msg.innerHTML = icon;
-      const span = document.createElement('span');
-      span.textContent = text;
-      msg.appendChild(span);
     }
-
     function markInvalid(input, invalid) {
       if (!input) return;
-      if (invalid) {
-        input.classList.add('invalid');
-        input.setAttribute('aria-invalid', 'true');
-      } else {
-        input.classList.remove('invalid');
-        input.removeAttribute('aria-invalid');
-      }
+      if (invalid) { input.classList.add('invalid'); input.setAttribute('aria-invalid', 'true'); }
+      else { input.classList.remove('invalid'); input.removeAttribute('aria-invalid'); }
     }
-
     function setFieldError(el, text) {
       if (!el) return;
-      if (text) {
-        el.textContent = text;
-        el.classList.add('show');
-      } else {
-        el.textContent = '';
-        el.classList.remove('show');
-      }
+      if (text) { el.textContent = text; el.classList.add('show'); }
+      else { el.textContent = ''; el.classList.remove('show'); }
     }
     function clearFieldError(el) { setFieldError(el, ''); }
-
     function setFieldInvalid(input, errEl, message) {
-      const invalid = Boolean(message);
-      markInvalid(input, invalid);
-      setFieldError(errEl, message || '');
+      markInvalid(input, Boolean(message)); setFieldError(errEl, message || '');
     }
 
+    /* ============================================================
+       ИНДИКАТОР НАДЁЖНОСТИ ПАРОЛЯ
+       ============================================================ */
     function updateStrength() {
       const val = passwordInput.value;
       if (state.mode !== 'register' || !val) {
         strength.classList.remove('show', 'weak', 'medium', 'strong');
         strengthLabel.classList.remove('show', 'weak', 'medium', 'strong');
-        state.lastStrength = '';
-        return;
+        state.lastStrength = ''; return;
       }
       let score = 0;
-      if (val.length >= 8) score++;
-      if (val.length >= 12) score++;
+      if (val.length >= 8) score++; if (val.length >= 12) score++;
       if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score++;
-      if (/\d/.test(val)) score++;
-      if (/[^a-zA-Z0-9]/.test(val)) score++;
+      if (/\d/.test(val)) score++; if (/[^a-zA-Z0-9]/.test(val)) score++;
       if (/(.)\1{2,}/.test(val)) score = Math.max(0, score - 1);
       let cls = 'weak', label = 'Слабый';
       if (score >= 4) { cls = 'strong'; label = 'Надёжный'; }
       else if (score >= 2) { cls = 'medium'; label = 'Средний'; }
-      strength.className = 'strength show ' + cls;
+      strength.classList.remove('weak', 'medium', 'strong');
+      strength.classList.add('show', cls);
       if (cls !== state.lastStrength) {
         strengthLabel.textContent = 'Надёжность пароля: ' + label;
         strengthLabel.classList.remove('weak', 'medium', 'strong');
-        strengthLabel.classList.add('show', cls);
-        state.lastStrength = cls;
+        strengthLabel.classList.add('show', cls); state.lastStrength = cls;
       }
     }
 
+    /* ============================================================
+       ОБРАБОТЧИКИ ПОЛЕЙ
+       ============================================================ */
     [emailInput, passwordInput, displayNameInput].forEach((el) => {
       el.addEventListener('input', () => {
         markInvalid(el, false);
         if (el === emailInput) clearFieldError(fieldErrors.email);
         if (el === passwordInput) { clearFieldError(fieldErrors.password); updateStrength(); }
         if (el === displayNameInput) clearFieldError(fieldErrors.displayName);
+        updateSubmitState();
       });
       el.addEventListener('paste', () => setTimeout(() => {
         markInvalid(el, false);
@@ -2089,476 +1657,476 @@
         updateSubmitState();
       }, 0));
     });
-
     captchaInput.addEventListener('input', () => {
-      markInvalid(captchaInput, false);
-      clearFieldError(fieldErrors.captcha);
+      const pos = captchaInput.selectionStart;
+      captchaInput.value = captchaInput.value.replace(/\D/g, '');
+      const p = Math.min(pos, captchaInput.value.length);
+      try { captchaInput.setSelectionRange(p, p); } catch (_) {}
+      markInvalid(captchaInput, false); clearFieldError(fieldErrors.captcha); updateSubmitState();
     });
 
-    form.addEventListener('input', updateSubmitState);
-    form.addEventListener('change', updateSubmitState);
-
+    /* ============================================================
+       ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+       ============================================================ */
     function moveTabIndicator() {
       if (!tabIndicator) return;
-      tabIndicator.style.transform = state.mode === 'register'
-        ? 'translateX(calc(100% + 6px))'
-        : 'translateX(0)';
+      tabIndicator.style.transform = state.mode === 'register' ? 'translateX(calc(100% + 6px))' : 'translateX(0)';
     }
-
-    document.querySelectorAll('.tab').forEach((t) => {
-      t.addEventListener('click', () => {
-        if (t.dataset.tab === state.mode) return;
-        document.querySelectorAll('.tab').forEach((x) => {
-          x.classList.remove('active');
-          x.setAttribute('aria-selected', 'false');
-        });
-        t.classList.add('active');
-        t.setAttribute('aria-selected', 'true');
-        formPanel.setAttribute('aria-labelledby', t.id);
-        form.setAttribute('aria-label', state.mode === 'register' ? 'Регистрация' : 'Вход');
-        state.mode = t.dataset.tab;
-        moveTabIndicator();
-        regNameField.classList.toggle('hidden', state.mode !== 'register');
-        captchaField.classList.toggle('hidden', state.mode !== 'register');
-        forgotLink.classList.toggle('hidden', state.mode !== 'login');
-        rememberWrap.classList.toggle('hidden', state.mode !== 'login');
-        rememberMe.checked = false;
-        if (state.mode === 'login') {
-          try {
-            const saved = localStorage.getItem(REMEMBER_KEY);
-            if (saved && emailInput.value === saved) rememberMe.checked = true;
-          } catch (_) {}
-        }
-        btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
-        passwordInput.autocomplete = state.mode === 'register' ? 'new-password' : 'current-password';
-        emailInput.autocomplete = 'email';
-        passwordInput.value = '';
-        resetPasswordView();
-        if (state.mode === 'login') displayNameInput.value = '';
-        if (state.mode === 'register') loadCaptcha();
-        markInvalid(emailInput, false);
-        markInvalid(passwordInput, false);
-        markInvalid(displayNameInput, false);
-        markInvalid(captchaInput, false);
-        clearFieldError(fieldErrors.email);
-        clearFieldError(fieldErrors.password);
-        clearFieldError(fieldErrors.displayName);
-        clearFieldError(fieldErrors.captcha);
-        state.lastStrength = '';
-        updateStrength();
-        updateSubmitState();
-        setMsg('');
-        if (state.mode === 'register') {
-          displayNameInput.focus();
-        } else {
-          emailInput.focus();
-        }
+    function updateTabIndexes() {
+      tabButtons.forEach((t) => {
+        t.tabIndex = t.classList.contains('active') ? 0 : -1;
       });
-    });
-
-    document.querySelector('.tabs').addEventListener('keydown', (e) => {
+    }
+    function setAriaDescribedBy(input, id, enabled) {
+      if (!input) return;
+      if (enabled) input.setAttribute('aria-describedby', id); else input.removeAttribute('aria-describedby');
+    }
+    function applyModeToTabs() {
+      let activeTabId = null;
+      tabButtons.forEach((x) => {
+        const active = x.dataset.tab === state.mode;
+        x.classList.toggle('active', active);
+        x.setAttribute('aria-selected', String(active));
+        if (active) activeTabId = x.id;
+      });
+      updateTabIndexes();
+      if (activeTabId) {
+        formPanel.setAttribute('aria-labelledby', activeTabId);
+      }
+      moveTabIndicator();
+    }
+    function applyModeToFields() {
+      regNameField.classList.toggle('hidden', state.mode !== 'register');
+      captchaField.classList.toggle('hidden', state.mode !== 'register');
+      forgotLink.classList.toggle('hidden', state.mode !== 'login');
+      rememberWrap.classList.toggle('hidden', state.mode !== 'login');
+      passwordInput.autocomplete = state.mode === 'register' ? 'new-password' : 'current-password';
+    }
+    function applyModeToAria() {
+      setAriaDescribedBy(displayNameInput, 'err-displayName', state.mode === 'register');
+      setAriaDescribedBy(captchaInput, 'err-captcha', state.mode === 'register');
+    }
+    function applyModeToRemember() {
+      if (state.mode === 'login') {
+        const saved = storage.get(REMEMBER_KEY);
+        if (!state.rememberTouched) {
+          rememberMe.checked = Boolean(saved && saved === emailInput.value);
+        }
+      } else {
+        rememberMe.checked = false;
+      }
+    }
+    function resetFormState() {
+      state.submitting = false;
+      updateSubmitButtonText();
+      passwordInput.value = '';
+      resetPasswordView();
+      captchaInput.value = '';
+      if (state.mode === 'login') displayNameInput.value = '';
+      markInvalid(emailInput, false); markInvalid(passwordInput, false);
+      markInvalid(displayNameInput, false); markInvalid(captchaInput, false);
+      clearFieldError(fieldErrors.email); clearFieldError(fieldErrors.password);
+      clearFieldError(fieldErrors.displayName); clearFieldError(fieldErrors.captcha);
+      state.lastStrength = ''; updateStrength();
+      setMsg('');
+    }
+    function switchMode(newMode) {
+      if (newMode === state.mode) return;
+      clearTimeout(state.redirectTimer); state.redirectTimer = null;
+      clearTimeout(state.redirectFallbackTimer); state.redirectFallbackTimer = null;
+      if (!twofaPanel.classList.contains('hidden')) reset2faState();
+      card.classList.remove('success');
+      abortPending(false);
+      if (state.mode === 'register') { state.captchaId = null; state.captchaAnswer = null; }
+      state.mode = newMode;
+      applyModeToTabs();
+      applyModeToFields();
+      applyModeToAria();
+      applyModeToRemember();
+      resetFormState();
+      if (state.mode === 'register') {
+        if (!state.captchaLoading) loadCaptcha();
+      }
+      updateSubmitState();
+      if (state.mode === 'register') displayNameInput.focus(); else emailInput.focus();
+    }
+    tabButtons.forEach((t) => { t.addEventListener('click', () => switchMode(t.dataset.tab)); });
+    tabsWrapEl.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      const tabs = Array.from(document.querySelectorAll('.tab'));
-      const idx = tabs.indexOf(document.activeElement);
+      const idx = tabButtons.indexOf(document.activeElement);
       if (idx === -1) return;
       e.preventDefault();
-      const next = e.key === 'ArrowRight'
-        ? tabs[(idx + 1) % tabs.length]
-        : tabs[(idx - 1 + tabs.length) % tabs.length];
-      next.focus();
-      next.click();
+      const next = e.key === 'ArrowRight' ? tabButtons[(idx + 1) % tabButtons.length] : tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length];
+      next.focus(); next.click();
+    });
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (forgotLink.getAttribute('aria-disabled') === 'true') {
+        setMsg('Восстановление пароля пока недоступно.', 'err');
+      }
     });
 
-    forgotLink.addEventListener('click', () => {
-      setMsg('Восстановление пароля пока недоступно.', false);
-    });
-
-    function goOAuth(provider) {
+    /* ============================================================
+       OAUTH
+       ============================================================ */
+    function goOAuth(provider, buttonEl) {
       const next = encodeURIComponent(RETURN_TO);
-      window.location.href = `/api/oauth/${provider}?next=${next}`;
+      if (buttonEl) buttonEl.setAttribute('aria-busy', 'true');
+      setMsg('Перенаправление…', 'info');
+      try {
+        window.location.href = `/api/oauth/${provider}?next=${next}`;
+      } catch (_) {
+        if (buttonEl) buttonEl.removeAttribute('aria-busy');
+        setMsg('Не удалось перенаправить. Попробуйте снова.', 'err');
+      }
     }
-    oauthGoogle.addEventListener('click', () => goOAuth('google'));
-    oauthGithub.addEventListener('click', () => goOAuth('github'));
+    oauthGoogle.addEventListener('click', () => goOAuth('google', oauthGoogle));
+    oauthGithub.addEventListener('click', () => goOAuth('github', oauthGithub));
 
+    /* ============================================================
+       2FA
+       ============================================================ */
     function resetResendButton() {
-      twofaResend.disabled = false;
-      twofaResend.textContent = 'Отправить код повторно';
-      if (resendBar) resendBar.style.transform = 'scaleX(0)';
+      clearInterval(state.resendTimer); state.resendTimer = null;
+      const busy = twofaResend.getAttribute('aria-busy') === 'true';
+      if (!busy) {
+        twofaResend.disabled = false;
+        twofaResend.textContent = 'Отправить код повторно';
+      }
+      if (resendBar) {
+        resendBar.style.transition = 'none';
+        resendBar.style.transform = 'scaleX(0)';
+      }
+      if (resendProgress) {
+        resendProgress.setAttribute('aria-valuenow', '0');
+        resendProgress.setAttribute('aria-valuetext', 'Таймер неактивен');
+      }
     }
     function startResendCooldown(seconds) {
-      twofaResend.disabled = true;
-      state.resendTotal = seconds;
+      twofaResend.disabled = true; state.resendTotal = seconds;
       let left = seconds;
       twofaResend.textContent = 'Повторить через ' + left + ' с…';
       if (resendBar) {
         resendBar.style.transition = 'none';
         resendBar.style.transform = 'scaleX(1)';
-        requestAnimationFrame(() => {
-          resendBar.style.transition = 'transform 1s linear';
-        });
+        void resendBar.offsetWidth;
+        resendBar.style.transition = 'transform 1s linear';
+      }
+      if (resendProgress) {
+        resendProgress.setAttribute('aria-valuenow', String(seconds));
+        resendProgress.setAttribute('aria-valuetext', 'Осталось ' + seconds + ' секунд');
       }
       clearInterval(state.resendTimer);
       state.resendTimer = setInterval(() => {
         left--;
         if (left <= 0) {
-          clearInterval(state.resendTimer);
-          state.resendTimer = null;
+          clearInterval(state.resendTimer); state.resendTimer = null;
           resetResendButton();
         } else {
           twofaResend.textContent = 'Повторить через ' + left + ' с…';
+          if (resendProgress) {
+            resendProgress.setAttribute('aria-valuenow', String(left));
+            resendProgress.setAttribute('aria-valuetext', 'Осталось ' + left + ' секунд');
+          }
           if (resendBar) {
             resendBar.style.transform = 'scaleX(' + (left / state.resendTotal) + ')';
           }
         }
       }, 1000);
     }
-    function show2fa(email, password) {
-      state.pendingEmail = email;
-      state.pendingPassword = password;
-      form.classList.add('hidden');
-      dividerOr.classList.add('hidden');
-      oauthRow.classList.add('hidden');
-      twofaPanel.classList.remove('hidden');
-      twofaCode.value = '';
-      setMsg('');
-      resetResendButton();
-      startResendCooldown(30);
-      twofaCode.focus();
-    }
-    function hide2fa() {
+    function reset2faState() {
       state.pendingEmail = '';
-      state.pendingPassword = '';
       state.submitting = false;
       twofaCode.value = '';
-      twofaPanel.classList.add('hidden');
-      form.classList.remove('hidden');
-      dividerOr.classList.remove('hidden');
-      oauthRow.classList.remove('hidden');
-      clearInterval(state.resendTimer);
-      state.resendTimer = null;
+      clearFieldError(errTwofa);
+      markInvalid(twofaCode, false);
       resetResendButton();
-      twofaSubmit.disabled = false;
       twofaSubmit.textContent = 'Подтвердить';
-      btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
-      form.removeAttribute('aria-busy');
+      twofaSubmit.removeAttribute('aria-busy');
+      updateTwofaSubmitState();
+      twofaBack.disabled = false;
+      twofaPanel.classList.add('hidden'); twofaPanel.setAttribute('aria-hidden', 'true');
+      form.classList.remove('hidden'); form.removeAttribute('aria-hidden');
+      formPanel.removeAttribute('aria-hidden');
+      dividerOr.classList.remove('hidden'); oauthRow.classList.remove('hidden');
+      tabsWrapEl.parentElement.classList.remove('hidden');
+      updateSubmitButtonText();
       setMsg('');
       updateSubmitState();
     }
+    function show2fa(email) {
+      state.pendingEmail = email;
+      state.submitting = false;
+      form.classList.add('hidden'); form.setAttribute('aria-hidden', 'true');
+      formPanel.setAttribute('aria-hidden', 'true');
+      dividerOr.classList.add('hidden'); oauthRow.classList.add('hidden');
+      tabsWrapEl.parentElement.classList.add('hidden');
+      twofaPanel.classList.remove('hidden'); twofaPanel.setAttribute('aria-hidden', 'false');
+      twofaCode.value = ''; setMsg(''); resetResendButton();
+      clearFieldError(errTwofa); markInvalid(twofaCode, false);
+      updateTwofaSubmitState();
+      startResendCooldown(TIMEOUTS.resendCooldown);
+      twofaCode.focus();
+    }
+    function hide2fa() {
+      clearTimeout(state.redirectTimer); state.redirectTimer = null;
+      clearTimeout(state.redirectFallbackTimer); state.redirectFallbackTimer = null;
+      card.classList.remove('success');
+      reset2faState();
+      if (state.mode === 'register') displayNameInput.focus(); else emailInput.focus();
+    }
     twofaBack.addEventListener('click', hide2fa);
     twofaCode.addEventListener('input', () => {
-      twofaCode.value = twofaCode.value.replace(/\D/g, '').slice(0, 6);
+      const pos = twofaCode.selectionStart;
+      twofaCode.value = twofaCode.value.replace(/\D/g, '');
+      const p = Math.min(pos, twofaCode.value.length);
+      try { twofaCode.setSelectionRange(p, p); } catch (_) {}
+      markInvalid(twofaCode, false); clearFieldError(errTwofa);
+      updateTwofaSubmitState();
     });
-    twofaCode.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !twofaSubmit.disabled) {
-        e.preventDefault();
-        twofaSubmit.click();
-      }
-    });
+    twofaCode.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !twofaSubmit.disabled) { e.preventDefault(); twofaSubmit.click(); } });
 
     async function twofaRequest(url, body) {
       if (state.twofaCtrl) state.twofaCtrl.abort();
-      state.twofaCtrl = new AbortController();
-      const timer = setTimeout(() => state.twofaCtrl && state.twofaCtrl.abort(), 12000);
+      const ctrl = new AbortController();
+      state.twofaCtrl = ctrl;
+      const timer = setTimeout(() => ctrl.abort(), TIMEOUTS.twofa);
       try {
-        const r = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          credentials: 'include',
-          signal: state.twofaCtrl.signal
-        });
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'include', signal: ctrl.signal });
         const data = await r.json().catch(() => ({}));
         return { r, data };
       } finally {
         clearTimeout(timer);
-        state.twofaCtrl = null;
+        if (state.twofaCtrl === ctrl) state.twofaCtrl = null;
       }
     }
-
     twofaSubmit.addEventListener('click', async () => {
       const code = twofaCode.value.trim();
       if (code.length !== 6) {
-        setMsg('Введите 6-значный код.', true);
+        setFieldInvalid(twofaCode, errTwofa, 'Введите 6-значный код.');
+        twofaCode.focus();
         return;
       }
-      twofaSubmit.disabled = true;
-      const original = twofaSubmit.textContent;
-      twofaSubmit.textContent = 'Проверка...';
+      twofaSubmit.disabled = true; twofaSubmit.setAttribute('aria-busy', 'true');
+      const original = twofaSubmit.textContent; twofaSubmit.textContent = 'Проверка...';
+      let success = false;
       try {
         const { r, data } = await twofaRequest('/api/2fa/verify', { email: state.pendingEmail, code });
         if (!r.ok) {
-          setMsg(ERROR_MESSAGES[data.error] || 'Ошибка проверки. Попробуйте снова.', true);
+          const m = ERROR_MESSAGES[data.error] || 'Ошибка проверки. Попробуйте снова.';
+          setFieldInvalid(twofaCode, errTwofa, m);
+          twofaCode.focus();
           return;
         }
-        setMsg('Вход выполнен. Переходим…', false);
+        success = true;
+        twofaBack.disabled = true; twofaResend.disabled = true;
+        setMsg('Вход выполнен. Переходим…', 'ok');
         card.classList.add('success');
-        setTimeout(() => { window.location.href = RETURN_TO; }, 800);
+        clearTimeout(state.redirectTimer);
+        clearTimeout(state.redirectFallbackTimer);
+        state.redirectTimer = setTimeout(() => { window.location.href = RETURN_TO; }, TIMEOUTS.redirectDelay);
+        state.redirectFallbackTimer = setTimeout(() => {
+          state.redirectFallbackTimer = null;
+          if (document.hidden) return;
+          card.classList.remove('success');
+          twofaSubmit.textContent = original;
+          twofaSubmit.removeAttribute('aria-busy');
+          twofaBack.disabled = false;
+          if (!state.resendTimer) twofaResend.disabled = false;
+          updateTwofaSubmitState();
+          setMsg('Не удалось перейти. Попробуйте войти снова.', 'err');
+        }, TIMEOUTS.redirectFallback);
       } catch (err) {
-        if (err && err.name === 'AbortError') {
-          setMsg('Сервер не отвечает. Попробуйте позже.', true);
-        } else {
-          setMsg('Сеть недоступна. Попробуйте позже.', true);
-        }
+        if (err && err.name === 'AbortError') setFieldInvalid(twofaCode, errTwofa, 'Сервер не отвечает. Попробуйте позже.');
+        else setFieldInvalid(twofaCode, errTwofa, 'Нет соединения. Проверьте сеть.');
       } finally {
-        twofaSubmit.disabled = false;
-        twofaSubmit.textContent = original;
+        twofaSubmit.removeAttribute('aria-busy');
+        if (!success) { twofaSubmit.textContent = original; updateTwofaSubmitState(); }
       }
     });
-
     twofaResend.addEventListener('click', async () => {
-      if (twofaResend.disabled) return;
-      twofaResend.disabled = true;
+      if (twofaResend.disabled || twofaResend.getAttribute('aria-busy') === 'true') return;
+      twofaResend.setAttribute('aria-busy', 'true');
       const original = twofaResend.textContent;
       twofaResend.textContent = 'Отправка...';
       try {
-        const { r } = await twofaRequest('/api/2fa/resend', { email: state.pendingEmail });
+        const { r, data } = await twofaRequest('/api/2fa/resend', { email: state.pendingEmail });
         if (!r.ok) {
-          setMsg('Не удалось отправить код. Попробуйте позже.', true);
-          twofaResend.textContent = original;
-          twofaResend.disabled = false;
+          const m = ERROR_MESSAGES[data.error] || 'Не удалось отправить код.';
+          setMsg(m, 'err');
           return;
         }
-        setMsg('Код отправлен повторно.', false);
-        startResendCooldown(30);
+        setMsg('Код отправлен повторно.', 'ok');
+        startResendCooldown(TIMEOUTS.resendCooldown);
       } catch (err) {
-        setMsg('Сеть недоступна. Попробуйте позже.', true);
-        twofaResend.textContent = original;
-        twofaResend.disabled = false;
+        if (err && err.name === 'AbortError') setMsg('Сервер не отвечает. Попробуйте позже.', 'err');
+        else setMsg('Нет соединения. Проверьте сеть.', 'err');
+      } finally {
+        twofaResend.removeAttribute('aria-busy');
+        if (!state.resendTimer) twofaResend.textContent = original;
       }
     });
 
-    let offlineNoticeShown = false;
-    function setOfflineState(isOffline) {
-      if (isOffline) {
-        if (!offlineNoticeShown) {
-          offlineNoticeShown = true;
-          setMsg('Нет подключения к сети. Проверьте соединение.', true);
-        }
-      } else if (offlineNoticeShown) {
-        offlineNoticeShown = false;
-        setMsg('Соединение восстановлено.', false);
-      }
-      updateSubmitState();
+    /* ============================================================
+       ABORT PENDING
+       ============================================================ */
+    function abortPending(resetSubmitting) {
+      if (state.ctrl) { try { state.ctrl.abort(); } catch (_) {} state.ctrl = null; }
+      if (state.twofaCtrl) { try { state.twofaCtrl.abort(); } catch (_) {} state.twofaCtrl = null; }
+      if (state.captchaCtrl) { try { state.captchaCtrl.abort(); } catch (_) {} state.captchaCtrl = null; }
+      if (resetSubmitting !== false) state.submitting = false;
     }
-    window.addEventListener('offline', () => setOfflineState(true));
-    window.addEventListener('online', () => setOfflineState(false));
 
-    function abortPending() {
-      if (state.ctrl) {
-        try { state.ctrl.abort(); } catch (_) {}
-        state.ctrl = null;
-      }
-      if (state.twofaCtrl) {
-        try { state.twofaCtrl.abort(); } catch (_) {}
-        state.twofaCtrl = null;
-      }
-      if (state.captchaCtrl) {
-        try { state.captchaCtrl.abort(); } catch (_) {}
-        state.captchaCtrl = null;
-      }
-    }
-    window.addEventListener('beforeunload', abortPending);
-    window.addEventListener('pagehide', abortPending);
-
+    /* ============================================================
+       ОТПРАВКА ФОРМЫ
+       ============================================================ */
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (state.submitting || btn.disabled) return;
-      state.submitting = true;
+      if (state.submitting) return;
 
-      setMsg('');
-      btn.disabled = true;
-      form.setAttribute('aria-busy', 'true');
-      const originalText = btn.textContent;
-      btn.textContent = 'Отправка...';
-
+      // Валидация
+      let ok = true;
       const email = emailInput.value.trim();
       const password = passwordInput.value;
       const displayName = displayNameInput.value.trim();
 
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setFieldInvalid(emailInput, fieldErrors.email, 'Некорректный email.');
-        emailInput.focus();
-        setMsg('Некорректный email.', true);
-        btn.textContent = originalText;
-        state.submitting = false;
-        updateSubmitState();
-        return;
+      if (!email || !emailInput.checkValidity()) {
+        setFieldInvalid(emailInput, fieldErrors.email, 'Введите корректный email.');
+        ok = false;
       }
-      if (password.length < 8) {
+      if (!password || !passwordInput.checkValidity()) {
         setFieldInvalid(passwordInput, fieldErrors.password, 'Пароль минимум 8 символов.');
-        passwordInput.focus();
-        setMsg('Пароль минимум 8 символов.', true);
-        btn.textContent = originalText;
-        state.submitting = false;
-        updateSubmitState();
-        return;
+        ok = false;
       }
       if (state.mode === 'register') {
-        if (!displayName) {
-          setFieldInvalid(displayNameInput, fieldErrors.displayName, 'Введите позывной.');
-          displayNameInput.focus();
-          setMsg('Введите позывной.', true);
-          btn.textContent = originalText;
-          state.submitting = false;
-          updateSubmitState();
-          return;
+        if (!displayName || !displayNameInput.checkValidity()) {
+          setFieldInvalid(displayNameInput, fieldErrors.displayName, 'Позьвной от 2 до 32 символов.');
+          ok = false;
         }
-        if (displayName.length < 2) {
-          setFieldInvalid(displayNameInput, fieldErrors.displayName, 'Позывной должен быть не короче 2 символов.');
-          displayNameInput.focus();
-          setMsg('Позывной должен быть не короче 2 символов.', true);
-          btn.textContent = originalText;
-          state.submitting = false;
-          updateSubmitState();
-          return;
-        }
-        if (!captchaInput.value.trim()) {
+        const captchaOk = captchaInput.value.trim().length > 0 && (state.captchaId !== null || state.captchaAnswer !== null);
+        if (!captchaOk) {
           setFieldInvalid(captchaInput, fieldErrors.captcha, 'Введите ответ на пример.');
-          captchaInput.focus();
-          setMsg('Введите ответ на пример.', true);
-          btn.textContent = originalText;
-          state.submitting = false;
-          updateSubmitState();
-          return;
-        }
-        if (state.captchaAnswer !== null && captchaInput.value.trim() !== String(state.captchaAnswer)) {
-          setFieldInvalid(captchaInput, fieldErrors.captcha, 'Неверный ответ на пример.');
-          captchaInput.focus();
-          setMsg('Неверный ответ на пример.', true);
-          btn.textContent = originalText;
-          state.submitting = false;
-          updateSubmitState();
-          return;
+          ok = false;
         }
       }
+      if (!ok) { updateSubmitState(); return; }
 
-      const url = state.mode === 'register' ? '/api/register' : '/api/login';
-      const body = state.mode === 'register'
-        ? {
-            email,
-            password,
-            displayName,
-            captchaId: state.captchaId,
-            captchaAnswer: captchaInput.value.trim()
-          }
-        : { email, password, remember: rememberMe.checked };
+      state.submitting = true;
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      const originalText = btn.textContent;
+      btn.textContent = state.mode === 'register' ? 'Создание...' : 'Вход...';
+      setMsg('');
 
-      let timer = null;
-      let meTimer = null;
+      abortPending(false);
+      const ctrl = new AbortController();
+      state.ctrl = ctrl;
+      const timer = setTimeout(() => ctrl.abort(), TIMEOUTS.login);
+
       try {
-        markInvalid(emailInput, false);
-        markInvalid(passwordInput, false);
-        markInvalid(displayNameInput, false);
-        clearFieldError(fieldErrors.email);
-        clearFieldError(fieldErrors.password);
-        clearFieldError(fieldErrors.displayName);
-        abortPending();
-        state.ctrl = new AbortController();
-        timer = setTimeout(() => state.ctrl && state.ctrl.abort(), 12000);
+        let url, body;
+        if (state.mode === 'register') {
+          url = '/api/register';
+          body = {
+            email, password, displayName,
+            captchaId: state.captchaId,
+            captchaAnswer: state.captchaAnswer !== null ? String(state.captchaAnswer) : captchaInput.value.trim()
+          };
+        } else {
+          url = '/api/login';
+          body = { email, password };
+        }
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
           credentials: 'include',
-          signal: state.ctrl.signal
+          signal: ctrl.signal
         });
         const data = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          if (data.error === 'email_taken' || data.error === 'bad_email') {
-            setFieldInvalid(emailInput, fieldErrors.email, ERROR_MESSAGES[data.error]);
-            emailInput.focus();
-          } else if (data.error === 'weak_password' || data.error === 'invalid_credentials') {
-            setFieldInvalid(passwordInput, fieldErrors.password, ERROR_MESSAGES[data.error]);
-            passwordInput.focus();
-          } else if (data.error === 'captcha_invalid') {
-            setFieldInvalid(captchaInput, fieldErrors.captcha, ERROR_MESSAGES.captcha_invalid);
-            captchaInput.focus();
-            loadCaptcha();
-          }
-          if (data.error === '2fa_required' || data.requires_2fa) {
-            show2fa(email, password);
-            btn.textContent = originalText;
-            state.submitting = false;
-            updateSubmitState();
-            return;
-          }
-          setMsg(ERROR_MESSAGES[data.error] || 'Ошибка: ' + (data.error || r.status), true);
-          return;
-        }
-        try {
-          if (state.mode === 'login' && rememberMe.checked) {
-            localStorage.setItem(REMEMBER_KEY, email);
-          } else if (state.mode === 'login') {
-            localStorage.removeItem(REMEMBER_KEY);
-          }
-        } catch (_) {}
 
-        clearTimeout(timer);
-        timer = null;
-        meTimer = setTimeout(() => state.ctrl && state.ctrl.abort(), 5000);
-        try {
-          const me = await fetch('/api/me', { credentials: 'include', signal: state.ctrl.signal });
-          clearTimeout(meTimer);
-          meTimer = null;
-          if (!me.ok) {
-            setMsg('Сессия не установилась. Попробуйте снова.', true);
-            return;
-          }
-        } catch (e2) {
-          clearTimeout(meTimer);
-          meTimer = null;
-          if (e2 && e2.name === 'AbortError') {
-            setMsg('Сервер не отвечает. Попробуйте позже.', true);
-          } else {
-            setMsg('Не удалось проверить сессию. Попробуйте снова.', true);
-          }
+        if (!r.ok) {
+          const code = data.error || 'server_error';
+          const m = ERROR_MESSAGES[code] || 'Ошибка. Попробуйте позже.';
+          if (code === 'bad_email') setFieldInvalid(emailInput, fieldErrors.email, m);
+          else if (code === 'weak_password') setFieldInvalid(passwordInput, fieldErrors.password, m);
+          else if (code === 'email_taken') setFieldInvalid(emailInput, fieldErrors.email, m);
+          else if (code === 'invalid_credentials') setMsg(m, 'err');
+          else if (code === 'captcha_invalid' || code === 'captcha_required' || code === 'captcha_expired') {
+            setFieldInvalid(captchaInput, fieldErrors.captcha, m);
+            if (state.mode === 'register') loadCaptcha();
+          } else setMsg(m, 'err');
           return;
         }
-        setMsg(state.mode === 'register' ? 'Аккаунт создан. Переходим…' : 'Вход выполнен. Переходим…', false);
+
+        // 2FA
+        if (data && data.twofa === true) {
+          show2fa(email);
+          return;
+        }
+
+        // Успех
+        if (rememberMe.checked && state.mode === 'login') storage.set(REMEMBER_KEY, email);
+        else if (state.mode === 'login') storage.remove(REMEMBER_KEY);
+
+        setMsg('Вход выполнен. Переходим…', 'ok');
         card.classList.add('success');
-        setTimeout(() => { window.location.href = RETURN_TO; }, 800);
+        clearTimeout(state.redirectTimer);
+        clearTimeout(state.redirectFallbackTimer);
+        state.redirectTimer = setTimeout(() => { window.location.href = RETURN_TO; }, TIMEOUTS.redirectDelay);
+        state.redirectFallbackTimer = setTimeout(() => {
+          state.redirectFallbackTimer = null;
+          if (document.hidden) return;
+          card.classList.remove('success');
+          btn.removeAttribute('aria-busy');
+          btn.textContent = originalText;
+          btn.disabled = false;
+          state.submitting = false;
+          setMsg('Не удалось перейти. Попробуйте войти снова.', 'err');
+        }, TIMEOUTS.redirectFallback);
       } catch (err) {
         if (err && err.name === 'AbortError') {
-          setMsg('Сервер не отвечает. Попробуйте позже.', true);
+          setMsg('Сервер не отвечает. Попробуйте позже.', 'err');
         } else {
-          setMsg('Сеть недоступна. Попробуйте позже.', true);
+          setMsg('Нет соединения. Проверьте сеть и попробуйте позже.', 'err');
         }
       } finally {
-        if (timer) clearTimeout(timer);
-        if (meTimer) clearTimeout(meTimer);
-        state.submitting = false;
-        state.ctrl = null;
-        form.removeAttribute('aria-busy');
-        btn.textContent = originalText;
-        updateSubmitState();
+        clearTimeout(timer);
+        if (state.ctrl === ctrl) state.ctrl = null;
+        btn.removeAttribute('aria-busy');
+        if (!card.classList.contains('success')) {
+          btn.textContent = originalText;
+          state.submitting = false;
+          updateSubmitState();
+        }
       }
     });
 
-    (async () => {
-      let shown = false;
-      const showTimer = setTimeout(() => {
-        shown = true;
-        checking.classList.add('show');
-        checking.setAttribute('aria-hidden', 'false');
-      }, 400);
-      try {
-        const r = await fetch('/api/me', { credentials: 'include' });
-        clearTimeout(showTimer);
-        if (r.ok) {
-          window.location.replace(RETURN_TO);
-          return;
-        }
-      } catch (_) {
-        clearTimeout(showTimer);
+    /* ============================================================
+       ВОССТАНОВЛЕНИЕ EMAIL ПРИ ЗАГРУЗКЕ
+       ============================================================ */
+    (function initEmailFromRemember() {
+      const saved = storage.get(REMEMBER_KEY);
+      if (saved && !emailInput.value) {
+        emailInput.value = saved;
+        rememberMe.checked = true;
       }
-      if (shown) {
-        checking.classList.remove('show');
-        checking.setAttribute('aria-hidden', 'true');
-      }
+      updateSubmitState();
     })();
 
-    updateSubmitState();
-    moveTabIndicator();
+    /* ============================================================
+       ПРИ ЗАГРУЗКЕ — ФОКУС НА EMAIL (если не 2FA и не register)
+       ============================================================ */
+    setTimeout(() => {
+      if (state.mode === 'login' && formPanel.getAttribute('aria-hidden') !== 'true') {
+        // Не фокусируем, если пользователь уже начал печатать
+        if (!emailInput.value && document.activeElement === document.body) {
+          try { emailInput.focus(); } catch (_) {}
+        }
+      }
+    }, 300);
+
+  })();
   </script>
 </body>
 </html>
