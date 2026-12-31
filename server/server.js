@@ -171,7 +171,7 @@ const LOOT_BY_GROUP = {
     { name: 'Автоаптечка', desc: '+35 HP', type: 'heal', val: 35, rare: false },
     { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
     { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
-    { name: 'Осколок «Янтарь», desc: обналичить +55 ◈', type: 'money', val: 55, rare: true }
+    { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true }
   ]
 };
 
@@ -447,7 +447,8 @@ wss.on('connection', (ws, req) => {
         p.x = 0; p.y = 0;
         p.pendingMove = null;
         p.pendingSearch = null;
-        broadcastAll({ type: 'player-moved', id, x: 0, y: 0, endsAt: Date.now() });
+        // ⚠️ Не шлём себе — у себя уже 0,0; другим — чтобы увидели телепорт
+        broadcast({ type: 'player-moved', id, x: 0, y: 0, endsAt: Date.now() }, id);
         break;
       }
 
@@ -457,8 +458,11 @@ wss.on('connection', (ws, req) => {
         const ny = Number(msg.y);
         if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
         if (!isAdjacentOrSame(nx, ny, p.x, p.y)) return;
+        // ⚠️ Не сбрасываем активный переход — move это только синхронизация позиции
+        if (p.pendingMove) return;
         p.x = nx; p.y = ny;
-        broadcastAll({ type: 'player-moved', id, x: nx, y: ny, endsAt: Date.now() });
+        // ⚠️ Шлём только ДРУГИМ, не себе — себе клиент уже знает
+        broadcast({ type: 'player-moved', id, x: nx, y: ny, endsAt: Date.now() }, id);
         break;
       }
 
@@ -484,7 +488,8 @@ wss.on('connection', (ws, req) => {
         const endsAt = now + totalMs;
         p.pendingSearch = { x: sx, y: sy, endsAt };
 
-        broadcastAll({ type: 'player-search-started', id, x: sx, y: sy, endsAt });
+        // ⚠️ durationMs — чтобы клиент правильно посчитал startedAt и прогресс-бар
+        broadcastAll({ type: 'player-search-started', id, x: sx, y: sy, endsAt, durationMs: totalMs });
 
         setTimeout(() => {
           if (!players.has(id)) return;
