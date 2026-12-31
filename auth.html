@@ -230,7 +230,13 @@
     (async () => {
       try {
         const r = await fetch('/api/me', { credentials: 'include' });
-        if (r.ok) window.location.replace('game.html');
+        if (r.ok) {
+          try {
+            window.location.replace('game.html');   
+          } catch (_) {     
+            setMsg('Не удалось перейти в игру. Обновите страницу.', true);
+          } 
+        }
       } catch (_) {}
     })();
 
@@ -240,6 +246,7 @@
     const btn = document.getElementById('submitBtn');
     const regNameField = document.getElementById('reg-name-field');
     const passwordInput = document.getElementById('password');
+    const displayNameInput = document.getElementById('displayName');
 
     function setMsg(text, isErr = false) {
       if (!text) {
@@ -271,6 +278,11 @@
         // Очистка пароля при переключении режима — чтобы не зарегистрироваться с чужим паролем
         passwordInput.value = '';
         setMsg('');
+        if (mode === 'register') {
+          document.getElementById('displayName').focus();
+        } else {
+          document.getElementById('email').focus();
+        }
       });
     });
 
