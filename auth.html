@@ -8,17 +8,13 @@
     :root {
       --bg: #080808;
       --card: rgba(22, 22, 20, 0.86);
-      --panel: rgba(14, 14, 12, 0.9);
       --border: #3a3a35;
       --text: #e6e6e0;
       --muted: #b5b5ad;
       --gold: #d9b86c;
-      --gold-btn: #dcb865;
-      --gold-btn-hover: #e8c675;
-      --dark-btn: rgba(45, 45, 41, 0.9);
-      --dark-btn-hover: rgba(58, 58, 53, 0.96);
       --err: #e06c65;
       --ok: #7ec782;
+      --warn: #e0b65a;
       --input-bg: rgba(14, 14, 12, 0.92);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -93,6 +89,7 @@
       font-size: 13px; font-weight: 600; color: var(--muted);
       transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
       user-select: none;
+      background: transparent; border: none; font-family: inherit;
     }
     .tab:hover { color: var(--text); }
     .tab.active {
@@ -138,6 +135,31 @@
     .toggle-pass:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
     .toggle-pass svg { width: 18px; height: 18px; }
     .field input.has-toggle { padding-right: 44px; }
+    .strength {
+      margin-top: 6px; height: 4px; border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      display: none;
+    }
+    .strength.show { display: block; }
+    .strength-bar {
+      height: 100%; width: 0%;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .strength-bar.weak { width: 33%; background: var(--err); }
+    .strength-bar.medium { width: 66%; background: var(--warn); }
+    .strength-bar.strong { width: 100%; background: var(--ok); }
+    .strength-label {
+      margin-top: 4px; font-size: 11px; color: var(--muted);
+      display: none;
+    }
+    .strength-label.show { display: block; }
+    .forgot {
+      display: block; text-align: right; margin-top: 6px;
+      font-size: 11.5px; color: var(--gold); text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .forgot.hidden { display: none; }
     .submit {
       width: 100%; height: 46px; margin-top: 6px;
       border-radius: 8px; border: 1px solid #edd087;
@@ -177,7 +199,7 @@
     @media (prefers-reduced-motion: reduce) {
       .card { animation: none; }
       .bg-dust { animation: none; }
-      .tab, .submit, .field input, .toggle-pass, .msg { transition: none; }
+      .tab, .submit, .field input, .toggle-pass, .msg, .strength-bar { transition: none; }
     }
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .card { background: rgba(22, 22, 20, 0.98); }
@@ -185,6 +207,9 @@
     @media (max-width: 360px) {
       .card { padding: 20px 16px 18px; }
       .logo-title { font-size: 20px; }
+    }
+    @media (max-height: 600px) {
+      body { align-items: flex-start; }
     }
     .hidden { display: none; }
   </style>
@@ -201,8 +226,8 @@
     </div>
 
     <div class="tabs" role="tablist">
-      <div class="tab active" data-tab="login" role="tab" aria-selected="true" aria-controls="form">Вход</div>
-      <div class="tab" data-tab="register" role="tab" aria-selected="false" aria-controls="form">Регистрация</div>
+      <button type="button" class="tab active" data-tab="login" role="tab" aria-selected="true" aria-controls="form">Вход</button>
+      <button type="button" class="tab" data-tab="register" role="tab" aria-selected="false" aria-controls="form">Регистрация</button>
     </div>
 
     <form id="form" autocomplete="on" novalidate>
@@ -243,6 +268,11 @@
             </svg>
           </button>
         </div>
+        <div class="strength" id="strength">
+          <div class="strength-bar" id="strengthBar"></div>
+        </div>
+        <div class="strength-label" id="strengthLabel"></div>
+        <a href="#" class="forgot" id="forgotLink">Забыли пароль?</a>
       </div>
 
       <button class="submit" type="submit" id="submitBtn">Войти в Сектор</button>
@@ -280,6 +310,10 @@
     const displayNameInput = document.getElementById('displayName');
     const emailInput = document.getElementById('email');
     const togglePass = document.getElementById('togglePass');
+    const strength = document.getElementById('strength');
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthLabel = document.getElementById('strengthLabel');
+    const forgotLink = document.getElementById('forgotLink');
     const eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const eyeClosed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
@@ -321,9 +355,40 @@
       }
     }
 
+    function resetPasswordView() {
+      passwordInput.type = 'password';
+      togglePass.setAttribute('aria-pressed', 'false');
+      togglePass.setAttribute('aria-label', 'Показать пароль');
+      togglePass.innerHTML = eyeOpen;
+    }
+
+    function updateStrength() {
+      const val = passwordInput.value;
+      if (mode !== 'register' || !val) {
+        strength.classList.remove('show');
+        strengthLabel.classList.remove('show');
+        strengthBar.className = 'strength-bar';
+        return;
+      }
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (val.length >= 12) score++;
+      if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score++;
+      if (/\d/.test(val)) score++;
+      if (/[^a-zA-Z0-9]/.test(val)) score++;
+      let cls = 'weak', label = 'Слабый';
+      if (score >= 4) { cls = 'strong'; label = 'Надёжный'; }
+      else if (score >= 2) { cls = 'medium'; label = 'Средний'; }
+      strengthBar.className = 'strength-bar ' + cls;
+      strength.classList.add('show');
+      strengthLabel.textContent = 'Надёжность пароля: ' + label;
+      strengthLabel.classList.add('show');
+    }
+
     [emailInput, passwordInput, displayNameInput].forEach((el) => {
       el.addEventListener('input', () => markInvalid(el, false));
     });
+    passwordInput.addEventListener('input', updateStrength);
 
     document.querySelectorAll('.tab').forEach((t) => {
       t.addEventListener('click', () => {
@@ -336,17 +401,16 @@
         t.setAttribute('aria-selected', 'true');
         mode = t.dataset.tab;
         regNameField.classList.toggle('hidden', mode !== 'register');
+        forgotLink.classList.toggle('hidden', mode !== 'login');
         btn.textContent = mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
         passwordInput.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
         passwordInput.value = '';
-        passwordInput.type = 'password';
-        togglePass.setAttribute('aria-pressed', 'false');
-        togglePass.setAttribute('aria-label', 'Показать пароль');
-        togglePass.innerHTML = eyeOpen;
+        resetPasswordView();
         if (mode === 'login') displayNameInput.value = '';
         markInvalid(emailInput, false);
         markInvalid(passwordInput, false);
         markInvalid(displayNameInput, false);
+        updateStrength();
         setMsg('');
         if (mode === 'register') {
           displayNameInput.focus();
@@ -354,6 +418,25 @@
           emailInput.focus();
         }
       });
+    });
+
+    // Клавиатурная навигация по табам (стрелки)
+    document.querySelector('.tabs').addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      e.preventDefault();
+      const next = e.key === 'ArrowRight'
+        ? tabs[(idx + 1) % tabs.length]
+        : tabs[(idx - 1 + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    });
+
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      setMsg('Восстановление пароля: обратитесь к администратору.', false);
     });
 
     let submitting = false;
@@ -448,6 +531,7 @@
             markInvalid(passwordInput, true);
             passwordInput.focus();
           }
+          resetPasswordView();
           setMsg(map[data.error] || 'Ошибка: ' + (data.error || r.status), true);
           return;
         }
