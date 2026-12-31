@@ -113,7 +113,7 @@
     .field input {
       width: 100%; height: 44px; background: var(--input-bg);
       border: 1px solid var(--border); border-radius: 7px;
-      color: var(--text); font-size: 14px; padding: 0 12px 0 36px;
+      color: var(--text); font-size: 16px; padding: 0 12px 0 36px;
       outline: none;
       transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
     }
@@ -123,6 +123,21 @@
       box-shadow: 0 0 0 3px rgba(217, 184, 108, 0.14);
       background: rgba(20, 20, 17, 0.96);
     }
+    .field input.invalid {
+      border-color: var(--err);
+      box-shadow: 0 0 0 3px rgba(224, 108, 101, 0.16);
+    }
+    .toggle-pass {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: 6px;
+      color: var(--muted); cursor: pointer; padding: 0;
+      transition: color 0.16s ease, background 0.16s ease;
+    }
+    .toggle-pass:hover { color: var(--gold); background: rgba(217, 184, 108, 0.08); }
+    .toggle-pass:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .toggle-pass svg { width: 18px; height: 18px; }
+    .field input.has-toggle { padding-right: 44px; }
     .submit {
       width: 100%; height: 46px; margin-top: 6px;
       border-radius: 8px; border: 1px solid #edd087;
@@ -138,6 +153,14 @@
     }
     .submit:active:not(:disabled) { transform: scale(0.99); }
     .submit:disabled { opacity: 0.55; cursor: not-allowed; }
+    .submit:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    .tab:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: -2px;
+    }
     .msg {
       margin-top: 12px; font-size: 12.5px; min-height: 18px;
       text-align: center; display: flex; align-items: center; justify-content: center;
@@ -147,10 +170,18 @@
     .msg.ok { color: var(--ok); }
     .msg svg { width: 14px; height: 14px; flex-shrink: 0; }
     .hint {
-      margin-top: 14px; font-size: 11.5px; color: #7a7a72;
+      margin-top: 14px; font-size: 11.5px; color: #9a9a90;
       text-align: center; line-height: 1.5;
     }
     .hint a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .card { animation: none; }
+      .bg-dust { animation: none; }
+      .tab, .submit, .field input, .toggle-pass, .msg { transition: none; }
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .card { background: rgba(22, 22, 20, 0.98); }
+    }
     @media (max-width: 360px) {
       .card { padding: 20px 16px 18px; }
       .logo-title { font-size: 20px; }
@@ -170,8 +201,8 @@
     </div>
 
     <div class="tabs" role="tablist">
-      <div class="tab active" data-tab="login" role="tab" aria-selected="true">Вход</div>
-      <div class="tab" data-tab="register" role="tab" aria-selected="false">Регистрация</div>
+      <div class="tab active" data-tab="login" role="tab" aria-selected="true" aria-controls="form">Вход</div>
+      <div class="tab" data-tab="register" role="tab" aria-selected="false" aria-controls="form">Регистрация</div>
     </div>
 
     <form id="form" autocomplete="on" novalidate>
@@ -182,7 +213,7 @@
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
           </svg>
-          <input id="displayName" type="text" maxlength="32" autocomplete="nickname" placeholder="Например, Рейдер-7" />
+          <input id="displayName" type="text" maxlength="32" autocomplete="username" placeholder="Например, Рейдер-7" />
         </div>
       </div>
 
@@ -193,7 +224,7 @@
             <rect x="2" y="4" width="20" height="16" rx="2"/>
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
           </svg>
-          <input id="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" autofocus />
         </div>
       </div>
 
@@ -204,14 +235,20 @@
             <rect x="3" y="11" width="18" height="11" rx="2"/>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
-          <input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Минимум 8 символов" />
+          <input id="password" class="has-toggle" type="password" autocomplete="current-password" placeholder="Минимум 8 символов" />
+          <button type="button" class="toggle-pass" id="togglePass" aria-label="Показать пароль" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
         </div>
       </div>
 
       <button class="submit" type="submit" id="submitBtn">Войти в Сектор</button>
     </form>
 
-    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <div class="msg" id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <div class="hint">
       Для игры нужен аккаунт. Гостевой режим отключён.<br />
@@ -230,13 +267,7 @@
     (async () => {
       try {
         const r = await fetch('/api/me', { credentials: 'include' });
-        if (r.ok) {
-          try {
-            window.location.replace('game.html');   
-          } catch (_) {     
-            setMsg('Не удалось перейти в игру. Обновите страницу.', true);
-          } 
-        }
+        if (r.ok) window.location.replace('game.html');
       } catch (_) {}
     })();
 
@@ -247,19 +278,52 @@
     const regNameField = document.getElementById('reg-name-field');
     const passwordInput = document.getElementById('password');
     const displayNameInput = document.getElementById('displayName');
+    const emailInput = document.getElementById('email');
+    const togglePass = document.getElementById('togglePass');
+    const eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const eyeClosed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    togglePass.addEventListener('click', () => {
+      const shown = passwordInput.type === 'text';
+      passwordInput.type = shown ? 'password' : 'text';
+      togglePass.setAttribute('aria-pressed', String(!shown));
+      togglePass.setAttribute('aria-label', shown ? 'Показать пароль' : 'Скрыть пароль');
+      togglePass.innerHTML = shown ? eyeOpen : eyeClosed;
+      passwordInput.focus();
+    });
 
     function setMsg(text, isErr = false) {
       if (!text) {
         msg.textContent = '';
         msg.className = 'msg';
+        msg.setAttribute('aria-live', 'polite');
         return;
       }
       msg.className = 'msg ' + (isErr ? 'err' : 'ok');
+      msg.setAttribute('aria-live', isErr ? 'assertive' : 'polite');
+      if (isErr) {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        msg.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      }
       const icon = isErr
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
       msg.innerHTML = icon + '<span>' + KV7.escapeHtml(text) + '</span>';
     }
+
+    function markInvalid(input, invalid) {
+      if (invalid) {
+        input.classList.add('invalid');
+        input.setAttribute('aria-invalid', 'true');
+      } else {
+        input.classList.remove('invalid');
+        input.removeAttribute('aria-invalid');
+      }
+    }
+
+    [emailInput, passwordInput, displayNameInput].forEach((el) => {
+      el.addEventListener('input', () => markInvalid(el, false));
+    });
 
     document.querySelectorAll('.tab').forEach((t) => {
       t.addEventListener('click', () => {
@@ -272,52 +336,80 @@
         t.setAttribute('aria-selected', 'true');
         mode = t.dataset.tab;
         regNameField.classList.toggle('hidden', mode !== 'register');
-        document.getElementById('displayName').required = (mode === 'register');
         btn.textContent = mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
         passwordInput.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
-        // Очистка пароля при переключении режима — чтобы не зарегистрироваться с чужим паролем
         passwordInput.value = '';
+        passwordInput.type = 'password';
+        togglePass.setAttribute('aria-pressed', 'false');
+        togglePass.setAttribute('aria-label', 'Показать пароль');
+        togglePass.innerHTML = eyeOpen;
+        if (mode === 'login') displayNameInput.value = '';
+        markInvalid(emailInput, false);
+        markInvalid(passwordInput, false);
+        markInvalid(displayNameInput, false);
         setMsg('');
         if (mode === 'register') {
-          document.getElementById('displayName').focus();
+          displayNameInput.focus();
         } else {
-          document.getElementById('email').focus();
+          emailInput.focus();
         }
       });
     });
 
+    let submitting = false;
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      // ⚠️ Guard от двойного submit по Enter (btn.disabled недостаточно)
-      if (btn.disabled) return;
+      if (submitting) return;
+      submitting = true;
 
       setMsg('');
       btn.disabled = true;
+      form.setAttribute('aria-busy', 'true');
       const originalText = btn.textContent;
       btn.textContent = 'Отправка...';
 
-      const email = document.getElementById('email').value.trim();
+      const email = emailInput.value.trim();
       const password = passwordInput.value;
-      const displayName = document.getElementById('displayName').value.trim();
+      const displayName = displayNameInput.value.trim();
 
-      // ⚠️ Клиентская валидация (novalidate отключает HTML5-проверки)
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        markInvalid(emailInput, true);
+        emailInput.focus();
         setMsg('Некорректный email.', true);
         btn.disabled = false;
         btn.textContent = originalText;
+        submitting = false;
         return;
       }
       if (password.length < 8) {
+        markInvalid(passwordInput, true);
+        passwordInput.focus();
         setMsg('Пароль минимум 8 символов.', true);
         btn.disabled = false;
         btn.textContent = originalText;
+        submitting = false;
         return;
       }
-      if (mode === 'register' && displayName.length > 0 && displayName.length < 2) {
-        setMsg('Позывной должен быть не короче 2 символов.', true);
-        btn.disabled = false;
-        btn.textContent = originalText;
-        return;
+      if (mode === 'register') {
+        if (!displayName) {
+          markInvalid(displayNameInput, true);
+          displayNameInput.focus();
+          setMsg('Введите позывной.', true);
+          btn.disabled = false;
+          btn.textContent = originalText;
+          submitting = false;
+          return;
+        }
+        if (displayName.length < 2) {
+          markInvalid(displayNameInput, true);
+          displayNameInput.focus();
+          setMsg('Позывной должен быть не короче 2 символов.', true);
+          btn.disabled = false;
+          btn.textContent = originalText;
+          submitting = false;
+          return;
+        }
       }
 
       const url = mode === 'register' ? '/api/register' : '/api/login';
@@ -326,12 +418,19 @@
         : { email, password };
 
       try {
+        markInvalid(emailInput, false);
+        markInvalid(passwordInput, false);
+        markInvalid(displayNameInput, false);
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 12000);
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
-          credentials: 'include'
+          credentials: 'include',
+          signal: ctrl.signal
         });
+        clearTimeout(timer);
         const data = await r.json().catch(() => ({}));
         if (!r.ok) {
           const map = {
@@ -342,14 +441,27 @@
             server_error: 'Сервер недоступен. Попробуйте позже.',
             unauthorized: 'Сессия истекла. Войдите снова.'
           };
+          if (data.error === 'email_taken' || data.error === 'bad_email') {
+            markInvalid(emailInput, true);
+            emailInput.focus();
+          } else if (data.error === 'weak_password' || data.error === 'invalid_credentials') {
+            markInvalid(passwordInput, true);
+            passwordInput.focus();
+          }
           setMsg(map[data.error] || 'Ошибка: ' + (data.error || r.status), true);
           return;
         }
         setMsg(mode === 'register' ? 'Аккаунт создан. Переходим…' : 'Вход выполнен. Переходим…', false);
         setTimeout(() => { window.location.href = 'game.html'; }, 500);
       } catch (err) {
-        setMsg('Сеть недоступна. Попробуйте позже.', true);
+        if (err && err.name === 'AbortError') {
+          setMsg('Сервер не отвечает. Попробуйте позже.', true);
+        } else {
+          setMsg('Сеть недоступна. Попробуйте позже.', true);
+        }
       } finally {
+        submitting = false;
+        form.removeAttribute('aria-busy');
         btn.disabled = false;
         btn.textContent = originalText;
       }
