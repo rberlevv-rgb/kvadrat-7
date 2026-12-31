@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080808" />
   <title>КВАДРАТ-7 — Вход</title>
   <style>
     :root {
@@ -28,7 +29,6 @@
       display: flex; justify-content: center; align-items: center;
       padding: 16px; overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
       -webkit-tap-highlight-color: transparent;
     }
     body::after {
@@ -65,8 +65,10 @@
       mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
       -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
     }
-    .bg-dust {
+    .bg-dust, .bg-dust-2, .bg-dust-3 {
       position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    }
+    .bg-dust {
       background-image:
         radial-gradient(1.5px 1.5px at 15% 25%, rgba(227, 192, 114, 0.45), transparent),
         radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
@@ -75,10 +77,8 @@
         radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.2), transparent),
         radial-gradient(1.5px 1.5px at 60% 40%, rgba(227, 192, 114, 0.28), transparent);
       animation: driftDust 18s linear infinite alternate;
-      will-change: transform;
     }
     .bg-dust-2 {
-      position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background-image:
         radial-gradient(1px 1px at 30% 15%, rgba(255, 255, 255, 0.2), transparent),
         radial-gradient(1.5px 1.5px at 65% 55%, rgba(227, 192, 114, 0.3), transparent),
@@ -86,10 +86,8 @@
         radial-gradient(2px 2px at 88% 30%, rgba(255, 255, 255, 0.15), transparent),
         radial-gradient(1px 1px at 50% 90%, rgba(227, 192, 114, 0.22), transparent);
       animation: driftDust2 25s linear infinite alternate;
-      will-change: transform;
     }
     .bg-dust-3 {
-      position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background-image:
         radial-gradient(1px 1px at 5% 40%, rgba(255, 255, 255, 0.18), transparent),
         radial-gradient(1.5px 1.5px at 95% 60%, rgba(227, 192, 114, 0.28), transparent),
@@ -97,7 +95,6 @@
         radial-gradient(2px 2px at 75% 95%, rgba(255, 255, 255, 0.12), transparent),
         radial-gradient(1px 1px at 20% 55%, rgba(227, 192, 114, 0.24), transparent);
       animation: driftDust3 30s linear infinite alternate;
-      will-change: transform;
     }
     @keyframes driftDust {
       0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
@@ -124,11 +121,27 @@
         0 0 40px rgba(227, 192, 114, 0.06),
         inset 0 1px 0 rgba(227, 192, 114, 0.18),
         inset 0 -1px 0 rgba(0, 0, 0, 0.4);
-      animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transform-style: preserve-3d;
+      animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), cardBreath 8s ease-in-out 1s infinite;
       transition: transform 0.15s ease-out, box-shadow 0.3s ease;
       overflow: hidden;
-      perspective: 1000px;
+    }
+    @keyframes cardBreath {
+      0%, 100% {
+        box-shadow:
+          0 30px 80px rgba(0, 0, 0, 0.75),
+          0 0 120px rgba(227, 192, 114, 0.1),
+          0 0 40px rgba(227, 192, 114, 0.06),
+          inset 0 1px 0 rgba(227, 192, 114, 0.18),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+      }
+      50% {
+        box-shadow:
+          0 30px 80px rgba(0, 0, 0, 0.75),
+          0 0 140px rgba(227, 192, 114, 0.16),
+          0 0 50px rgba(227, 192, 114, 0.1),
+          inset 0 1px 0 rgba(227, 192, 114, 0.24),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+      }
     }
     .card::before {
       content: "";
@@ -150,7 +163,8 @@
       z-index: 2;
     }
     @supports not (mask-composite: exclude) {
-      .card::before { display: none; }
+      .card::before,
+      .card-perimeter { display: none; }
     }
     @keyframes borderShift {
       0%, 100% { background-position: 0% 0%; }
@@ -174,6 +188,29 @@
       0% { opacity: 0; transform: translateY(18px) scale(0.96); }
       60% { opacity: 1; transform: translateY(10px) scale(0.99); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-perimeter {
+      position: absolute; inset: -2px;
+      border-radius: 18px;
+      pointer-events: none;
+      z-index: 1;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(255, 255, 255, 0.6) 20deg,
+        transparent 40deg,
+        transparent 360deg
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 2px;
+      animation: perimeterSpin 6s linear infinite;
+      opacity: 0.6;
+    }
+    @keyframes perimeterSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
     .shine {
       position: absolute; inset: 0;
@@ -207,9 +244,28 @@
     .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; border-bottom-left-radius: 5px; transform-origin: bottom left; }
     .corner.br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; border-bottom-right-radius: 5px; transform-origin: bottom right; }
     .logo { text-align: center; margin-bottom: 18px; position: relative; z-index: 1; }
+    .logo::before {
+      content: "";
+      position: absolute; left: 50%; top: 50%;
+      width: 180px; height: 80px;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg,
+        rgba(227, 192, 114, 0.4) 0%,
+        rgba(227, 192, 114, 0.1) 50%,
+        rgba(227, 192, 114, 0.4) 100%);
+      background-size: 200% 200%;
+      filter: blur(20px);
+      opacity: 0.6;
+      pointer-events: none;
+      z-index: -1;
+      animation: logoGlowShift 8s ease-in-out infinite;
+    }
+    @keyframes logoGlowShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
     .logo-title {
       font-size: 26px; font-weight: 800; letter-spacing: 4px; line-height: 1.15;
-      font-feature-settings: "liga" 1, "dlig" 1;
       background: linear-gradient(180deg, #fbe9b0 0%, #e3c072 45%, #b8934c 100%);
       background-size: 200% 200%;
       -webkit-background-clip: text; background-clip: text;
@@ -225,7 +281,7 @@
       50% { background-position: 100% 50%; }
     }
     .logo-sub {
-      font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 4px;
+      font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 4px;
       text-transform: uppercase;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
     }
@@ -256,28 +312,62 @@
       border: 1px solid rgba(227, 192, 114, 0.18);
       border-radius: 12px; padding: 5px; margin-bottom: 22px;
       position: relative; z-index: 1;
+      box-shadow:
+        inset 0 1px 0 rgba(227, 192, 114, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+    .tabs::before {
+      content: "";
+      position: absolute; top: 0; left: -30%; width: 30%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+      animation: tabsShine 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes tabsShine {
+      0% { left: -30%; }
+      40%, 100% { left: 130%; }
     }
     .tab {
       padding: 11px 6px; text-align: center; cursor: pointer; border-radius: 8px;
       font-size: 13px; font-weight: 600; color: var(--muted);
-      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
       user-select: none;
       background: transparent; border: none; font-family: inherit;
       display: flex; align-items: center; justify-content: center; gap: 7px;
+      position: relative; overflow: hidden;
+      touch-action: manipulation;
     }
     .tab svg { width: 14px; height: 14px; flex-shrink: 0; }
     .tab:hover { color: var(--text); transform: translateY(-1px); }
-    .tab:active { transform: scale(0.97); }
+    .tab:active { transform: scale(0.95); }
     .tab.active {
       background: linear-gradient(180deg, #f5dd96 0%, #c9a558 100%);
       color: #141410;
       box-shadow: 0 4px 16px rgba(227, 192, 114, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      animation: tabPulse 3s ease-in-out infinite;
+    }
+    @keyframes tabPulse {
+      0%, 100% { box-shadow: 0 4px 16px rgba(227, 192, 114, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+      50% { box-shadow: 0 4px 22px rgba(227, 192, 114, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+    }
+    .tab.active::after {
+      content: "";
+      position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+      transform: skewX(-20deg);
+      animation: tabShine 0.6s ease-out;
+      pointer-events: none;
+    }
+    @keyframes tabShine {
+      0% { left: -60%; }
+      100% { left: 120%; }
     }
     .tab.active:hover { transform: translateY(0); }
-    .tab.active:active { transform: scale(0.97); }
+    .tab.active:active { transform: scale(0.95); }
     .field { margin-bottom: 18px; position: relative; z-index: 1; }
     .field label {
-      display: block; font-size: 11px; font-weight: 600; color: var(--muted);
+      display: block; font-size: 11px; font-weight: 700; color: var(--muted);
       margin-bottom: 8px; letter-spacing: 0.7px;
       text-transform: uppercase;
     }
@@ -295,23 +385,32 @@
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.06),
         inset 0 -1px 0 rgba(0, 0, 0, 0.25);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.12s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      touch-action: manipulation;
     }
     .field input::placeholder { color: #6e6e66; }
     .field input:hover {
       border-color: rgba(227, 192, 114, 0.4);
+      transform: translateY(-1px);
     }
     .field input:focus {
       border-color: var(--gold);
       box-shadow:
         0 0 0 3px rgba(227, 192, 114, 0.2),
         0 0 24px rgba(227, 192, 114, 0.16),
+        inset 0 0 12px rgba(227, 192, 114, 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
       background: rgba(22, 22, 18, 0.98);
       transform: translateY(-1px);
+      animation: focusPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes focusPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(227, 192, 114, 0.2), 0 0 24px rgba(227, 192, 114, 0.16), inset 0 0 12px rgba(227, 192, 114, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+      50% { box-shadow: 0 0 0 3px rgba(227, 192, 114, 0.3), 0 0 32px rgba(227, 192, 114, 0.24), inset 0 0 14px rgba(227, 192, 114, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
     }
     @media (hover: none) {
-      .field input:focus { transform: none; }
+      .field input:hover { transform: none; }
+      .field input:focus { transform: none; animation: none; }
     }
     .input-wrap:focus-within .input-icon {
       opacity: 1; transform: translateY(-50%) scale(1.08);
@@ -323,13 +422,24 @@
         0 0 0 3px rgba(232, 149, 142, 0.22),
         0 0 16px rgba(232, 149, 142, 0.12),
         inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      animation: none;
     }
+    .field-error {
+      display: none;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--err);
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .field-error.show { display: block; }
     .toggle-pass {
       position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
       width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
       background: transparent; border: none; border-radius: 8px;
       color: var(--muted); cursor: pointer; padding: 0;
       transition: color 0.18s ease, background 0.18s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      touch-action: manipulation;
     }
     .toggle-pass:hover {
       color: var(--gold); background: rgba(227, 192, 114, 0.12);
@@ -368,7 +478,7 @@
     .strength-bar.medium { width: 66%; background: linear-gradient(90deg, var(--err), var(--warn)); }
     .strength-bar.strong { width: 100%; background: linear-gradient(90deg, var(--warn), var(--ok)); }
     .strength-label {
-      margin-top: 5px; font-size: 12px; font-weight: 500; color: var(--muted);
+      margin-top: 5px; font-size: 12px; font-weight: 600; color: var(--muted);
       display: none;
       font-variant-numeric: tabular-nums;
     }
@@ -382,9 +492,10 @@
       text-underline-offset: 2px; text-decoration-thickness: 1px;
       background: transparent; border: none; font-family: inherit;
       cursor: pointer; padding: 6px 0; width: 100%;
-      transition: text-decoration-thickness 0.18s ease, color 0.18s ease;
+      transition: text-decoration-thickness 0.18s ease, color 0.18s ease, transform 0.15s ease;
+      touch-action: manipulation;
     }
-    .forgot:hover { text-decoration-thickness: 2px; color: var(--gold-hi); }
+    .forgot:hover { text-decoration-thickness: 2px; color: var(--gold-hi); transform: translateY(-1px); }
     .forgot.hidden { display: none; }
     .forgot:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .submit {
@@ -400,7 +511,8 @@
         0 8px 24px rgba(227, 192, 114, 0.32),
         0 0 40px rgba(227, 192, 114, 0.24),
         inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      position: relative; z-index: 1;
+      z-index: 1;
+      touch-action: manipulation;
     }
     .submit::after {
       content: "";
@@ -416,9 +528,21 @@
         0 10px 28px rgba(227, 192, 114, 0.4),
         0 0 48px rgba(227, 192, 114, 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      animation: btnGlow 2.4s ease-in-out infinite;
     }
-    .submit:hover:not(:disabled)::after { left: 120%; }
-    .submit:active:not(:disabled) { transform: scale(0.98); }
+    @keyframes btnGlow {
+      0%, 100% { box-shadow: 0 10px 28px rgba(227, 192, 114, 0.4), 0 0 48px rgba(227, 192, 114, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+      50% { box-shadow: 0 10px 28px rgba(227, 192, 114, 0.5), 0 0 60px rgba(227, 192, 114, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+    }
+    .submit:hover:not(:disabled)::after {
+      animation: submitAutoShine 2s ease-in-out infinite;
+    }
+    @keyframes submitAutoShine {
+      0% { left: -60%; }
+      60%, 100% { left: 120%; }
+    }
+    .submit:active:not(:disabled) { transform: scale(0.98); animation: none; }
+    .submit:active:not(:disabled)::after { animation: none; }
     .submit:disabled { opacity: 0.5; cursor: not-allowed; }
     .submit:disabled::after { display: none; }
     .submit:focus-visible {
@@ -430,7 +554,7 @@
       outline-offset: -2px;
     }
     .msg {
-      margin-top: 14px; font-size: 12.5px; font-weight: 500; min-height: 18px;
+      margin-top: 14px; font-size: 12.5px; font-weight: 600; min-height: 18px;
       text-align: center; display: flex; align-items: center; justify-content: center;
       gap: 8px; transition: color 0.18s ease, background 0.18s ease, padding 0.18s ease;
       border-radius: 8px;
@@ -458,19 +582,31 @@
       animation: msgIn 0.25s ease-out;
     }
     @keyframes msgIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg.err svg, .msg.ok svg {
+      animation: msgIconIn 0.3s ease-out, msgIconSway 3s ease-in-out 0.3s infinite;
+    }
+    @keyframes msgIconIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      60% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes msgIconSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
     }
     .msg svg { width: 14px; height: 14px; flex-shrink: 0; }
     .hint {
       margin-top: 18px; font-size: 11.5px; color: #9a9a90;
-      text-align: center; line-height: 1.55; letter-spacing: 0.2px;
+      text-align: center; line-height: 1.55; letter-spacing: 0.3px;
       font-style: italic;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       position: relative; z-index: 1;
     }
-    .hint a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; font-style: normal; transition: color 0.18s ease; }
-    .hint a:hover { color: var(--gold-hi); }
+    .hint a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; font-style: normal; transition: color 0.18s ease, transform 0.15s ease; display: inline-block; }
+    .hint a:hover { color: var(--gold-hi); transform: translateY(-1px); }
 
     /* === Новые фичи === */
     .remember {
@@ -478,13 +614,16 @@
       margin-top: 12px; cursor: pointer; user-select: none;
       font-size: 12.5px; color: var(--muted);
       position: relative; z-index: 1;
+      transition: transform 0.1s ease;
     }
+    .remember:active { transform: scale(1.05); }
     .remember input[type="checkbox"] {
       appearance: none; -webkit-appearance: none;
       width: 18px; height: 18px; border-radius: 5px;
       border: 1px solid var(--border); background: var(--input-bg);
       cursor: pointer; position: relative; flex-shrink: 0;
       transition: border-color 0.18s ease, background 0.18s ease;
+      touch-action: manipulation;
     }
     .remember input[type="checkbox"]:checked {
       background: linear-gradient(180deg, #f5dd96 0%, #c9a558 100%);
@@ -500,16 +639,17 @@
       position: absolute; left: 5px; top: 1px; width: 5px; height: 10px;
       border: solid #141410; border-width: 0 2px 2px 0;
       transform: rotate(45deg);
-      animation: checkIn 0.2s ease-out;
+      animation: checkIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes checkIn {
-      from { transform: rotate(45deg) scale(0); }
-      to { transform: rotate(45deg) scale(1); }
+      0% { transform: rotate(45deg) scale(0) translateY(-2px); }
+      60% { transform: rotate(45deg) scale(1.15) translateY(-2px); }
+      100% { transform: rotate(45deg) scale(1) translateY(0); }
     }
     .remember input[type="checkbox"]:focus-visible {
       outline: 2px solid var(--gold); outline-offset: 2px;
     }
-    .remember span { color: var(--muted); letter-spacing: 0.3px; }
+    .remember span { color: var(--muted); letter-spacing: 0.3px; user-select: text; }
     .remember:hover span { color: var(--text); }
 
     .captcha {
@@ -527,11 +667,18 @@
         inset 0 1px 0 rgba(255,255,255,0.06),
         inset 0 -1px 0 rgba(0,0,0,0.25),
         0 0 12px rgba(227,192,114,0.1);
+      transition: transform 0.15s ease, border-color 0.18s ease;
+      cursor: pointer;
+      font-family: inherit;
+      touch-action: manipulation;
     }
+    .captcha-q:hover { transform: scale(1.02); border-color: rgba(227,192,114,0.4); }
+    .captcha-q:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .captcha-q.flash { animation: captchaFlash 0.3s ease-out; }
     @keyframes captchaFlash {
-      0% { opacity: 0.3; transform: scale(0.97); }
-      100% { opacity: 1; transform: scale(1); }
+      0% { opacity: 0.3; transform: scale(0.97) translateX(-2px); }
+      50% { opacity: 0.8; transform: scale(1.02) translateX(2px); }
+      100% { opacity: 1; transform: scale(1) translateX(0); }
     }
     .captcha input {
       width: 100%; height: 48px; background: var(--input-bg);
@@ -539,6 +686,7 @@
       color: var(--text); font-size: 16px; padding: 0 14px; text-align: center;
       outline: none; font-weight: 700; letter-spacing: 1px;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      touch-action: manipulation;
     }
     .captcha input:focus {
       border-color: var(--gold);
@@ -571,19 +719,35 @@
       border: 1px solid rgba(227,192,114,0.18);
       color: var(--muted); font-size: 13px; font-weight: 600;
       font-family: inherit; letter-spacing: 0.3px;
-      transition: border-color 0.18s ease, color 0.18s ease, background 0.3s ease, transform 0.12s ease, box-shadow 0.18s ease;
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.3s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      touch-action: manipulation;
     }
     .oauth-btn:hover {
       border-color: rgba(227,192,114,0.4); color: var(--text);
       background: linear-gradient(135deg, rgba(227,192,114,0.1), rgba(227,192,114,0.02));
-      transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(227,192,114,0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(227,192,114,0.14);
     }
     .oauth-btn:active { transform: scale(0.96); }
-    .oauth-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .oauth-icon {
+      display: flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(227,192,114,0.08);
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    .oauth-btn:hover .oauth-icon { transform: scale(1.1); }
+    .oauth-icon svg {
+      width: 14px; height: 14px;
+      animation: oauthIconPulse 3s ease-in-out infinite;
+    }
+    @keyframes oauthIconPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
 
     .capslock {
-      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      position: absolute; right: 52px; top: 50%; transform: translateY(-50%);
       font-size: 10px; color: var(--warn); font-weight: 700;
       letter-spacing: 0.5px; text-transform: uppercase;
       opacity: 0; pointer-events: none;
@@ -604,7 +768,7 @@
     }
     .twofa-title {
       font-size: 13px; color: var(--muted); text-align: center;
-      margin-bottom: 14px; line-height: 1.5;
+      margin-bottom: 14px; line-height: 1.5; letter-spacing: 0.2px;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
     .twofa-title::before {
@@ -614,23 +778,52 @@
       background-size: contain; background-repeat: no-repeat;
       opacity: 0.8;
       filter: drop-shadow(0 0 8px rgba(227,192,114,0.4));
+      animation: shieldPulse 3s ease-in-out infinite, shieldSway 4s ease-in-out infinite;
+    }
+    @keyframes shieldPulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+    @keyframes shieldSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
     }
     .twofa-title strong {
       color: var(--gold); font-weight: 700;
       text-shadow: 0 0 12px rgba(227,192,114,0.3);
+      animation: strongPulse 3s ease-in-out infinite;
+    }
+    @keyframes strongPulse {
+      0%, 100% { text-shadow: 0 0 12px rgba(227,192,114,0.3); }
+      50% { text-shadow: 0 0 20px rgba(227,192,114,0.55); }
     }
     .twofa-back {
       display: block; text-align: center; margin-top: 12px;
       font-size: 12px; color: var(--gold); text-decoration: underline;
       background: transparent; border: none; cursor: pointer;
       font-family: inherit; padding: 4px 0; width: 100%;
+      transition: transform 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
     }
-    .twofa-back:hover { color: var(--gold-hi); }
+    .twofa-back:hover { color: var(--gold-hi); transform: translateY(-1px); }
+    .twofa-resend {
+      display: block; text-align: center; margin-top: 8px;
+      font-size: 12px; color: var(--gold); text-decoration: underline;
+      background: transparent; border: none; cursor: pointer;
+      font-family: inherit; padding: 4px 0; width: 100%;
+      transition: transform 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+    .twofa-resend:hover:not(:disabled) {
+      color: var(--gold-hi);
+      transform: translateY(-1px);
+    }
+    .twofa-resend:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
 
     /* Автономные анимации для тач-устройств (если гироскоп недоступен) */
     @media (hover: none) {
       .card {
-        animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), cardFloat 7s ease-in-out 0.6s infinite;
+        animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), cardFloat 7s ease-in-out 0.6s infinite, cardBreath 8s ease-in-out 1s infinite;
       }
       @keyframes cardFloat {
         0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
@@ -662,9 +855,6 @@
         0% { left: -60%; }
         40%, 100% { left: 120%; }
       }
-      .bg-dust, .bg-dust-2, .bg-dust-3 {
-        will-change: auto;
-      }
       .bg-dust { animation: driftDust 18s linear infinite alternate, dustAuto1 24s ease-in-out infinite; }
       .bg-dust-2 { animation: driftDust2 25s linear infinite alternate, dustAuto2 30s ease-in-out infinite; }
       .bg-dust-3 { animation: driftDust3 30s linear infinite alternate, dustAuto3 36s ease-in-out infinite; }
@@ -683,19 +873,34 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .card, .card::after, .card::before, .corner, .logo-title, .logo-divider, .logo-divider::after, .twofa, .remember input[type="checkbox"]:checked, .remember input[type="checkbox"]:checked::after, .captcha-q.flash { animation: none; }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .card, .card::after, .card::before, .card-perimeter, .corner, .logo::before, .logo-title, .logo-divider, .logo-divider::after, .twofa, .remember input[type="checkbox"]:checked, .remember input[type="checkbox"]:checked::after, .captcha-q.flash, .tab.active::after, .tab.active, .tabs::before, .twofa-title::before, .twofa-title strong, .oauth-icon svg, .msg.err svg, .msg.ok svg, .field input:focus { animation: none; }
       .bg-scene { animation: none; }
       .bg-dust, .bg-dust-2, .bg-dust-3 { animation: none !important; }
-      .tab, .submit, .field input, .toggle-pass, .msg, .strength-bar, .forgot, .strength, .input-icon, .card, .shine, .strength-bar::after, .oauth-btn, .remember input { transition: none; }
+      .tab, .submit, .field input, .toggle-pass, .msg, .strength-bar, .forgot, .strength, .input-icon, .card, .shine, .strength-bar::after, .oauth-btn, .oauth-icon, .remember input, .remember, .twofa-resend, .twofa-back, .captcha-q, .hint a { transition: none; }
       .msg.err, .msg.ok { animation: none; }
       .submit::after { display: none; }
       .strength-bar::after { display: none; }
       .card { transform: none !important; animation: none !important; }
       .field input:focus { transform: none; }
+      .field input:hover { transform: none; }
       .tab:hover, .tab:active, .tab.active:hover, .tab.active:active { transform: none; }
       .toggle-pass:hover, .toggle-pass:active { transform: translateY(-50%); }
-      .submit:active:not(:disabled) { transform: none; }
+      .submit:active:not(:disabled) { transform: none; animation: none; }
+      .submit:hover:not(:disabled) { animation: none; }
+      .submit:hover:not(:disabled)::after { animation: none; }
       .oauth-btn:hover, .oauth-btn:active { transform: none; }
+      .oauth-btn:hover .oauth-icon { transform: none; }
+      .remember:active { transform: none; }
+      .twofa-resend:hover:not(:disabled) { transform: none; }
+      .twofa-back:hover { transform: none; }
+      .forgot:hover { transform: none; }
+      .hint a:hover { transform: none; }
+      .captcha-q:hover { transform: none; }
       .shine { display: none !important; }
     }
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -707,7 +912,7 @@
       .corner { width: 12px; height: 12px; }
     }
     @media (max-height: 600px) {
-      body { align-items: flex-start; padding-top: 40px; }
+      body { align-items: flex-start; padding-top: 40px; overflow-y: auto; }
     }
     .hidden { display: none; }
     .checking {
@@ -743,12 +948,13 @@
   <div class="bg-dust-3"></div>
   <div class="bg-noise"></div>
 
-  <div class="checking" id="checking" aria-hidden="true">
+  <div class="checking" id="checking" role="status" aria-live="polite" aria-hidden="true">
     <div class="spinner"></div>
     <span>Проверка сессии…</span>
   </div>
 
   <div class="card" id="card">
+    <span class="card-perimeter" aria-hidden="true"></span>
     <div class="shine" id="shine" aria-hidden="true"></div>
     <span class="corner tl" aria-hidden="true"></span>
     <span class="corner tr" aria-hidden="true"></span>
@@ -783,6 +989,7 @@
             </svg>
             <input id="displayName" type="text" maxlength="32" autocomplete="username" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="Например, Рейдер-7" aria-describedby="msg" />
           </div>
+          <div class="field-error" id="err-displayName" role="alert"></div>
         </div>
 
         <div class="field">
@@ -792,8 +999,9 @@
               <rect x="2" y="4" width="20" height="16" rx="2"/>
               <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
             </svg>
-            <input id="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go" placeholder="you@example.com" autofocus aria-describedby="msg" />
+            <input id="email" type="email" maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go" placeholder="you@example.com" aria-describedby="msg" />
           </div>
+          <div class="field-error" id="err-email" role="alert"></div>
         </div>
 
         <div class="field">
@@ -812,6 +1020,7 @@
               </svg>
             </button>
           </div>
+          <div class="field-error" id="err-password" role="alert"></div>
           <div class="strength" id="strength" aria-hidden="true">
             <div class="strength-bar" id="strengthBar"></div>
           </div>
@@ -822,9 +1031,10 @@
         <div class="field hidden" id="captcha-field">
           <label for="captchaInput">Проверка: решите пример</label>
           <div class="captcha">
-            <div class="captcha-q" id="captchaQ" aria-live="polite">—</div>
-            <input id="captchaInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Ответ" aria-describedby="msg" />
+            <button type="button" class="captcha-q" id="captchaQ" aria-live="polite" title="Нажмите, чтобы обновить пример">—</button>
+            <input id="captchaInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Ответ" aria-describedby="msg" />
           </div>
+          <div class="field-error" id="err-captcha" role="alert"></div>
         </div>
 
         <label class="remember" id="rememberWrap">
@@ -832,22 +1042,26 @@
           <span>Запомнить меня</span>
         </label>
 
-        <button class="submit" type="submit" id="submitBtn" disabled>Войти в Сектор</button>
+        <button class="submit" type="submit" id="submitBtn" aria-describedby="msg" disabled>Войти в Сектор</button>
       </form>
 
       <div class="divider-or" id="dividerOr">или</div>
       <div class="oauth-row" id="oauthRow">
         <button type="button" class="oauth-btn google" id="oauthGoogle" aria-label="Войти через Google">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-          </svg>
+          <span class="oauth-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+          </span>
           Google
         </button>
         <button type="button" class="oauth-btn github" id="oauthGithub" aria-label="Войти через GitHub">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2 1-.3 2-.4 3-.4s2 .1 3 .4c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6C20.6 21.8 24 17.3 24 12c0-6.6-5.4-12-12-12z"/></svg>
+          <span class="oauth-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2 1-.3 2-.4 3-.4s2 .1 3 .4c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6C20.6 21.8 24 17.3 24 12c0-6.6-5.4-12-12-12z"/></svg>
+          </span>
           GitHub
         </button>
       </div>
@@ -862,6 +1076,7 @@
           <input id="twofaCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" spellcheck="false" placeholder="000000" />
         </div>
         <button type="button" class="submit" id="twofaSubmit">Подтвердить</button>
+        <button type="button" class="twofa-resend" id="twofaResend">Отправить код повторно</button>
         <button type="button" class="twofa-back" id="twofaBack">← Назад ко входу</button>
       </div>
 
@@ -881,7 +1096,38 @@
       throw new Error('KV7 missing');
     }
 
-    let mode = 'login';
+    // Локальный fallback для escapeHtml, если common.js неполный
+    const escapeHtml = (typeof KV7.escapeHtml === 'function')
+      ? KV7.escapeHtml
+      : (s) => String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
+    const ERROR_MESSAGES = {
+      bad_email: 'Некорректный email.',
+      weak_password: 'Пароль минимум 8 символов.',
+      email_taken: 'Такой email уже зарегистрирован.',
+      invalid_credentials: 'Неверный email или пароль.',
+      server_error: 'Сервер недоступен. Попробуйте позже.',
+      unauthorized: 'Сессия истекла. Войдите снова.',
+      captcha_invalid: 'Неверный ответ на пример.',
+      invalid_code: 'Неверный код.'
+    };
+
+    const state = {
+      mode: 'login',
+      submitting: false,
+      ctrl: null,
+      pendingEmail: '',
+      pendingPassword: '',
+      resendTimer: null,
+      captchaId: null,
+      captchaAnswer: null
+    };
+
     const form = document.getElementById('form');
     const msg = document.getElementById('msg');
     const btn = document.getElementById('submitBtn');
@@ -913,8 +1159,15 @@
     const twofaCode = document.getElementById('twofaCode');
     const twofaSubmit = document.getElementById('twofaSubmit');
     const twofaBack = document.getElementById('twofaBack');
+    const twofaResend = document.getElementById('twofaResend');
     const dividerOr = document.getElementById('dividerOr');
     const oauthRow = document.getElementById('oauthRow');
+
+    const errEmail = document.getElementById('err-email');
+    const errPassword = document.getElementById('err-password');
+    const errDisplayName = document.getElementById('err-displayName');
+    const errCaptcha = document.getElementById('err-captcha');
+
     const eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const eyeClosed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
@@ -922,10 +1175,22 @@
     const canHover = window.matchMedia('(hover: hover)').matches;
     const hasGyro = 'DeviceOrientationEvent' in window;
 
+    // === returnTo ===
+    function getReturnTo() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get('next');
+        if (next && /^\/(?!\/)/.test(next)) return next;
+      } catch (_) {}
+      return 'game.html';
+    }
+    const RETURN_TO = getReturnTo();
+
     // === Hover-устройства: мышь ===
     if (!reduceMotion && canHover) {
       let cardRect = null;
       let rafId = null;
+      const resetRect = () => { cardRect = null; };
       card.addEventListener('mouseenter', () => {
         cardRect = card.getBoundingClientRect();
         card.style.willChange = 'transform';
@@ -956,7 +1221,8 @@
           shine.style.removeProperty('--my');
         }
       });
-      window.addEventListener('resize', () => { cardRect = null; });
+      window.addEventListener('resize', resetRect);
+      window.addEventListener('scroll', resetRect, { passive: true });
 
       let dustRaf = null;
       window.addEventListener('mousemove', (e) => {
@@ -978,6 +1244,7 @@
       let gyroEnabled = false;
       let savedAnimation = null;
       let gyroAttempts = 0;
+      let gyroFallbackTimer = null;
       const MAX_GYRO_ATTEMPTS = 3;
 
       const isInteractive = (target) => {
@@ -1044,7 +1311,6 @@
         card.style.animation = 'none';
         let gyroRaf = null;
         let lastGyroAt = 0;
-        let gyroFallbackTimer = null;
 
         const onOrientation = (e) => {
           if (gyroRaf) return;
@@ -1073,6 +1339,7 @@
 
         window.addEventListener('deviceorientation', onOrientation, { passive: true });
 
+        clearTimeout(gyroFallbackTimer);
         gyroFallbackTimer = setTimeout(() => {
           if (Date.now() - lastGyroAt > 3000) {
             gyroEnabled = false;
@@ -1092,6 +1359,11 @@
           }
         }, 3500);
       };
+
+      window.addEventListener('pagehide', () => {
+        clearTimeout(gyroFallbackTimer);
+        gyroFallbackTimer = null;
+      });
 
       const needsPermission = typeof DeviceOrientationEvent !== 'undefined' &&
         typeof DeviceOrientationEvent.requestPermission === 'function';
@@ -1116,32 +1388,27 @@
     }
 
     // === Caps Lock индикатор ===
-    passwordInput.addEventListener('keydown', (e) => {
-      if (e.getModifierState) {
-        const on = e.getModifierState('CapsLock');
-        capslock.classList.toggle('show', on);
-      }
-    });
-    passwordInput.addEventListener('keyup', (e) => {
-      if (e.getModifierState) {
-        const on = e.getModifierState('CapsLock');
-        capslock.classList.toggle('show', on);
-      }
-    });
-    passwordInput.addEventListener('blur', () => {
-      capslock.classList.remove('show');
-    });
-
-    // === Автоскрытие пароля через 10 секунд ===
-    let passHideTimer = null;
-    function schedulePassHide() {
-      clearTimeout(passHideTimer);
-      passHideTimer = setTimeout(() => {
-        if (passwordInput.type === 'text') {
-          resetPasswordView();
-        }
-      }, 10000);
+    function updateCaps(e) {
+      if (!e.getModifierState) return;
+      capslock.classList.toggle('show', e.getModifierState('CapsLock'));
     }
+    passwordInput.addEventListener('keydown', updateCaps);
+    passwordInput.addEventListener('keyup', updateCaps);
+    passwordInput.addEventListener('blur', () => capslock.classList.remove('show'));
+
+    // === Скрытие пароля при blur / уходе со вкладки ===
+    function resetPasswordView() {
+      passwordInput.type = 'password';
+      togglePass.setAttribute('aria-pressed', 'false');
+      togglePass.setAttribute('aria-label', 'Показать пароль');
+      togglePass.innerHTML = eyeOpen;
+    }
+    passwordInput.addEventListener('blur', () => {
+      if (passwordInput.type === 'text') resetPasswordView();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && passwordInput.type === 'text') resetPasswordView();
+    });
 
     // === «Запомнить меня» ===
     const REMEMBER_KEY = 'kv7_remember_email';
@@ -1153,38 +1420,77 @@
       }
     } catch (_) {}
 
-    // === Капча ===
-    let captchaAnswer = 0;
-    function generateCaptcha() {
-      const a = Math.floor(Math.random() * 9) + 1;
-      const b = Math.floor(Math.random() * 9) + 1;
+    // === Капча (серверная с fallback) ===
+    function randomInt(max) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function generateLocalCaptcha() {
+      const a = randomInt(9) + 1;
+      const b = randomInt(9) + 1;
       const ops = ['+', '-', '×'];
-      const op = ops[Math.floor(Math.random() * ops.length)];
+      const op = ops[randomInt(ops.length)];
       let q, ans;
       if (op === '+') { q = a + ' + ' + b; ans = a + b; }
       else if (op === '-') {
         const big = Math.max(a, b), small = Math.min(a, b);
         q = big + ' − ' + small; ans = big - small;
       } else {
-        const x = Math.floor(Math.random() * 5) + 2;
-        const y = Math.floor(Math.random() * 5) + 2;
+        const x = randomInt(5) + 2;
+        const y = randomInt(5) + 2;
         q = x + ' × ' + y; ans = x * y;
       }
+      state.captchaId = null;
+      state.captchaAnswer = ans;
       captchaQ.textContent = q + ' = ?';
-      captchaAnswer = ans;
       captchaInput.value = '';
       markInvalid(captchaInput, false);
+      clearFieldError(errCaptcha);
       captchaQ.classList.remove('flash');
       void captchaQ.offsetWidth;
       captchaQ.classList.add('flash');
     }
 
+    async function loadCaptcha() {
+      try {
+        const r = await fetch('/api/captcha', { credentials: 'include' });
+        if (!r.ok) throw new Error('captcha_http_' + r.status);
+        const data = await r.json();
+        if (!data || !data.id || !data.question) throw new Error('captcha_bad');
+        state.captchaId = data.id;
+        state.captchaAnswer = null; // проверяет сервер
+        captchaQ.textContent = data.question + ' = ?';
+        captchaInput.value = '';
+        markInvalid(captchaInput, false);
+        clearFieldError(errCaptcha);
+        captchaQ.classList.remove('flash');
+        void captchaQ.offsetWidth;
+        captchaQ.classList.add('flash');
+      } catch (_) {
+        // Fallback: локальная капча, чтобы страница не ломалась
+        generateLocalCaptcha();
+      }
+    }
+
+    captchaQ.addEventListener('click', loadCaptcha);
+    captchaQ.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        loadCaptcha();
+      }
+    });
+
     function updateSubmitState() {
       const emailOk = emailInput.value.trim().length > 0;
       const passOk = passwordInput.value.length >= 8;
-      const nameOk = mode !== 'register' || displayNameInput.value.trim().length >= 2;
-      const captchaOk = mode !== 'register' || captchaInput.value.trim() === String(captchaAnswer);
-      btn.disabled = !(emailOk && passOk && nameOk && captchaOk);
+      const nameOk = state.mode !== 'register' || displayNameInput.value.trim().length >= 2;
+      const captchaOk = state.mode !== 'register' || captchaInput.value.trim().length > 0;
+      btn.disabled = !(emailOk && passOk && nameOk && captchaOk) || state.submitting;
     }
 
     togglePass.addEventListener('click', () => {
@@ -1193,8 +1499,6 @@
       togglePass.setAttribute('aria-pressed', String(!shown));
       togglePass.setAttribute('aria-label', shown ? 'Показать пароль' : 'Скрыть пароль');
       togglePass.innerHTML = shown ? eyeOpen : eyeClosed;
-      if (!shown) schedulePassHide();
-      else clearTimeout(passHideTimer);
       passwordInput.focus();
     });
 
@@ -1202,19 +1506,21 @@
       if (!text) {
         msg.textContent = '';
         msg.className = 'msg';
-        msg.setAttribute('aria-live', 'polite');
+        msg.setAttribute('role', 'status');
         return;
       }
       msg.className = 'msg ' + (isErr ? 'err' : 'ok');
-      msg.setAttribute('aria-live', isErr ? 'assertive' : 'polite');
+      msg.setAttribute('role', isErr ? 'alert' : 'status');
       if (isErr) {
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        msg.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+        msg.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
       }
       const icon = isErr
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-      msg.innerHTML = icon + '<span>' + KV7.escapeHtml(text) + '</span>';
+      msg.innerHTML = icon;
+      const span = document.createElement('span');
+      span.textContent = text;
+      msg.appendChild(span);
     }
 
     function markInvalid(input, invalid) {
@@ -1227,18 +1533,22 @@
       }
     }
 
-    function resetPasswordView() {
-      passwordInput.type = 'password';
-      togglePass.setAttribute('aria-pressed', 'false');
-      togglePass.setAttribute('aria-label', 'Показать пароль');
-      togglePass.innerHTML = eyeOpen;
-      clearTimeout(passHideTimer);
+    function setFieldError(el, text) {
+      if (!el) return;
+      if (text) {
+        el.textContent = text;
+        el.classList.add('show');
+      } else {
+        el.textContent = '';
+        el.classList.remove('show');
+      }
     }
+    function clearFieldError(el) { setFieldError(el, ''); }
 
     let lastStrength = '';
     function updateStrength() {
       const val = passwordInput.value;
-      if (mode !== 'register' || !val) {
+      if (state.mode !== 'register' || !val) {
         strength.classList.remove('show');
         strengthLabel.classList.remove('show', 'weak', 'medium', 'strong');
         strengthBar.className = 'strength-bar';
@@ -1251,6 +1561,7 @@
       if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score++;
       if (/\d/.test(val)) score++;
       if (/[^a-zA-Z0-9]/.test(val)) score++;
+      if (/(.)\1{2,}/.test(val)) score = Math.max(0, score - 1);
       let cls = 'weak', label = 'Слабый';
       if (score >= 4) { cls = 'strong'; label = 'Надёжный'; }
       else if (score >= 2) { cls = 'medium'; label = 'Средний'; }
@@ -1267,8 +1578,9 @@
     [emailInput, passwordInput, displayNameInput].forEach((el) => {
       el.addEventListener('input', () => {
         markInvalid(el, false);
-        if (el === passwordInput) updateStrength();
-        updateSubmitState();
+        if (el === emailInput) clearFieldError(errEmail);
+        if (el === passwordInput) { clearFieldError(errPassword); updateStrength(); }
+        if (el === displayNameInput) clearFieldError(errDisplayName);
       });
       el.addEventListener('paste', () => setTimeout(() => {
         markInvalid(el, false);
@@ -1279,12 +1591,16 @@
 
     captchaInput.addEventListener('input', () => {
       markInvalid(captchaInput, false);
-      updateSubmitState();
+      clearFieldError(errCaptcha);
     });
+
+    // Делегирование для updateSubmitState
+    form.addEventListener('input', updateSubmitState);
+    form.addEventListener('change', updateSubmitState);
 
     document.querySelectorAll('.tab').forEach((t) => {
       t.addEventListener('click', () => {
-        if (t.dataset.tab === mode) return;
+        if (t.dataset.tab === state.mode) return;
         document.querySelectorAll('.tab').forEach((x) => {
           x.classList.remove('active');
           x.setAttribute('aria-selected', 'false');
@@ -1292,27 +1608,32 @@
         t.classList.add('active');
         t.setAttribute('aria-selected', 'true');
         formPanel.setAttribute('aria-labelledby', t.id);
-        mode = t.dataset.tab;
-        regNameField.classList.toggle('hidden', mode !== 'register');
-        captchaField.classList.toggle('hidden', mode !== 'register');
-        forgotLink.classList.toggle('hidden', mode !== 'login');
-        rememberWrap.classList.toggle('hidden', mode !== 'login');
-        btn.textContent = mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
-        passwordInput.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
-        emailInput.autocomplete = mode === 'register' ? 'off' : 'email';
+        state.mode = t.dataset.tab;
+        regNameField.classList.toggle('hidden', state.mode !== 'register');
+        captchaField.classList.toggle('hidden', state.mode !== 'register');
+        forgotLink.classList.toggle('hidden', state.mode !== 'login');
+        rememberWrap.classList.toggle('hidden', state.mode !== 'login');
+        rememberMe.checked = false;
+        btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
+        passwordInput.autocomplete = state.mode === 'register' ? 'new-password' : 'current-password';
+        emailInput.autocomplete = 'email';
         passwordInput.value = '';
         resetPasswordView();
-        if (mode === 'login') displayNameInput.value = '';
-        if (mode === 'register') generateCaptcha();
+        if (state.mode === 'login') displayNameInput.value = '';
+        if (state.mode === 'register') loadCaptcha();
         markInvalid(emailInput, false);
         markInvalid(passwordInput, false);
         markInvalid(displayNameInput, false);
         markInvalid(captchaInput, false);
+        clearFieldError(errEmail);
+        clearFieldError(errPassword);
+        clearFieldError(errDisplayName);
+        clearFieldError(errCaptcha);
         lastStrength = '';
         updateStrength();
         updateSubmitState();
         setMsg('');
-        if (mode === 'register') {
+        if (state.mode === 'register') {
           displayNameInput.focus();
         } else {
           emailInput.focus();
@@ -1338,39 +1659,85 @@
     });
 
     // === OAuth ===
-    oauthGoogle.addEventListener('click', () => {
-      window.location.href = '/api/oauth/google';
-    });
-    oauthGithub.addEventListener('click', () => {
-      window.location.href = '/api/oauth/github';
-    });
+    function goOAuth(provider) {
+      const next = encodeURIComponent(RETURN_TO);
+      window.location.href = `/api/oauth/${provider}?next=${next}`;
+    }
+    oauthGoogle.addEventListener('click', () => goOAuth('google'));
+    oauthGithub.addEventListener('click', () => goOAuth('github'));
 
     // === 2FA ===
-    let pendingEmail = '';
-    let pendingPassword = '';
+    function resetResendButton() {
+      twofaResend.disabled = false;
+      twofaResend.textContent = 'Отправить код повторно';
+    }
+    function startResendCooldown(seconds) {
+      twofaResend.disabled = true;
+      let left = seconds;
+      twofaResend.textContent = 'Повторить через ' + left + ' с…';
+      clearInterval(state.resendTimer);
+      state.resendTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(state.resendTimer);
+          state.resendTimer = null;
+          resetResendButton();
+        } else {
+          twofaResend.textContent = 'Повторить через ' + left + ' с…';
+        }
+      }, 1000);
+    }
     function show2fa(email, password) {
-      pendingEmail = email;
-      pendingPassword = password;
+      state.pendingEmail = email;
+      state.pendingPassword = password;
       form.classList.add('hidden');
       dividerOr.classList.add('hidden');
       oauthRow.classList.add('hidden');
       twofaPanel.classList.remove('hidden');
       twofaCode.value = '';
       setMsg('');
+      resetResendButton();
+      startResendCooldown(30);
       twofaCode.focus();
     }
     function hide2fa() {
-      pendingEmail = '';
-      pendingPassword = '';
+      state.pendingEmail = '';
+      state.pendingPassword = '';
+      twofaCode.value = '';
       twofaPanel.classList.add('hidden');
       form.classList.remove('hidden');
       dividerOr.classList.remove('hidden');
       oauthRow.classList.remove('hidden');
+      clearInterval(state.resendTimer);
+      state.resendTimer = null;
+      resetResendButton();
+      setMsg('');
     }
     twofaBack.addEventListener('click', hide2fa);
     twofaCode.addEventListener('input', () => {
       twofaCode.value = twofaCode.value.replace(/\D/g, '').slice(0, 6);
     });
+
+    async function twofaRequest(url, body) {
+      if (state.ctrl) state.ctrl.abort();
+      state.ctrl = new AbortController();
+      const timer = setTimeout(() => state.ctrl && state.ctrl.abort(), 12000);
+      try {
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          credentials: 'include',
+          signal: state.ctrl.signal
+        });
+        const data = await r.json().catch(() => ({}));
+        return { r, data };
+      } finally {
+        clearTimeout(timer);
+        state.ctrl = null;
+      }
+    }
+
     twofaSubmit.addEventListener('click', async () => {
       const code = twofaCode.value.trim();
       if (code.length !== 6) {
@@ -1381,40 +1748,77 @@
       const original = twofaSubmit.textContent;
       twofaSubmit.textContent = 'Проверка...';
       try {
-        const r = await fetch('/api/2fa/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: pendingEmail, code }),
-          credentials: 'include'
-        });
-        const data = await r.json().catch(() => ({}));
+        const { r, data } = await twofaRequest('/api/2fa/verify', { email: state.pendingEmail, code });
         if (!r.ok) {
           setMsg(data.error === 'invalid_code' ? 'Неверный код.' : 'Ошибка проверки. Попробуйте снова.', true);
           return;
         }
         setMsg('Вход выполнен. Переходим…', false);
-        setTimeout(() => { window.location.href = 'game.html'; }, 800);
+        setTimeout(() => { window.location.href = RETURN_TO; }, 800);
       } catch (err) {
-        setMsg('Сеть недоступна. Попробуйте позже.', true);
+        if (err && err.name === 'AbortError') {
+          setMsg('Сервер не отвечает. Попробуйте позже.', true);
+        } else {
+          setMsg('Сеть недоступна. Попробуйте позже.', true);
+        }
       } finally {
         twofaSubmit.disabled = false;
         twofaSubmit.textContent = original;
       }
     });
 
-    let submitting = false;
-    let ctrl = null;
+    twofaResend.addEventListener('click', async () => {
+      if (twofaResend.disabled) return;
+      twofaResend.disabled = true;
+      const original = twofaResend.textContent;
+      twofaResend.textContent = 'Отправка...';
+      try {
+        const { r } = await twofaRequest('/api/2fa/resend', { email: state.pendingEmail });
+        if (!r.ok) {
+          setMsg('Не удалось отправить код. Попробуйте позже.', true);
+          twofaResend.textContent = original;
+          twofaResend.disabled = false;
+          return;
+        }
+        setMsg('Код отправлен повторно.', false);
+        startResendCooldown(30);
+      } catch (err) {
+        setMsg('Сеть недоступна. Попробуйте позже.', true);
+        twofaResend.textContent = original;
+        twofaResend.disabled = false;
+      }
+    });
+
+    // === Offline/online ===
+    let offlineNoticeShown = false;
+    function setOfflineState(isOffline) {
+      if (isOffline) {
+        if (!offlineNoticeShown) {
+          offlineNoticeShown = true;
+          setMsg('Нет подключения к сети. Проверьте соединение.', true);
+        }
+      } else if (offlineNoticeShown) {
+        offlineNoticeShown = false;
+        setMsg('Соединение восстановлено.', false);
+      }
+      updateSubmitState();
+    }
+    window.addEventListener('offline', () => setOfflineState(true));
+    window.addEventListener('online', () => setOfflineState(false));
 
     function abortPending() {
-      if (ctrl) ctrl.abort();
+      if (state.ctrl) {
+        try { state.ctrl.abort(); } catch (_) {}
+        state.ctrl = null;
+      }
     }
     window.addEventListener('beforeunload', abortPending);
     window.addEventListener('pagehide', abortPending);
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (submitting || btn.disabled) return;
-      submitting = true;
+      if (state.submitting || btn.disabled) return;
+      state.submitting = true;
 
       setMsg('');
       btn.disabled = true;
@@ -1428,55 +1832,76 @@
 
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         markInvalid(emailInput, true);
+        setFieldError(errEmail, 'Некорректный email.');
         emailInput.focus();
         setMsg('Некорректный email.', true);
         btn.textContent = originalText;
-        submitting = false;
+        state.submitting = false;
         updateSubmitState();
         return;
       }
       if (password.length < 8) {
         markInvalid(passwordInput, true);
+        setFieldError(errPassword, 'Пароль минимум 8 символов.');
         passwordInput.focus();
         setMsg('Пароль минимум 8 символов.', true);
         btn.textContent = originalText;
-        submitting = false;
+        state.submitting = false;
         updateSubmitState();
         return;
       }
-      if (mode === 'register') {
+      if (state.mode === 'register') {
         if (!displayName) {
           markInvalid(displayNameInput, true);
+          setFieldError(errDisplayName, 'Введите позывной.');
           displayNameInput.focus();
           setMsg('Введите позывной.', true);
           btn.textContent = originalText;
-          submitting = false;
+          state.submitting = false;
           updateSubmitState();
           return;
         }
         if (displayName.length < 2) {
           markInvalid(displayNameInput, true);
+          setFieldError(errDisplayName, 'Позывной должен быть не короче 2 символов.');
           displayNameInput.focus();
           setMsg('Позывной должен быть не короче 2 символов.', true);
           btn.textContent = originalText;
-          submitting = false;
+          state.submitting = false;
           updateSubmitState();
           return;
         }
-        if (captchaInput.value.trim() !== String(captchaAnswer)) {
+        if (!captchaInput.value.trim()) {
           markInvalid(captchaInput, true);
+          setFieldError(errCaptcha, 'Введите ответ на пример.');
+          captchaInput.focus();
+          setMsg('Введите ответ на пример.', true);
+          btn.textContent = originalText;
+          state.submitting = false;
+          updateSubmitState();
+          return;
+        }
+        if (state.captchaAnswer !== null && captchaInput.value.trim() !== String(state.captchaAnswer)) {
+          markInvalid(captchaInput, true);
+          setFieldError(errCaptcha, 'Неверный ответ на пример.');
           captchaInput.focus();
           setMsg('Неверный ответ на пример.', true);
           btn.textContent = originalText;
-          submitting = false;
+          state.submitting = false;
           updateSubmitState();
           return;
         }
       }
 
-      const url = mode === 'register' ? '/api/register' : '/api/login';
-      const body = mode === 'register'
-        ? { email, password, displayName, captcha: captchaAnswer }
+      const url = state.mode === 'register' ? '/api/register' : '/api/login';
+      const body = state.mode === 'register'
+        ? {
+            email,
+            password,
+            displayName,
+            captchaId: state.captchaId,
+            captchaAnswer: captchaInput.value.trim()
+          }
         : { email, password, remember: rememberMe.checked };
 
       let timer = null;
@@ -1485,61 +1910,58 @@
         markInvalid(emailInput, false);
         markInvalid(passwordInput, false);
         markInvalid(displayNameInput, false);
-        ctrl = new AbortController();
-        timer = setTimeout(() => ctrl.abort(), 12000);
+        clearFieldError(errEmail);
+        clearFieldError(errPassword);
+        clearFieldError(errDisplayName);
+        abortPending();
+        state.ctrl = new AbortController();
+        timer = setTimeout(() => state.ctrl && state.ctrl.abort(), 12000);
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
           credentials: 'include',
-          signal: ctrl.signal
+          signal: state.ctrl.signal
         });
         const data = await r.json().catch(() => ({}));
         if (!r.ok) {
-          const map = {
-            bad_email: 'Некорректный email.',
-            weak_password: 'Пароль минимум 8 символов.',
-            email_taken: 'Такой email уже зарегистрирован.',
-            invalid_credentials: 'Неверный email или пароль.',
-            server_error: 'Сервер недоступен. Попробуйте позже.',
-            unauthorized: 'Сессия истекла. Войдите снова.',
-            captcha_invalid: 'Неверный ответ на пример.',
-            invalid_code: 'Неверный код.'
-          };
           if (data.error === 'email_taken' || data.error === 'bad_email') {
             markInvalid(emailInput, true);
+            setFieldError(errEmail, ERROR_MESSAGES[data.error]);
             emailInput.focus();
           } else if (data.error === 'weak_password' || data.error === 'invalid_credentials') {
             markInvalid(passwordInput, true);
+            setFieldError(errPassword, ERROR_MESSAGES[data.error]);
             passwordInput.focus();
           } else if (data.error === 'captcha_invalid') {
             markInvalid(captchaInput, true);
+            setFieldError(errCaptcha, ERROR_MESSAGES.captcha_invalid);
             captchaInput.focus();
-            generateCaptcha();
+            loadCaptcha();
           }
           if (data.error === '2fa_required' || data.requires_2fa) {
             show2fa(email, password);
             btn.textContent = originalText;
-            submitting = false;
+            state.submitting = false;
             updateSubmitState();
             return;
           }
-          setMsg(map[data.error] || 'Ошибка: ' + (data.error || r.status), true);
+          setMsg(ERROR_MESSAGES[data.error] || 'Ошибка: ' + (data.error || r.status), true);
           return;
         }
         try {
-          if (mode === 'login' && rememberMe.checked) {
+          if (state.mode === 'login' && rememberMe.checked) {
             localStorage.setItem(REMEMBER_KEY, email);
-          } else if (mode === 'login') {
+          } else if (state.mode === 'login') {
             localStorage.removeItem(REMEMBER_KEY);
           }
         } catch (_) {}
 
         clearTimeout(timer);
         timer = null;
-        meTimer = setTimeout(() => ctrl.abort(), 5000);
+        meTimer = setTimeout(() => state.ctrl && state.ctrl.abort(), 5000);
         try {
-          const me = await fetch('/api/me', { credentials: 'include', signal: ctrl.signal });
+          const me = await fetch('/api/me', { credentials: 'include', signal: state.ctrl.signal });
           clearTimeout(meTimer);
           meTimer = null;
           if (!me.ok) {
@@ -1556,8 +1978,8 @@
           }
           return;
         }
-        setMsg(mode === 'register' ? 'Аккаунт создан. Переходим…' : 'Вход выполнен. Переходим…', false);
-        setTimeout(() => { window.location.href = 'game.html'; }, 800);
+        setMsg(state.mode === 'register' ? 'Аккаунт создан. Переходим…' : 'Вход выполнен. Переходим…', false);
+        setTimeout(() => { window.location.href = RETURN_TO; }, 800);
       } catch (err) {
         if (err && err.name === 'AbortError') {
           setMsg('Сервер не отвечает. Попробуйте позже.', true);
@@ -1567,8 +1989,8 @@
       } finally {
         if (timer) clearTimeout(timer);
         if (meTimer) clearTimeout(meTimer);
-        submitting = false;
-        ctrl = null;
+        state.submitting = false;
+        state.ctrl = null;
         form.removeAttribute('aria-busy');
         btn.textContent = originalText;
         updateSubmitState();
@@ -1586,7 +2008,7 @@
         const r = await fetch('/api/me', { credentials: 'include' });
         clearTimeout(showTimer);
         if (r.ok) {
-          window.location.replace('game.html');
+          window.location.replace(RETURN_TO);
           return;
         }
       } catch (_) {
