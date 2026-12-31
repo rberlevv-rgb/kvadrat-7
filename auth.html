@@ -154,12 +154,18 @@
       display: none;
     }
     .strength-label.show { display: block; }
+    .strength-label.weak { color: var(--err); }
+    .strength-label.medium { color: var(--warn); }
+    .strength-label.strong { color: var(--ok); }
     .forgot {
       display: block; text-align: right; margin-top: 6px;
       font-size: 11.5px; color: var(--gold); text-decoration: underline;
       text-underline-offset: 2px;
+      background: transparent; border: none; font-family: inherit;
+      cursor: pointer; padding: 0; width: 100%;
     }
     .forgot.hidden { display: none; }
+    .forgot:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .submit {
       width: 100%; height: 46px; margin-top: 6px;
       border-radius: 8px; border: 1px solid #edd087;
@@ -209,7 +215,7 @@
       .logo-title { font-size: 20px; }
     }
     @media (max-height: 600px) {
-      body { align-items: flex-start; }
+      body { align-items: flex-start; padding-top: 24px; }
     }
     .hidden { display: none; }
   </style>
@@ -225,12 +231,12 @@
       <div class="logo-sub">Сектор · Пепел</div>
     </div>
 
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="login" role="tab" aria-selected="true" aria-controls="form">Вход</button>
-      <button type="button" class="tab" data-tab="register" role="tab" aria-selected="false" aria-controls="form">Регистрация</button>
+    <div class="tabs" role="tablist" aria-label="Режим входа">
+      <button type="button" class="tab active" id="tabLogin" data-tab="login" role="tab" aria-selected="true" aria-controls="form">Вход</button>
+      <button type="button" class="tab" id="tabRegister" data-tab="register" role="tab" aria-selected="false" aria-controls="form">Регистрация</button>
     </div>
 
-    <form id="form" autocomplete="on" novalidate>
+    <form id="form" role="tabpanel" aria-labelledby="tabLogin" autocomplete="off" novalidate>
       <div class="field hidden" id="reg-name-field">
         <label for="displayName">Позывной</label>
         <div class="input-wrap">
@@ -238,7 +244,7 @@
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
           </svg>
-          <input id="displayName" type="text" maxlength="32" autocomplete="username" placeholder="Например, Рейдер-7" />
+          <input id="displayName" type="text" maxlength="32" autocomplete="username" placeholder="Например, Рейдер-7" aria-describedby="msg" />
         </div>
       </div>
 
@@ -249,7 +255,7 @@
             <rect x="2" y="4" width="20" height="16" rx="2"/>
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
           </svg>
-          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" autofocus />
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" autofocus aria-describedby="msg" />
         </div>
       </div>
 
@@ -260,19 +266,19 @@
             <rect x="3" y="11" width="18" height="11" rx="2"/>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
-          <input id="password" class="has-toggle" type="password" autocomplete="current-password" placeholder="Минимум 8 символов" />
-          <button type="button" class="toggle-pass" id="togglePass" aria-label="Показать пароль" aria-pressed="false">
+          <input id="password" class="has-toggle" type="password" autocomplete="current-password" placeholder="Минимум 8 символов" aria-describedby="msg" />
+          <button type="button" class="toggle-pass" id="togglePass" aria-label="Показать пароль" aria-pressed="false" aria-controls="password">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
               <circle cx="12" cy="12" r="3"/>
             </svg>
           </button>
         </div>
-        <div class="strength" id="strength">
+        <div class="strength" id="strength" aria-hidden="true">
           <div class="strength-bar" id="strengthBar"></div>
         </div>
-        <div class="strength-label" id="strengthLabel"></div>
-        <a href="#" class="forgot" id="forgotLink">Забыли пароль?</a>
+        <div class="strength-label" id="strengthLabel" aria-live="polite"></div>
+        <button type="button" class="forgot" id="forgotLink">Забыли пароль?</button>
       </div>
 
       <button class="submit" type="submit" id="submitBtn">Войти в Сектор</button>
@@ -314,6 +320,8 @@
     const strengthBar = document.getElementById('strengthBar');
     const strengthLabel = document.getElementById('strengthLabel');
     const forgotLink = document.getElementById('forgotLink');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
     const eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const eyeClosed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
@@ -366,7 +374,7 @@
       const val = passwordInput.value;
       if (mode !== 'register' || !val) {
         strength.classList.remove('show');
-        strengthLabel.classList.remove('show');
+        strengthLabel.classList.remove('show', 'weak', 'medium', 'strong');
         strengthBar.className = 'strength-bar';
         return;
       }
@@ -382,7 +390,8 @@
       strengthBar.className = 'strength-bar ' + cls;
       strength.classList.add('show');
       strengthLabel.textContent = 'Надёжность пароля: ' + label;
-      strengthLabel.classList.add('show');
+      strengthLabel.classList.remove('weak', 'medium', 'strong');
+      strengthLabel.classList.add('show', cls);
     }
 
     [emailInput, passwordInput, displayNameInput].forEach((el) => {
@@ -399,6 +408,7 @@
         });
         t.classList.add('active');
         t.setAttribute('aria-selected', 'true');
+        form.setAttribute('aria-labelledby', t.id);
         mode = t.dataset.tab;
         regNameField.classList.toggle('hidden', mode !== 'register');
         forgotLink.classList.toggle('hidden', mode !== 'login');
@@ -434,12 +444,16 @@
       next.click();
     });
 
-    forgotLink.addEventListener('click', (e) => {
-      e.preventDefault();
+    forgotLink.addEventListener('click', () => {
       setMsg('Восстановление пароля: обратитесь к администратору.', false);
     });
 
     let submitting = false;
+    let ctrl = null;
+
+    window.addEventListener('beforeunload', () => {
+      if (ctrl) ctrl.abort();
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -504,7 +518,7 @@
         markInvalid(emailInput, false);
         markInvalid(passwordInput, false);
         markInvalid(displayNameInput, false);
-        const ctrl = new AbortController();
+        ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 12000);
         const r = await fetch(url, {
           method: 'POST',
@@ -514,6 +528,7 @@
           signal: ctrl.signal
         });
         clearTimeout(timer);
+        ctrl = null;
         const data = await r.json().catch(() => ({}));
         if (!r.ok) {
           const map = {
@@ -532,11 +547,12 @@
             passwordInput.focus();
           }
           resetPasswordView();
+          updateStrength();
           setMsg(map[data.error] || 'Ошибка: ' + (data.error || r.status), true);
           return;
         }
         setMsg(mode === 'register' ? 'Аккаунт создан. Переходим…' : 'Вход выполнен. Переходим…', false);
-        setTimeout(() => { window.location.href = 'game.html'; }, 500);
+        setTimeout(() => { window.location.href = 'game.html'; }, 800);
       } catch (err) {
         if (err && err.name === 'AbortError') {
           setMsg('Сервер не отвечает. Попробуйте позже.', true);
@@ -545,6 +561,7 @@
         }
       } finally {
         submitting = false;
+        ctrl = null;
         form.removeAttribute('aria-busy');
         btn.disabled = false;
         btn.textContent = originalText;
