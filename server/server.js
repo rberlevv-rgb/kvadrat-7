@@ -1,6 +1,8 @@
 /* ============================================================
-   КВАДРАТ-7 — WebSocket server (этап 7.5)
-   + авторизация через game-ticket (JWT).
+   КВАДРАТ-7 — WebSocket server (этап 8)
+   + авторизация через game-ticket (JWT)
+   + синхронизация времени перехода/осмотра с клиентом
+   + серверный пересчёт atk
    ============================================================ */
 'use strict';
 
@@ -10,6 +12,7 @@ const cookieParser = require('cookie-parser');
 const { WebSocketServer } = require('ws');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const path = require('path');
 const { makeAuthRouter, GAME_JWT_SECRET } = require('./auth');
 const { initDb, db } = require('./db');
 
@@ -18,12 +21,8 @@ const PORT = process.env.PORT || 8080;
 const app = express();
 app.use(express.json({ limit: '64kb' }));
 app.use(cookieParser());
-app.use(makeAuthRouter());
 
-const path = require('path');
-app.use(express.static(path.join(__dirname, '..')));
-
-// ⚠️ Блокируем доступ к серверным файлам (auth.js, db.js, server.js, package.json, .env, node_modules)
+// ⚠️ Block-list ДО express.static, иначе static раздаст /server.js раньше middleware
 app.use((req, res, next) => {
   const blocked = [
     '/server.js', '/auth.js', '/db.js',
@@ -35,6 +34,9 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+app.use(makeAuthRouter());
+app.use(express.static(path.join(__dirname, '..')));
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
@@ -53,19 +55,51 @@ initDb()
     process.exit(1);
   });
 
+server.on('error', (e) => {
+  console.error('[http]', e && e.message ? e.message : e);
+  process.exit(1);
+});
+
+process.on('SIGTERM', () => {
+  console.log('[shutdown] SIGTERM');
+  try { wss.close(); } catch (_) {}
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 3000).unref();
+});
+
+// ⚠️ Глобальная ссылка для синхронизации atk/maxHp из auth.js
+const players = new Map();
+global.__KV7_WS_PLAYERS__ = players;
+
 const MAP_SIZE = 100;
 const SPAWN_INTERVAL_MS = 30000;
+const BAG_CAPACITY = 12;
+const BAG_ITEM_PENALTY_MS = 150; // должно совпадать с KV7.CONST.BAG_ITEM_PENALTY_MS
+const BASE_ATK = 15;
+const BASE_MAX_HP = 100;
+const SEARCH_DURATION_DEFAULT = 2500;
 
-const players = new Map();
-const cells = new Map();
+// ⚠️ Совпадает с BIOME_GROUPS/game.html
+const BIOME_TERRAIN = {
+  field: 1900, forest: 2500, settlement: 1800, industrial: 2300,
+  bunker: 2600, quarry: 3200, swamp: 3600,
+  road: 1300, base: 1500
+};
+
+const SEARCH_BASE_BY_GROUP = {
+  road: 1800, base: 2000, field: 2200, quarry: 2800,
+  forest: 3200, settlement: 3500, swamp: 3800, industrial: 4000, bunker: 4400
+};
+
 let nextId = 1;
 
 function makeId() {
-  return `p${nextId++}_${Math.random().toString(36).slice(2, 6)}`;
+  return `p${nextId++}_${crypto.randomBytes(3).toString('hex')}`;
 }
 
 function cellKey(x, y) { return `${x},${y}`; }
 
+const cells = new Map();
 function getCellRecord(x, y) {
   const key = cellKey(x, y);
   if (!cells.has(key)) {
@@ -137,12 +171,15 @@ const LOOT_BY_GROUP = {
     { name: 'Автоаптечка', desc: '+35 HP', type: 'heal', val: 35, rare: false },
     { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
     { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
-    { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true }
+    { name: 'Осколок «Янтарь», desc: обналичить +55 ◈', type: 'money', val: 55, rare: true }
   ]
 };
 
+// ⚠️ То же, что BIOME_GROUPS + дороги/база в game.html
 function getSectorGroup(mx, my) {
   if (mx <= 3 && my <= 3) return 'base';
+  // Упрощённо — roads. На клиенте сложнее, но для геймплея сойдёт.
+  // Если нужна полная синхронизация — вынести генератор в общий модуль.
   const r = (Math.abs(mx * 7 + my * 13) % 10);
   if (r < 2) return 'field';
   if (r < 4) return 'forest';
@@ -151,6 +188,44 @@ function getSectorGroup(mx, my) {
   if (r < 8) return 'bunker';
   if (r < 9) return 'quarry';
   return 'swamp';
+}
+
+function computeMoveDuration(p, toX, toY) {
+  const group = getSectorGroup(toX, toY);
+  const baseMs = BIOME_TERRAIN[group] ?? 1900;
+  // equipment.device.effect === 'moveSpeed' — ускорение
+  const eq = p.equipment || {};
+  const dev = eq.device;
+  const moveMult = (dev && dev.effect === 'moveSpeed')
+    ? Math.max(0.7, 1 - (Number(dev.val) || 0) / 100)
+    : 1;
+  const terrainMs = Math.max(800, Math.round((baseMs * moveMult) / 50) * 50);
+  const bagCount = Math.max(0, Math.min(BAG_CAPACITY, Number(p.bagLen) || 0));
+  const bagMs = bagCount * BAG_ITEM_PENALTY_MS;
+  return { terrainMs, bagMs, totalMs: terrainMs + bagMs };
+}
+
+function computeSearchDuration(p, group) {
+  const baseMs = SEARCH_BASE_BY_GROUP[group] ?? SEARCH_DURATION_DEFAULT;
+  const skills = p.skills || {};
+  const searchLvl = Math.max(1, Math.min(10, Number(skills.search) || 1));
+  const orientLvl = Math.max(1, Math.min(10, Number(skills.orient) || 1));
+  const searchMult = Math.max(0.55, 1 - (searchLvl - 1) * 0.05);
+  const orientMult = Math.max(0.64, 1 - (orientLvl - 1) * 0.04);
+  let talentMult = 1;
+  const nature = new Set(['forest', 'field', 'swamp', 'quarry']);
+  const urban = new Set(['settlement', 'industrial', 'bunker', 'base']);
+  const talents = p.talents || {};
+  if (talents.pathfinder && nature.has(group)) talentMult *= 0.8;
+  if (talents.scavenger && urban.has(group)) talentMult *= 0.8;
+  if (talents.keenEye) talentMult *= 0.85;
+  const eq = p.equipment || {};
+  const dev = eq.device;
+  if (dev && dev.effect === 'searchSpeed') {
+    talentMult *= Math.max(0.7, 1 - (Number(dev.val) || 0) / 100);
+  }
+  const totalMs = Math.max(900, Math.round((baseMs * searchMult * orientMult * talentMult) / 100) * 100);
+  return totalMs;
 }
 
 function rollSectorLoot(group) {
@@ -177,15 +252,7 @@ function performSectorLootGeneration(cx, cy) {
   return cell;
 }
 
-// ⚠️ Время перехода — по расстоянию между клетками, не по абсолютным координатам
-function computeMoveDuration(p, toX, toY) {
-  const dist = Math.abs(toX - p.x) + Math.abs(toY - p.y);
-  return Math.min(4000, 1500 + dist * 100);
-}
-
-const SEARCH_DURATION = 2500;
-
-async function loadAtkForUserId(userId) {
+async function loadPlayerDataForUserId(userId) {
   try {
     const r = await db.execute({
       sql: 'SELECT data FROM players WHERE user_id = ?',
@@ -194,33 +261,42 @@ async function loadAtkForUserId(userId) {
     if (r.rows.length === 0) return null;
     const data = r.rows[0].data;
     if (!data) return null;
-    const parsed = JSON.parse(data);
-    const atk = Number(parsed.atk);
-    return Number.isFinite(atk) ? Math.max(1, Math.min(100, atk)) : null;
+    return JSON.parse(data);
   } catch (_) {
     return null;
   }
 }
 
+function allowed(p, type, ms = 200) {
+  if (!p.lastMsg) p.lastMsg = {};
+  const now = Date.now();
+  if (now - (p.lastMsg[type] || 0) < ms) return false;
+  p.lastMsg[type] = now;
+  return true;
+}
+
 wss.on('connection', (ws, req) => {
   const id = makeId();
   const player = {
-    id,
-    ws,
+    id, ws,
     name: 'Гость',
     username: null,
     userId: null,
     authed: false,
-    x: 0,
-    y: 0,
-    atk: 15,
+    x: 0, y: 0,
+    atk: BASE_ATK,
+    maxHp: BASE_MAX_HP,
+    equipment: null,
+    skills: null,
+    talents: null,
+    bagLen: 0,
     pendingMove: null,
     pendingSearch: null,
+    lastMsg: {},
     connectedAt: Date.now()
   };
   players.set(id, player);
 
-  // ⚠️ isAlive для heartbeat (см. setInterval внизу)
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
 
@@ -228,7 +304,7 @@ wss.on('connection', (ws, req) => {
     if (!player.authed) {
       try { ws.close(4001, 'auth_timeout'); } catch (_) {}
     }
-  }, 5000);
+  }, 10000);
 
   console.log(`[+] ${id} подключился (ожидает auth). Всего: ${players.size}`);
 
@@ -267,12 +343,19 @@ wss.on('connection', (ws, req) => {
           p.authed = true;
           clearTimeout(authTimeout);
 
-          // ⚠️ КРИТИЧНО: принимаем координаты от клиента (из player.x, player.y)
           if (Number.isFinite(Number(msg.x))) p.x = Number(msg.x);
           if (Number.isFinite(Number(msg.y))) p.y = Number(msg.y);
 
-          const atk = await loadAtkForUserId(userId);
-          if (atk != null) p.atk = atk;
+          // ⚠️ Загружаем полное состояние игрока из БД: atk/maxHp/equipment/skills/talents/bag
+          const fresh = await loadPlayerDataForUserId(userId);
+          if (fresh && typeof fresh === 'object') {
+            if (Number.isFinite(Number(fresh.atk))) p.atk = Math.max(1, Math.min(100, Number(fresh.atk)));
+            if (Number.isFinite(Number(fresh.maxHp))) p.maxHp = Math.max(20, Math.min(500, Number(fresh.maxHp)));
+            p.equipment = fresh.equipment || null;
+            p.skills = fresh.skills || null;
+            p.talents = fresh.talents || null;
+            p.bagLen = Array.isArray(fresh.bag) ? fresh.bag.length : 0;
+          }
 
           send(ws, { type: 'auth-ok', id });
 
@@ -306,29 +389,40 @@ wss.on('connection', (ws, req) => {
       }
 
       case 'move-start': {
+        if (!allowed(p, 'move', 200)) return;
+
         const toX = Number(msg.toX);
         const toY = Number(msg.toY);
         if (!Number.isFinite(toX) || !Number.isFinite(toY)) return;
+        if (Math.abs(toX - p.x) + Math.abs(toY - p.y) > 1) {
+          send(ws, { type: 'move-rejected', reason: 'not-adjacent' });
+          return;
+        }
+        if (toX === p.x && toY === p.y) {
+          send(ws, { type: 'move-rejected', reason: 'same-cell' });
+          return;
+        }
 
         if (p.pendingMove) { send(ws, { type: 'move-rejected', reason: 'busy' }); return; }
         if (p.pendingSearch) { send(ws, { type: 'move-rejected', reason: 'searching' }); return; }
-        if (!isAdjacentOrSame(toX, toY, p.x, p.y)) {
-          send(ws, { type: 'move-rejected', reason: 'not-adjacent' }); return;
-        }
-        if (toX === p.x && toY === p.y) {
-          send(ws, { type: 'move-rejected', reason: 'same-cell' }); return;
-        }
+
+        // Клиент может прислать bagLen — уточняем для расчёта
+        const bagLen = Number.isFinite(Number(msg.bagLen))
+          ? Math.max(0, Math.min(BAG_CAPACITY, Number(msg.bagLen)))
+          : p.bagLen;
+        p.bagLen = bagLen;
 
         const now = Date.now();
         const duration = computeMoveDuration(p, toX, toY);
-        const endsAt = now + duration;
+        const endsAt = now + duration.totalMs;
 
         p.pendingMove = { toX, toY, endsAt };
 
         broadcastAll({
           type: 'player-moved',
           id, x: toX, y: toY, endsAt,
-          fromX: p.x, fromY: p.y
+          fromX: p.x, fromY: p.y,
+          durationMs: duration.totalMs
         });
 
         setTimeout(() => {
@@ -339,11 +433,17 @@ wss.on('connection', (ws, req) => {
           cur.y = toY;
           cur.pendingMove = null;
           broadcastAll({ type: 'player-move-complete', id, x: toX, y: toY });
-        }, duration + 20);
+        }, duration.totalMs + 20);
         break;
       }
 
       case 'respawn': {
+        // Уважаем hp: если игрок жив — не телепортируем
+        const fresh = await loadPlayerDataForUserId(p.userId);
+        if (fresh && Number(fresh.hp) > 0) {
+          send(ws, { type: 'action-rejected', reason: 'not-dead' });
+          return;
+        }
         p.x = 0; p.y = 0;
         p.pendingMove = null;
         p.pendingSearch = null;
@@ -352,34 +452,36 @@ wss.on('connection', (ws, req) => {
       }
 
       case 'move': {
+        if (!allowed(p, 'move-fallback', 300)) return;
         const nx = Number(msg.x);
         const ny = Number(msg.y);
         if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
         if (!isAdjacentOrSame(nx, ny, p.x, p.y)) return;
-        p.x = nx;
-        p.y = ny;
+        p.x = nx; p.y = ny;
         broadcastAll({ type: 'player-moved', id, x: nx, y: ny, endsAt: Date.now() });
         break;
       }
 
       case 'search-start': {
+        if (!allowed(p, 'search', 200)) return;
+
         const sx = Number(msg.x);
         const sy = Number(msg.y);
         if (!Number.isFinite(sx) || !Number.isFinite(sy)) return;
-
         if (p.pendingSearch) { send(ws, { type: 'search-rejected', reason: 'busy' }); return; }
         if (p.pendingMove) { send(ws, { type: 'search-rejected', reason: 'moving' }); return; }
         if (sx !== p.x || sy !== p.y) {
           send(ws, { type: 'search-rejected', reason: 'wrong-cell' }); return;
         }
-
         const cell = getCellRecord(sx, sy);
         if (Date.now() - (cell.lastSpawn || 0) < SPAWN_INTERVAL_MS) {
           send(ws, { type: 'search-rejected', reason: 'cooldown' }); return;
         }
 
         const now = Date.now();
-        const endsAt = now + SEARCH_DURATION;
+        const group = getSectorGroup(sx, sy);
+        const totalMs = computeSearchDuration(p, group);
+        const endsAt = now + totalMs;
         p.pendingSearch = { x: sx, y: sy, endsAt };
 
         broadcastAll({ type: 'player-search-started', id, x: sx, y: sy, endsAt });
@@ -390,7 +492,6 @@ wss.on('connection', (ws, req) => {
           if (!cur.pendingSearch || cur.pendingSearch.endsAt !== endsAt) return;
 
           cur.pendingSearch = null;
-
           const updatedCell = performSectorLootGeneration(sx, sy);
           broadcastAll({
             type: 'cell-updated',
@@ -399,13 +500,13 @@ wss.on('connection', (ws, req) => {
             loot: updatedCell.loot,
             monster: updatedCell.monster
           });
-
           broadcastAll({ type: 'player-search-complete', id, x: sx, y: sy });
-        }, SEARCH_DURATION + 20);
+        }, totalMs + 20);
         break;
       }
 
       case 'cell-take-loot': {
+        if (!allowed(p, 'take', 150)) return;
         const cx = Number(msg.x);
         const cy = Number(msg.y);
         if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
@@ -413,6 +514,20 @@ wss.on('connection', (ws, req) => {
           send(ws, { type: 'action-rejected', reason: 'not-on-cell' });
           return;
         }
+        if (p.pendingMove || p.pendingSearch) {
+          send(ws, { type: 'action-rejected', reason: 'busy' });
+          return;
+        }
+
+        // ⚠️ Проверяем вместимость рюкзака (клиент присылает bagLen)
+        const bagLen = Number.isFinite(Number(msg.bagLen))
+          ? Math.max(0, Math.min(BAG_CAPACITY, Number(msg.bagLen)))
+          : p.bagLen;
+        if (bagLen >= BAG_CAPACITY) {
+          send(ws, { type: 'action-rejected', reason: 'bag-full' });
+          return;
+        }
+
         const cell = getCellRecord(cx, cy);
         if (!cell.loot) {
           send(ws, { type: 'action-rejected', reason: 'no-loot' });
@@ -420,6 +535,7 @@ wss.on('connection', (ws, req) => {
         }
         const item = cell.loot;
         cell.loot = null;
+        p.bagLen = bagLen + 1;
 
         broadcastAll({
           type: 'cell-updated',
@@ -428,12 +544,12 @@ wss.on('connection', (ws, req) => {
           loot: null,
           monster: cell.monster
         });
-
         send(ws, { type: 'loot-taken', item, x: cx, y: cy });
         break;
       }
 
       case 'cell-drop-loot': {
+        if (!allowed(p, 'drop', 200)) return;
         const cx = Number(msg.x);
         const cy = Number(msg.y);
         const item = msg.item;
@@ -457,6 +573,7 @@ wss.on('connection', (ws, req) => {
         if (item.slot) safeItem.slot = String(item.slot).slice(0, 16);
         if (item.effect) safeItem.effect = String(item.effect).slice(0, 16);
         cell.loot = safeItem;
+        if (p.bagLen > 0) p.bagLen -= 1;
         broadcastAll({
           type: 'cell-updated',
           key: cellKey(cx, cy),
@@ -469,12 +586,16 @@ wss.on('connection', (ws, req) => {
       }
 
       case 'cell-attack': {
+        if (!allowed(p, 'attack', 100)) return;
         const cx = Number(msg.x);
         const cy = Number(msg.y);
-        const atk = Math.max(1, Math.min(100, Number(p.atk) || 15));
         if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
         if (p.x !== cx || p.y !== cy) {
           send(ws, { type: 'action-rejected', reason: 'not-on-cell' });
+          return;
+        }
+        if (p.pendingMove || p.pendingSearch) {
+          send(ws, { type: 'action-rejected', reason: 'busy' });
           return;
         }
         const cell = getCellRecord(cx, cy);
@@ -483,12 +604,14 @@ wss.on('connection', (ws, req) => {
           return;
         }
 
+        // ⚠️ atk берём из p.atk (обновляется в auth.js при PUT /api/player)
+        const atk = Math.max(1, Math.min(100, Number(p.atk) || BASE_ATK));
+
         cell.monster.hp -= atk;
         if (cell.monster.hp <= 0) {
           const name = cell.monster.name;
           const reward = cell.monster.reward;
           cell.monster = null;
-
           broadcastAll({
             type: 'cell-updated',
             key: cellKey(cx, cy),
@@ -496,7 +619,6 @@ wss.on('connection', (ws, req) => {
             loot: cell.loot,
             monster: null
           });
-
           send(ws, { type: 'monster-killed', name, reward, x: cx, y: cy });
         } else {
           const mAtk = cell.monster.atk;
@@ -513,8 +635,10 @@ wss.on('connection', (ws, req) => {
       }
 
       case 'radio': {
-        const text = String(msg.text || '').slice(0, 200);
-        const from = String(p.name || 'Гость').slice(0, 32);   // ⚠️ не msg.from
+        if (!allowed(p, 'radio', 500)) return;
+        const raw = String(msg.text || '');
+        const text = Array.from(raw).slice(0, 200).join('');
+        const from = String(p.name || 'Гость').slice(0, 32);
         if (!text.trim()) return;
         broadcastAll({ type: 'radio', from, text, ts: Date.now() });
         break;
@@ -546,9 +670,8 @@ wss.on('connection', (ws, req) => {
   });
 });
 
-// ⚠️ Heartbeat: ping + terminate мёртвых соединений
 setInterval(() => {
-  for (const [pid, p] of players) {
+  for (const [, p] of players) {
     if (p.ws.readyState === 1) {
       if (p.ws.isAlive === false) {
         try { p.ws.terminate(); } catch (_) {}
@@ -560,4 +683,4 @@ setInterval(() => {
   }
 }, 30000);
 
-console.log(`КВАДРАТ-7 relay server (этап 7.5) запущен на порту ${PORT}`);
+console.log(`КВАДРАТ-7 relay server (этап 8) запущен на порту ${PORT}`);

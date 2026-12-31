@@ -7,7 +7,6 @@ const { db } = require('./db');
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 const COOKIE_NAME = 'sid';
 
-// ⚠️ Без fallback: если секрет не задан — выходим, иначе тикет можно подделать
 const GAME_JWT_SECRET = process.env.GAME_JWT_SECRET;
 if (!GAME_JWT_SECRET || GAME_JWT_SECRET.length < 32) {
   console.error('[auth] GAME_JWT_SECRET не задан или слишком короткий (нужно ≥32 символов)');
@@ -22,7 +21,20 @@ const COOKIE_OPTS = {
   path: '/'
 };
 
-// ⚠️ Async scrypt — не блокирует event loop
+// Белый список снаряжения (должен совпадать с EQUIP_DROPS в server.js и game.html)
+const CANON_EQ = new Map([
+  ['Обрез БМ-16',          { slot: 'weapon', val: 5,  effect: null }],
+  ['АКС-74У',              { slot: 'weapon', val: 10, effect: null }],
+  ['Плащ рейдера',         { slot: 'armor',  val: 20, effect: null }],
+  ['Комбинезон «Заря»',    { slot: 'armor',  val: 40, effect: null }],
+  ['Детектор «Отклик»',    { slot: 'device', val: 10, effect: 'searchSpeed' }],
+  ['Компас Сдвига',        { slot: 'device', val: 10, effect: 'moveSpeed' }]
+]);
+const ALLOWED_SLOTS = new Set(['weapon', 'armor', 'device']);
+const BAG_CAPACITY = 12;
+const BASE_ATK = 15;
+const BASE_MAX_HP = 100;
+
 function hashPassword(password) {
   return new Promise((resolve, reject) => {
     const salt = crypto.randomBytes(16).toString('hex');
@@ -90,7 +102,36 @@ async function requireSession(req, res, next) {
   }
 }
 
-// ⚠️ Общий handler для PUT и POST /api/player
+function recalcDerivedStats(player) {
+  const faction = player.faction || 'Свободные';
+  let atk = BASE_ATK;
+  let maxHp = BASE_MAX_HP;
+  if (faction === 'Контур') maxHp += 20;
+  if (faction === 'Искры') atk += 3;
+  const eq = player.equipment || {};
+  for (const slot of ['weapon', 'armor', 'device']) {
+    const it = eq[slot];
+    if (!it || typeof it !== 'object') continue;
+    if (slot === 'weapon') atk += Number(it.val) || 0;
+    if (slot === 'armor') maxHp += Number(it.val) || 0;
+  }
+  return {
+    atk: Math.max(1, Math.min(100, atk)),
+    maxHp: Math.max(20, Math.min(500, maxHp))
+  };
+}
+
+function pushStatsToActiveSessions(userId, atk, maxHp) {
+  const map = global.__KV7_WS_PLAYERS__;
+  if (!map) return;
+  for (const [, p] of map) {
+    if (p && p.userId === userId) {
+      p.atk = atk;
+      p.maxHp = maxHp;
+    }
+  }
+}
+
 const savePlayerHandler = async (req, res) => {
   try {
     const body = req.body || {};
@@ -112,9 +153,18 @@ const savePlayerHandler = async (req, res) => {
     if (!Number.isFinite(money) || money < 0 || money > 1000000) return res.status(400).json({ error: 'bad_money' });
     if (!Number.isFinite(x) || x < 0 || x >= 100) return res.status(400).json({ error: 'bad_x' });
     if (!Number.isFinite(y) || y < 0 || y >= 100) return res.status(400).json({ error: 'bad_y' });
-    if (!Array.isArray(player.bag) || player.bag.length > 12) return res.status(400).json({ error: 'bad_bag' });
 
-    // ⚠️ Валидация skills / talentPoints
+    // ⚠️ Валидация bag: не только массив, но и элементы
+    if (!Array.isArray(player.bag) || player.bag.length > BAG_CAPACITY) {
+      return res.status(400).json({ error: 'bad_bag' });
+    }
+    for (const it of player.bag) {
+      if (!it || typeof it !== 'object') return res.status(400).json({ error: 'bad_bag_item' });
+      if (typeof it.name !== 'string' || it.name.length > 64) return res.status(400).json({ error: 'bad_bag_item_name' });
+      if (typeof it.type !== 'string' || it.type.length > 16) return res.status(400).json({ error: 'bad_bag_item_type' });
+    }
+
+    // Валидация skills / talentPoints
     const skills = player.skills || {};
     const search = Number(skills.search);
     const orient = Number(skills.orient);
@@ -123,17 +173,36 @@ const savePlayerHandler = async (req, res) => {
     const tp = Number(player.talentPoints);
     if (!Number.isFinite(tp) || tp < 0 || tp > 100) return res.status(400).json({ error: 'bad_talentPoints' });
 
-    // ⚠️ Валидация equipment.val
+    // ⚠️ Валидация equipment: слоты, канонический name/val, соответствие item.slot === key
     const eq = player.equipment || {};
-    for (const slot of ['weapon', 'armor', 'device']) {
-      const item = eq[slot];
-      if (item && typeof item === 'object') {
-        const val = Number(item.val);
-        if (!Number.isFinite(val) || val < 0 || val > 100) return res.status(400).json({ error: `bad_equip_${slot}` });
+    for (const key of Object.keys(eq)) {
+      if (!ALLOWED_SLOTS.has(key)) {
+        return res.status(400).json({ error: 'bad_equip_slot' });
       }
     }
+    for (const slot of ['weapon', 'armor', 'device']) {
+      const item = eq[slot];
+      if (item == null) continue;
+      if (typeof item !== 'object' || Array.isArray(item)) {
+        return res.status(400).json({ error: `bad_equip_${slot}` });
+      }
+      const canon = CANON_EQ.get(item.name);
+      if (!canon) return res.status(400).json({ error: `bad_equip_${slot}_name` });
+      if (canon.slot !== slot) return res.status(400).json({ error: `equip_slot_mismatch_${slot}` });
+      if (Number(item.val) !== canon.val) return res.status(400).json({ error: `bad_equip_${slot}_val` });
+      if (item.slot !== slot) return res.status(400).json({ error: `equip_item_slot_${slot}` });
+    }
 
-    // ⚠️ Принудительно выставить username из сессии
+    // Пересчёт atk/maxHp из equipment + фракции — серверный источник истины
+    const derived = recalcDerivedStats(player);
+    if (Math.abs(derived.atk - atk) > 0.01) {
+      return res.status(400).json({ error: 'atk_mismatch' });
+    }
+    if (Math.abs(derived.maxHp - maxHp) > 0.01) {
+      return res.status(400).json({ error: 'maxHp_mismatch' });
+    }
+
+    // Принудительно выставить username из сессии
     const expectedName = req.user.display_name;
     if (player.username && player.username !== expectedName) player.username = expectedName;
 
@@ -152,7 +221,10 @@ const savePlayerHandler = async (req, res) => {
       args: [req.user.id, data, Date.now()]
     });
 
-    res.json({ ok: true });
+    // ⚠️ Обновляем atk/maxHp в активных WS-сессиях этого user_id
+    pushStatsToActiveSessions(req.user.id, derived.atk, derived.maxHp);
+
+    res.json({ ok: true, atk: derived.atk, maxHp: derived.maxHp });
   } catch (e) {
     console.error('[player:put]', e);
     res.status(500).json({ error: 'server_error' });
@@ -248,8 +320,8 @@ function makeAuthRouter() {
     }
   });
 
-  // ⚠️ PUT для обычного сохранения, POST для navigator.sendBeacon (flushPendingSave)
   router.put('/api/player', requireSession, savePlayerHandler);
+  // POST нужен для navigator.sendBeacon в flushPendingSave (sendBeacon всегда POST)
   router.post('/api/player', requireSession, savePlayerHandler);
 
   router.post('/api/game-ticket', requireSession, (req, res) => {
@@ -269,7 +341,6 @@ function makeAuthRouter() {
   return router;
 }
 
-// ⚠️ Периодическая чистка истёкших сессий (раз в час)
 setInterval(async () => {
   try {
     await db.execute({ sql: 'DELETE FROM sessions WHERE expires_at < ?', args: [Date.now()] });
