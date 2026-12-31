@@ -29,6 +29,7 @@
       padding: 16px; overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
+      -webkit-tap-highlight-color: transparent;
     }
     body::after {
       content: "";
@@ -69,7 +70,6 @@
         radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.2), transparent),
         radial-gradient(1.5px 1.5px at 60% 40%, rgba(227, 192, 114, 0.28), transparent);
       animation: driftDust 18s linear infinite alternate;
-      will-change: transform;
     }
     .bg-dust-2 {
       position: fixed; inset: 0; z-index: 2; pointer-events: none;
@@ -80,7 +80,6 @@
         radial-gradient(2px 2px at 88% 30%, rgba(255, 255, 255, 0.15), transparent),
         radial-gradient(1px 1px at 50% 90%, rgba(227, 192, 114, 0.22), transparent);
       animation: driftDust2 25s linear infinite alternate;
-      will-change: transform;
     }
     .bg-dust-3 {
       position: fixed; inset: 0; z-index: 2; pointer-events: none;
@@ -91,7 +90,6 @@
         radial-gradient(2px 2px at 75% 95%, rgba(255, 255, 255, 0.12), transparent),
         radial-gradient(1px 1px at 20% 55%, rgba(227, 192, 114, 0.24), transparent);
       animation: driftDust3 30s linear infinite alternate;
-      will-change: transform;
     }
     @keyframes driftDust {
       0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
@@ -118,14 +116,8 @@
         inset 0 1px 0 rgba(227, 192, 114, 0.14);
       animation: cardIn 0.5s ease-out;
       transform-style: preserve-3d;
-      transition: transform 0.2s ease-out, box-shadow 0.3s ease;
+      transition: transform 0.3s ease-out, box-shadow 0.3s ease;
       overflow: hidden;
-    }
-    .card:hover {
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.7),
-        0 0 140px rgba(227, 192, 114, 0.14),
-        inset 0 1px 0 rgba(227, 192, 114, 0.14);
     }
     .card::before {
       content: "";
@@ -178,7 +170,8 @@
       opacity: 0;
       transition: opacity 0.3s ease;
     }
-    .card:hover .shine { opacity: 1; }
+    .card:hover .shine,
+    .card.touch-active .shine { opacity: 1; }
     .corner {
       position: absolute; width: 14px; height: 14px;
       border-color: var(--gold); border-style: solid;
@@ -232,7 +225,7 @@
       content: "";
       position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-      animation: dividerShine 4s ease-in-out infinite;
+      animation: dividerShine 6s ease-in-out infinite;
     }
     @keyframes dividerShift {
       0%, 100% { background-position: 0% 50%; }
@@ -460,6 +453,52 @@
     }
     .hint a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; font-style: normal; transition: color 0.16s ease; }
     .hint a:hover { color: var(--gold-hi); }
+
+    /* Авто-блик на карточке для устройств без hover (телефон/планшет) */
+    @media (hover: none) {
+      .card::after {
+        animation: lineIn 0.7s ease-out, lineAutoShine 6s ease-in-out 1s infinite;
+      }
+      @keyframes lineAutoShine {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.6); }
+      }
+      .shine {
+        opacity: 1;
+        animation: shineAuto 8s ease-in-out infinite;
+      }
+      @keyframes shineAuto {
+        0%, 100% { background: radial-gradient(circle at 20% 30%, rgba(227,192,114,0.12), transparent 40%); }
+        25% { background: radial-gradient(circle at 80% 20%, rgba(227,192,114,0.12), transparent 40%); }
+        50% { background: radial-gradient(circle at 70% 80%, rgba(227,192,114,0.12), transparent 40%); }
+        75% { background: radial-gradient(circle at 30% 70%, rgba(227,192,114,0.12), transparent 40%); }
+      }
+      .card {
+        animation: cardIn 0.5s ease-out, cardFloat 6s ease-in-out 0.5s infinite;
+      }
+      @keyframes cardFloat {
+        0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
+        25% { transform: translateY(-4px) rotateX(1deg) rotateY(-1deg); }
+        50% { transform: translateY(-2px) rotateX(0) rotateY(1deg); }
+        75% { transform: translateY(-4px) rotateX(-1deg) rotateY(0); }
+      }
+      .bg-dust { animation: driftDust 18s linear infinite alternate, dustAuto1 22s ease-in-out infinite; }
+      .bg-dust-2 { animation: driftDust2 25s linear infinite alternate, dustAuto2 28s ease-in-out infinite; }
+      .bg-dust-3 { animation: driftDust3 30s linear infinite alternate, dustAuto3 34s ease-in-out infinite; }
+      @keyframes dustAuto1 {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(12px, -10px); }
+      }
+      @keyframes dustAuto2 {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-10px, 8px); }
+      }
+      @keyframes dustAuto3 {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(8px, 6px); }
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .card, .card::after, .card::before, .corner, .logo-title, .logo-divider, .logo-divider::after { animation: none; }
       .bg-scene { animation: none; }
@@ -468,12 +507,13 @@
       .msg.err, .msg.ok { animation: none; }
       .submit::after { display: none; }
       .strength-bar::after { display: none; }
-      .card { transform: none !important; }
+      .card { transform: none !important; animation: none !important; }
       .field input:focus { transform: none; }
       .tab:hover, .tab:active, .tab.active:hover, .tab.active:active { transform: none; }
       .toggle-pass:hover, .toggle-pass:active { transform: translateY(-50%); }
       .submit:active:not(:disabled) { transform: none; }
-      .shine { display: none; }
+      .shine { display: none !important; }
+      .bg-dust, .bg-dust-2, .bg-dust-3 { animation: none !important; }
     }
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .card { background: rgba(22, 22, 20, 0.98); }
@@ -630,18 +670,16 @@
     const checking = document.getElementById('checking');
     const card = document.getElementById('card');
     const shine = document.getElementById('shine');
-    const dust1 = document.querySelector('.bg-dust');
-    const dust2 = document.querySelector('.bg-dust-2');
-    const dust3 = document.querySelector('.bg-dust-3');
     const eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const eyeClosed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
-    // Псевдо-3D блик на карточке + световой блик за курсором + параллакс пыли — только на hover-устройствах
+    // 3D-блик + световой блик за курсором (только на hover-устройствах)
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const canHover = window.matchMedia('(hover: hover)').matches;
-    let cardRect = null;
-    let rafId = null;
+
     if (!reduceMotion && canHover) {
+      let cardRect = null;
+      let rafId = null;
       card.addEventListener('mouseenter', () => {
         cardRect = card.getBoundingClientRect();
         card.style.willChange = 'transform';
@@ -671,20 +709,54 @@
         if (shine) shine.style.removeProperty('--my');
       });
       window.addEventListener('resize', () => { cardRect = null; });
+    }
 
-      // Параллакс пыли — лёгкое смещение относительно курсора
-      let dustRaf = null;
-      window.addEventListener('mousemove', (e) => {
-        if (dustRaf) return;
-        dustRaf = requestAnimationFrame(() => {
-          dustRaf = null;
-          const px = (e.clientX / window.innerWidth - 0.5) * 2;
-          const py = (e.clientY / window.innerHeight - 0.5) * 2;
-          if (dust1) dust1.style.transform = `translate(${px * 6}px, ${py * 6}px)`;
-          if (dust2) dust2.style.transform = `translate(${px * -4}px, ${py * -4}px)`;
-          if (dust3) dust3.style.transform = `translate(${px * 2}px, ${py * 2}px)`;
-        });
-      });
+    // Тач-реакция: лёгкий наклон + блик при касании (для телефонов/планшетов)
+    if (!reduceMotion && !canHover) {
+      let touchRect = null;
+      card.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchRect = card.getBoundingClientRect();
+        card.classList.add('touch-active');
+        const t = e.touches[0];
+        const x = (t.clientX - touchRect.left) / touchRect.width - 0.5;
+        const y = (t.clientY - touchRect.top) / touchRect.height - 0.5;
+        const rx = -y * 3;
+        const ry = x * 3;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        if (shine) {
+          const px = (t.clientX - touchRect.left) / touchRect.width * 100;
+          const py = (t.clientY - touchRect.top) / touchRect.height * 100;
+          shine.style.setProperty('--mx', px + '%');
+          shine.style.setProperty('--my', py + '%');
+        }
+      }, { passive: true });
+      card.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1 || !touchRect) return;
+        const t = e.touches[0];
+        const x = (t.clientX - touchRect.left) / touchRect.width - 0.5;
+        const y = (t.clientY - touchRect.top) / touchRect.height - 0.5;
+        const rx = -y * 3;
+        const ry = x * 3;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        if (shine) {
+          const px = (t.clientX - touchRect.left) / touchRect.width * 100;
+          const py = (t.clientY - touchRect.top) / touchRect.height * 100;
+          shine.style.setProperty('--mx', px + '%');
+          shine.style.setProperty('--my', py + '%');
+        }
+      }, { passive: true });
+      const endTouch = () => {
+        touchRect = null;
+        card.classList.remove('touch-active');
+        card.style.transform = '';
+        if (shine) {
+          shine.style.removeProperty('--mx');
+          shine.style.removeProperty('--my');
+        }
+      };
+      card.addEventListener('touchend', endTouch, { passive: true });
+      card.addEventListener('touchcancel', endTouch, { passive: true });
     }
 
     function updateSubmitState() {
