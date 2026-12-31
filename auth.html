@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#080808" />
+  <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)" />
   <meta name="description" content="Вход в КВАДРАТ-7 — Сектор · Пепел" />
   <title>КВАДРАТ-7 — Вход</title>
   <style>
     :root {
       --bg: #080808;
-      --card: rgba(30, 28, 24, 0.94);
+      --card-bg: linear-gradient(180deg, rgba(30, 28, 24, 0.98) 0%, rgba(18, 18, 16, 0.96) 100%);
       --border: #3a3a35;
       --text: #e6e6e0;
       --muted: #b5b5ad;
@@ -19,7 +20,216 @@
       --ok: #8fd697;
       --warn: #e0b65a;
       --input-bg: rgba(14, 14, 12, 0.92);
+      --placeholder: #6e6e66;
+      --hint: #9a9a90;
+      --tabs-bg: rgba(14, 14, 12, 0.75);
+      --oauth-bg: rgba(14, 14, 12, 0.75);
+      --resend-track: rgba(255, 255, 255, 0.08);
+      --checking-bg: rgba(8, 8, 8, 0.85);
+      --field-bg: linear-gradient(180deg, rgba(20, 20, 18, 0.95), rgba(12, 12, 10, 0.95));
+      --field-bg-focus: linear-gradient(180deg, rgba(20, 20, 18, 0.98), rgba(12, 12, 10, 0.98));
+      --field-focus-solid: rgba(22, 22, 18, 0.98);
+      --logo-grad: linear-gradient(180deg, #fff4c8 0%, #f5dd96 20%, #c9a558 50%, #8a6a2e 70%, #f5dd96 90%);
+      --logo-stroke: rgba(0, 0, 0, 0.4);
+      --logo-text-shadow-2: rgba(120, 90, 40, 0.6);
+      --logo-text-shadow-3: rgba(0, 0, 0, 0.55);
+      --tab-indicator-grad: linear-gradient(180deg, #f5dd96 0%, #c9a558 100%);
+      --tab-indicator-inset: rgba(120, 90, 40, 0.35);
+      --submit-bg: linear-gradient(180deg, #f5dd96 0%, #c9a558 50%, #f5dd96 100%);
+      --submit-border: #edd087;
+      --submit-text: #141410;
+      --bg-scene-1: rgba(227, 192, 114, 0.2);
+      --bg-scene-2: rgba(92, 114, 72, 0.22);
+      --bg-scene-3: rgba(40, 44, 36, 0.45);
+      --bg-scene-4: #070706;
+      --bg-scene-5: rgba(227, 192, 114, 0.16);
+      --bg-scene-6: rgba(227, 192, 114, 0.12);
+      --bg-scene-7: rgba(227, 192, 114, 0.07);
+      --grid-color: rgba(227, 192, 114, 0.055);
+      --dust-gold: rgba(227, 192, 114, 0.45);
+      --dust-white: rgba(255, 255, 255, 0.25);
+      --dust-gold-soft: rgba(227, 192, 114, 0.35);
+      --dust-gold-mid: rgba(227, 192, 114, 0.3);
+      --dust-gold-weak: rgba(227, 192, 114, 0.28);
+      --dust-gold-faint: rgba(227, 192, 114, 0.24);
+      --dust-gold-dim: rgba(227, 192, 114, 0.22);
+      --dust-gold-soft-2: rgba(227, 192, 114, 0.25);
+      --dust-gold-2: rgba(227, 192, 114, 0.2);
+      --dust-white-2: rgba(255, 255, 255, 0.2);
+      --dust-white-3: rgba(255, 255, 255, 0.18);
+      --dust-white-4: rgba(255, 255, 255, 0.15);
+      --dust-white-5: rgba(255, 255, 255, 0.12);
+      --ash-gold: rgba(227, 192, 114, 0.6);
+      --ash-gold-mid: rgba(227, 192, 114, 0.5);
+      --ash-gold-soft: rgba(227, 192, 114, 0.55);
+      --ash-gold-dim: rgba(227, 192, 114, 0.4);
+      --ash-white: rgba(255, 255, 255, 0.3);
+      --ash-white-soft: rgba(255, 255, 255, 0.25);
+      --corner-glow: rgba(227, 192, 114, 0.5);
+      --corner-glow-hi: rgba(227, 192, 114, 0.8);
+      --gold-05: rgba(227, 192, 114, 0.05);
+      --gold-06: rgba(227, 192, 114, 0.06);
+      --gold-08: rgba(227, 192, 114, 0.08);
+      --gold-10: rgba(227, 192, 114, 0.1);
+      --gold-12: rgba(227, 192, 114, 0.12);
+      --gold-14: rgba(227, 192, 114, 0.14);
+      --gold-16: rgba(227, 192, 114, 0.16);
+      --gold-18: rgba(227, 192, 114, 0.18);
+      --gold-20: rgba(227, 192, 114, 0.2);
+      --gold-22: rgba(227, 192, 114, 0.22);
+      --gold-24: rgba(227, 192, 114, 0.24);
+      --gold-28: rgba(227, 192, 114, 0.28);
+      --gold-30: rgba(227, 192, 114, 0.3);
+      --gold-32: rgba(227, 192, 114, 0.32);
+      --gold-35: rgba(227, 192, 114, 0.35);
+      --gold-38: rgba(227, 192, 114, 0.38);
+      --gold-40: rgba(227, 192, 114, 0.4);
+      --gold-45: rgba(227, 192, 114, 0.45);
+      --gold-50: rgba(227, 192, 114, 0.5);
+      --gold-60: rgba(227, 192, 114, 0.6);
+      --gold-80: rgba(227, 192, 114, 0.8);
+      --gold-solid: #e3c072;
+      --card-shadow-strong: rgba(0, 0, 0, 0.75);
+      --card-shadow-soft: rgba(0, 0, 0, 0.4);
+      --msg-shadow: rgba(0, 0, 0, 0.3);
+      --msg-err-bg: linear-gradient(90deg, rgba(232, 149, 142, 0.18), rgba(232, 149, 142, 0.06));
+      --msg-ok-bg: linear-gradient(90deg, rgba(143, 214, 151, 0.18), rgba(143, 214, 151, 0.06));
+      --msg-err-pulse: rgba(232, 149, 142, 0.12);
+      --oauth-google-hover: rgba(66, 133, 244, 0.6);
+      --oauth-google-glow: rgba(66, 133, 244, 0.25);
+      --oauth-github-hover: rgba(255, 255, 255, 0.4);
+      --oauth-github-glow: rgba(255, 255, 255, 0.12);
+      --oauth-hover-bg: linear-gradient(135deg, rgba(227, 192, 114, 0.1), rgba(227, 192, 114, 0.02));
+      --divider-color: rgba(227, 192, 114, 0.35);
+      --card-glow: rgba(227, 192, 114, 0.22);
+      --card-glow-success: rgba(143, 214, 151, 0.6);
+      --capslock-glow: rgba(224, 182, 90, 0.5);
+      --strength-track: rgba(255, 255, 255, 0.08);
+      --strength-weak-glow: rgba(232, 149, 142, 0.5);
+      --strength-medium-glow: rgba(224, 182, 90, 0.5);
+      --strength-strong-glow: rgba(143, 214, 151, 0.5);
+      --tab-hover-bg: rgba(227, 192, 114, 0.06);
+      --check-track: rgba(255, 255, 255, 0.08);
+      --focus-glow-color: rgba(227, 192, 114, 0.2);
+      --focus-glow-color-hi: rgba(227, 192, 114, 0.3);
+      --focus-glow-outer: rgba(227, 192, 114, 0.16);
+      --focus-glow-outer-hi: rgba(227, 192, 114, 0.24);
+      --focus-glow-inner: rgba(227, 192, 114, 0.08);
+      --focus-glow-inner-hi: rgba(227, 192, 114, 0.12);
     }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f2ea;
+        --card-bg: linear-gradient(180deg, rgba(255, 252, 245, 0.98) 0%, rgba(240, 236, 228, 0.96) 100%);
+        --border: #d8d2c2;
+        --text: #1a1814;
+        --muted: #5c584e;
+        --gold: #a67c2e;
+        --gold-hi: #c9a558;
+        --err: #c0392b;
+        --ok: #2e7d32;
+        --warn: #b8860b;
+        --input-bg: rgba(255, 252, 245, 0.9);
+        --placeholder: #9a9488;
+        --hint: #7a756a;
+        --tabs-bg: rgba(230, 225, 215, 0.6);
+        --oauth-bg: rgba(230, 225, 215, 0.6);
+        --resend-track: rgba(0, 0, 0, 0.08);
+        --checking-bg: rgba(245, 242, 234, 0.9);
+        --field-bg: linear-gradient(180deg, rgba(255, 252, 245, 0.95), rgba(245, 242, 234, 0.95));
+        --field-bg-focus: linear-gradient(180deg, rgba(255, 252, 245, 0.98), rgba(245, 242, 234, 0.98));
+        --field-focus-solid: rgba(255, 252, 245, 0.98);
+        --logo-grad: linear-gradient(180deg, #6a4f1f 0%, #8a6a2e 30%, #a67c2e 50%, #c9a558 70%, #8a6a2e 90%);
+        --logo-stroke: rgba(0, 0, 0, 0.2);
+        --logo-text-shadow-2: rgba(255, 255, 255, 0.6);
+        --logo-text-shadow-3: rgba(0, 0, 0, 0.15);
+        --tab-indicator-grad: linear-gradient(180deg, #c9a558 0%, #a67c2e 100%);
+        --tab-indicator-inset: rgba(255, 255, 255, 0.35);
+        --submit-bg: linear-gradient(180deg, #c9a558 0%, #a67c2e 50%, #c9a558 100%);
+        --submit-border: #a67c2e;
+        --submit-text: #fffaf0;
+        --bg-scene-1: rgba(166, 124, 46, 0.12);
+        --bg-scene-2: rgba(92, 114, 72, 0.1);
+        --bg-scene-3: rgba(200, 195, 185, 0.5);
+        --bg-scene-4: #ece7dc;
+        --bg-scene-5: rgba(166, 124, 46, 0.08);
+        --bg-scene-6: rgba(166, 124, 46, 0.06);
+        --bg-scene-7: rgba(166, 124, 46, 0.04);
+        --grid-color: rgba(166, 124, 46, 0.08);
+        --dust-gold: rgba(166, 124, 46, 0.35);
+        --dust-white: rgba(0, 0, 0, 0.15);
+        --dust-gold-soft: rgba(166, 124, 46, 0.28);
+        --dust-gold-mid: rgba(166, 124, 46, 0.24);
+        --dust-gold-weak: rgba(166, 124, 46, 0.22);
+        --dust-gold-faint: rgba(166, 124, 46, 0.18);
+        --dust-gold-dim: rgba(166, 124, 46, 0.16);
+        --dust-gold-soft-2: rgba(166, 124, 46, 0.2);
+        --dust-gold-2: rgba(166, 124, 46, 0.15);
+        --dust-white-2: rgba(0, 0, 0, 0.12);
+        --dust-white-3: rgba(0, 0, 0, 0.1);
+        --dust-white-4: rgba(0, 0, 0, 0.09);
+        --dust-white-5: rgba(0, 0, 0, 0.08);
+        --ash-gold: rgba(166, 124, 46, 0.45);
+        --ash-gold-mid: rgba(166, 124, 46, 0.38);
+        --ash-gold-soft: rgba(166, 124, 46, 0.42);
+        --ash-gold-dim: rgba(166, 124, 46, 0.3);
+        --ash-white: rgba(0, 0, 0, 0.2);
+        --ash-white-soft: rgba(0, 0, 0, 0.16);
+        --corner-glow: rgba(166, 124, 46, 0.35);
+        --corner-glow-hi: rgba(166, 124, 46, 0.6);
+        --gold-05: rgba(166, 124, 46, 0.05);
+        --gold-06: rgba(166, 124, 46, 0.06);
+        --gold-08: rgba(166, 124, 46, 0.08);
+        --gold-10: rgba(166, 124, 46, 0.1);
+        --gold-12: rgba(166, 124, 46, 0.12);
+        --gold-14: rgba(166, 124, 46, 0.14);
+        --gold-16: rgba(166, 124, 46, 0.16);
+        --gold-18: rgba(166, 124, 46, 0.18);
+        --gold-20: rgba(166, 124, 46, 0.2);
+        --gold-22: rgba(166, 124, 46, 0.22);
+        --gold-24: rgba(166, 124, 46, 0.24);
+        --gold-28: rgba(166, 124, 46, 0.28);
+        --gold-30: rgba(166, 124, 46, 0.3);
+        --gold-32: rgba(166, 124, 46, 0.32);
+        --gold-35: rgba(166, 124, 46, 0.35);
+        --gold-38: rgba(166, 124, 46, 0.38);
+        --gold-40: rgba(166, 124, 46, 0.4);
+        --gold-45: rgba(166, 124, 46, 0.45);
+        --gold-50: rgba(166, 124, 46, 0.5);
+        --gold-60: rgba(166, 124, 46, 0.6);
+        --gold-80: rgba(166, 124, 46, 0.8);
+        --gold-solid: #a67c2e;
+        --card-shadow-strong: rgba(60, 50, 30, 0.25);
+        --card-shadow-soft: rgba(60, 50, 30, 0.12);
+        --msg-shadow: rgba(60, 50, 30, 0.12);
+        --msg-err-bg: linear-gradient(90deg, rgba(192, 57, 43, 0.12), rgba(192, 57, 43, 0.04));
+        --msg-ok-bg: linear-gradient(90deg, rgba(46, 125, 50, 0.12), rgba(46, 125, 50, 0.04));
+        --msg-err-pulse: rgba(192, 57, 43, 0.1);
+        --oauth-google-hover: rgba(66, 133, 244, 0.6);
+        --oauth-google-glow: rgba(66, 133, 244, 0.2);
+        --oauth-github-hover: rgba(0, 0, 0, 0.3);
+        --oauth-github-glow: rgba(0, 0, 0, 0.08);
+        --oauth-hover-bg: linear-gradient(135deg, rgba(166, 124, 46, 0.1), rgba(166, 124, 46, 0.02));
+        --divider-color: rgba(166, 124, 46, 0.3);
+        --card-glow: rgba(166, 124, 46, 0.15);
+        --card-glow-success: rgba(46, 125, 50, 0.5);
+        --capslock-glow: rgba(166, 124, 46, 0.4);
+        --strength-track: rgba(0, 0, 0, 0.08);
+        --strength-weak-glow: rgba(192, 57, 43, 0.4);
+        --strength-medium-glow: rgba(184, 134, 11, 0.4);
+        --strength-strong-glow: rgba(46, 125, 50, 0.4);
+        --tab-hover-bg: rgba(166, 124, 46, 0.08);
+        --check-track: rgba(0, 0, 0, 0.08);
+        --focus-glow-color: rgba(166, 124, 46, 0.2);
+        --focus-glow-color-hi: rgba(166, 124, 46, 0.3);
+        --focus-glow-outer: rgba(166, 124, 46, 0.14);
+        --focus-glow-outer-hi: rgba(166, 124, 46, 0.22);
+        --focus-glow-inner: rgba(166, 124, 46, 0.08);
+        --focus-glow-inner-hi: rgba(166, 124, 46, 0.12);
+      }
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       position: relative;
@@ -31,11 +241,12 @@
       padding: 16px; overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
     body::after {
       content: "";
       position: fixed; inset: 0; z-index: 3; pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 55%, var(--card-shadow-strong) 100%);
     }
     .sr-only {
       position: absolute;
@@ -49,12 +260,12 @@
     .bg-scene {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(circle at 18% 12%, rgba(227, 192, 114, 0.2) 0%, transparent 42%),
-        radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.22) 0%, transparent 46%),
-        radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%),
-        radial-gradient(circle at 92% 8%, rgba(227, 192, 114, 0.16) 0%, transparent 30%),
-        radial-gradient(circle at 8% 92%, rgba(227, 192, 114, 0.12) 0%, transparent 30%),
-        radial-gradient(circle at 50% 50%, rgba(227, 192, 114, 0.07) 0%, transparent 40%);
+        radial-gradient(circle at 18% 12%, var(--bg-scene-1) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, var(--bg-scene-2) 0%, transparent 46%),
+        radial-gradient(circle at 50% 48%, var(--bg-scene-3) 0%, var(--bg-scene-4) 75%),
+        radial-gradient(circle at 92% 8%, var(--bg-scene-5) 0%, transparent 30%),
+        radial-gradient(circle at 8% 92%, var(--bg-scene-6) 0%, transparent 30%),
+        radial-gradient(circle at 50% 50%, var(--bg-scene-7) 0%, transparent 40%);
       animation: bgBreath 20s ease-in-out infinite;
     }
     @keyframes bgBreath {
@@ -69,8 +280,8 @@
     .bg-grid {
       position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background-image:
-        linear-gradient(rgba(227, 192, 114, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(227, 192, 114, 0.055) 1px, transparent 1px);
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
       background-size: 36px 36px;
       mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
       -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
@@ -80,42 +291,42 @@
     }
     .bg-dust {
       background-image:
-        radial-gradient(1.5px 1.5px at 15% 25%, rgba(227, 192, 114, 0.45), transparent),
-        radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
-        radial-gradient(2px 2px at 42% 68%, rgba(227, 192, 114, 0.35), transparent),
-        radial-gradient(1.2px 1.2px at 84% 72%, rgba(227, 192, 114, 0.3), transparent),
-        radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.2), transparent),
-        radial-gradient(1.5px 1.5px at 60% 40%, rgba(227, 192, 114, 0.28), transparent);
+        radial-gradient(1.5px 1.5px at 15% 25%, var(--dust-gold), transparent),
+        radial-gradient(1px 1px at 72% 18%, var(--dust-white), transparent),
+        radial-gradient(2px 2px at 42% 68%, var(--dust-gold-soft), transparent),
+        radial-gradient(1.2px 1.2px at 84% 72%, var(--dust-gold-mid), transparent),
+        radial-gradient(1px 1px at 28% 82%, var(--dust-white-2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 40%, var(--dust-gold-weak), transparent);
       animation: driftDust 18s linear infinite alternate;
     }
     .bg-dust-2 {
       background-image:
-        radial-gradient(1px 1px at 30% 15%, rgba(255, 255, 255, 0.2), transparent),
-        radial-gradient(1.5px 1.5px at 65% 55%, rgba(227, 192, 114, 0.3), transparent),
-        radial-gradient(1px 1px at 10% 70%, rgba(227, 192, 114, 0.25), transparent),
-        radial-gradient(2px 2px at 88% 30%, rgba(255, 255, 255, 0.15), transparent),
-        radial-gradient(1px 1px at 50% 90%, rgba(227, 192, 114, 0.22), transparent);
+        radial-gradient(1px 1px at 30% 15%, var(--dust-white-2), transparent),
+        radial-gradient(1.5px 1.5px at 65% 55%, var(--dust-gold-mid), transparent),
+        radial-gradient(1px 1px at 10% 70%, var(--dust-gold-soft-2), transparent),
+        radial-gradient(2px 2px at 88% 30%, var(--dust-white-4), transparent),
+        radial-gradient(1px 1px at 50% 90%, var(--dust-gold-dim), transparent);
       animation: driftDust2 25s linear infinite alternate;
     }
     .bg-dust-3 {
       background-image:
-        radial-gradient(1px 1px at 5% 40%, rgba(255, 255, 255, 0.18), transparent),
-        radial-gradient(1.5px 1.5px at 95% 60%, rgba(227, 192, 114, 0.28), transparent),
-        radial-gradient(1px 1px at 40% 5%, rgba(227, 192, 114, 0.2), transparent),
-        radial-gradient(2px 2px at 75% 95%, rgba(255, 255, 255, 0.12), transparent),
-        radial-gradient(1px 1px at 20% 55%, rgba(227, 192, 114, 0.24), transparent);
+        radial-gradient(1px 1px at 5% 40%, var(--dust-white-3), transparent),
+        radial-gradient(1.5px 1.5px at 95% 60%, var(--dust-gold-weak), transparent),
+        radial-gradient(1px 1px at 40% 5%, var(--dust-gold-2), transparent),
+        radial-gradient(2px 2px at 75% 95%, var(--dust-white-5), transparent),
+        radial-gradient(1px 1px at 20% 55%, var(--dust-gold-faint), transparent);
       animation: driftDust3 30s linear infinite alternate;
     }
     .bg-ash {
       position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background-image:
-        radial-gradient(1px 1px at 10% 110%, rgba(227,192,114,0.6), transparent),
-        radial-gradient(1px 1px at 25% 110%, rgba(255,255,255,0.3), transparent),
-        radial-gradient(1.5px 1.5px at 40% 110%, rgba(227,192,114,0.5), transparent),
-        radial-gradient(1px 1px at 55% 110%, rgba(255,255,255,0.25), transparent),
-        radial-gradient(1.5px 1.5px at 70% 110%, rgba(227,192,114,0.55), transparent),
-        radial-gradient(1px 1px at 85% 110%, rgba(255,255,255,0.3), transparent),
-        radial-gradient(1px 1px at 95% 110%, rgba(227,192,114,0.4), transparent);
+        radial-gradient(1px 1px at 10% 110%, var(--ash-gold), transparent),
+        radial-gradient(1px 1px at 25% 110%, var(--ash-white), transparent),
+        radial-gradient(1.5px 1.5px at 40% 110%, var(--ash-gold-mid), transparent),
+        radial-gradient(1px 1px at 55% 110%, var(--ash-white-soft), transparent),
+        radial-gradient(1.5px 1.5px at 70% 110%, var(--ash-gold-soft), transparent),
+        radial-gradient(1px 1px at 85% 110%, var(--ash-white), transparent),
+        radial-gradient(1px 1px at 95% 110%, var(--ash-gold-dim), transparent);
       background-size: 100% 100%;
       animation: ashRise 14s linear infinite;
       opacity: 0.7;
@@ -143,17 +354,17 @@
     .card {
       position: relative; z-index: 4; width: 100%; max-width: 380px;
       --card-h: 620px;
-      background: linear-gradient(180deg, rgba(30, 28, 24, 0.98) 0%, rgba(18, 18, 16, 0.96) 100%);
-      border: 1px solid rgba(227, 192, 114, 0.22);
+      background: var(--card-bg);
+      border: 1px solid var(--gold-22);
       border-radius: 16px;
       padding: 28px 24px 26px;
       box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.75),
-        0 0 40px rgba(227, 192, 114, 0.06),
-        inset 0 1px 0 rgba(227, 192, 114, 0.18),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+        0 30px 80px var(--card-shadow-strong),
+        0 0 40px var(--gold-06),
+        inset 0 1px 0 var(--gold-18),
+        inset 0 -1px 0 var(--card-shadow-soft);
       animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transition: transform 0.15s ease-out;
+      transition: transform 0.15s ease-out, background 0.3s ease, border-color 0.3s ease;
       overflow: hidden;
     }
     .card.card-animated-done { animation: none; }
@@ -165,13 +376,14 @@
     .card-glow {
       position: absolute; inset: -20px;
       border-radius: 30px;
-      background: radial-gradient(circle, rgba(227,192,114,0.22), transparent 60%);
+      background: radial-gradient(circle, var(--card-glow), transparent 60%);
       filter: blur(20px);
       opacity: 0.6;
       animation: glowBreath 8s ease-in-out infinite;
       pointer-events: none;
       z-index: -1;
       will-change: opacity;
+      transition: background 0.3s ease;
     }
     @keyframes glowBreath {
       0%, 100% { opacity: 0.6; }
@@ -181,8 +393,8 @@
       animation: glowSuccess 0.8s ease-out, glowBreath 8s ease-in-out 1s infinite;
     }
     @keyframes glowSuccess {
-      0% { opacity: 1; background: radial-gradient(circle, rgba(143,214,151,0.6), transparent 60%); }
-      100% { opacity: 0.6; background: radial-gradient(circle, rgba(227,192,114,0.22), transparent 60%); }
+      0% { opacity: 1; background: radial-gradient(circle, var(--card-glow-success), transparent 60%); }
+      100% { opacity: 0.6; background: radial-gradient(circle, var(--card-glow), transparent 60%); }
     }
     .card::before {
       content: "";
@@ -190,11 +402,11 @@
       border-radius: 16px;
       padding: 1px;
       background: linear-gradient(135deg,
-        rgba(245, 221, 150, 0.7) 0%,
-        rgba(227, 192, 114, 0.1) 25%,
-        rgba(227, 192, 114, 0.05) 50%,
-        rgba(227, 192, 114, 0.1) 75%,
-        rgba(245, 221, 150, 0.7) 100%);
+        var(--gold-60) 0%,
+        var(--gold-10) 25%,
+        var(--gold-05) 50%,
+        var(--gold-10) 75%,
+        var(--gold-60) 100%);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -227,10 +439,10 @@
       background: conic-gradient(
         from 0deg,
         transparent 0deg,
-        rgba(255, 255, 255, 0.7) 18deg,
+        var(--gold-80) 18deg,
         transparent 40deg,
         transparent 180deg,
-        rgba(227, 192, 114, 0.5) 200deg,
+        var(--gold-50) 200deg,
         transparent 220deg,
         transparent 360deg
       );
@@ -248,7 +460,7 @@
     }
     .card-scan {
       position: absolute; left: 0; right: 0; top: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(227,192,114,0.5), transparent);
+      background: linear-gradient(90deg, transparent, var(--gold-50), transparent);
       pointer-events: none;
       z-index: 2;
       animation: scanMove 6s linear infinite;
@@ -274,7 +486,7 @@
       border-radius: 16px;
       pointer-events: none;
       z-index: 1;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(227, 192, 114, 0.14), transparent 42%);
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--gold-14), transparent 42%);
       opacity: 0;
       transition: opacity 0.4s ease;
     }
@@ -285,7 +497,7 @@
       position: absolute; width: 16px; height: 16px;
       border-color: var(--gold); border-style: solid;
       opacity: 0.75;
-      filter: drop-shadow(0 0 6px rgba(227,192,114,0.5));
+      filter: drop-shadow(0 0 6px var(--corner-glow));
       pointer-events: none;
       animation: cornerIn 0.6s ease-out 0.25s both, cornerPulse 4s ease-in-out 1s infinite;
       z-index: 3;
@@ -293,7 +505,7 @@
     }
     .card:hover .corner {
       opacity: 1;
-      filter: drop-shadow(0 0 10px rgba(227,192,114,0.8));
+      filter: drop-shadow(0 0 10px var(--corner-glow-hi));
     }
     @keyframes cornerIn {
       from { opacity: 0; transform: scale(0.4); }
@@ -314,9 +526,9 @@
       width: 180px; height: 80px;
       transform: translate(-50%, -50%);
       background: linear-gradient(135deg,
-        rgba(227, 192, 114, 0.4) 0%,
-        rgba(227, 192, 114, 0.1) 50%,
-        rgba(227, 192, 114, 0.4) 100%);
+        var(--gold-40) 0%,
+        var(--gold-10) 50%,
+        var(--gold-40) 100%);
       background-size: 200% 200%;
       filter: blur(20px);
       opacity: 0.6;
@@ -332,19 +544,14 @@
     .logo-title {
       position: relative;
       font-size: 26px; font-weight: 800; letter-spacing: 4px; line-height: 1.15;
-      background: linear-gradient(180deg,
-        #fff4c8 0%,
-        #f5dd96 20%,
-        #c9a558 50%,
-        #8a6a2e 70%,
-        #f5dd96 90%);
+      background: var(--logo-grad);
       background-size: 100% 200%;
       -webkit-background-clip: text; background-clip: text;
       color: transparent;
       text-shadow:
-        0 0 30px rgba(227, 192, 114, 0.45),
-        0 2px 0 rgba(120, 90, 40, 0.6),
-        0 4px 8px rgba(0, 0, 0, 0.55);
+        0 0 30px var(--gold-45),
+        0 2px 0 var(--logo-text-shadow-2),
+        0 4px 8px var(--logo-text-shadow-3);
       margin-bottom: 6px;
       animation: logoShift 8s ease-in-out infinite;
       will-change: background-position;
@@ -353,7 +560,7 @@
       content: attr(data-text);
       position: absolute; inset: 0;
       color: transparent;
-      -webkit-text-stroke: 1px rgba(0, 0, 0, 0.4);
+      -webkit-text-stroke: 1px var(--logo-stroke);
       z-index: -1;
       transform: translateY(1px);
       pointer-events: none;
@@ -365,11 +572,11 @@
     .logo-sub {
       font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 4px;
       text-transform: uppercase;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 1px 2px var(--logo-text-shadow-3);
     }
     .logo-divider {
       position: relative; height: 1px; margin: 18px 0 22px;
-      background: linear-gradient(90deg, transparent, rgba(227, 192, 114, 0.6), transparent);
+      background: linear-gradient(90deg, transparent, var(--gold-60), transparent);
       background-size: 200% 100%;
       animation: dividerShift 6s ease-in-out infinite;
       overflow: visible;
@@ -378,7 +585,7 @@
     .logo-divider::after {
       content: "";
       position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+      background: linear-gradient(90deg, transparent, var(--gold-80), transparent);
       animation: dividerShine 6s ease-in-out infinite;
       border-radius: 1px;
     }
@@ -387,14 +594,14 @@
       width: 8px; height: 8px;
       background: var(--gold);
       transform: translate(-50%, -50%) rotate(45deg);
-      box-shadow: 0 0 12px rgba(227,192,114,0.8), 0 0 24px rgba(227,192,114,0.4);
+      box-shadow: 0 0 12px var(--gold-80), 0 0 24px var(--gold-40);
       border-radius: 1px;
       z-index: 1;
       animation: diamondPulse 3s ease-in-out infinite;
     }
     @keyframes diamondPulse {
-      0%, 100% { box-shadow: 0 0 12px rgba(227,192,114,0.8), 0 0 24px rgba(227,192,114,0.4); }
-      50% { box-shadow: 0 0 16px rgba(227,192,114,1), 0 0 32px rgba(227,192,114,0.6); }
+      0%, 100% { box-shadow: 0 0 12px var(--gold-80), 0 0 24px var(--gold-40); }
+      50% { box-shadow: 0 0 16px var(--gold), 0 0 32px var(--gold-60); }
     }
     @keyframes dividerShift {
       0%, 100% { background-position: 0% 50%; }
@@ -404,41 +611,48 @@
       0% { left: -40%; }
       50%, 100% { left: 120%; }
     }
+
+    .tabs-wrap {
+      position: relative;
+      margin-bottom: 22px;
+      z-index: 1;
+    }
+    .tab-indicator {
+      position: absolute; top: 5px; bottom: 5px; left: 5px;
+      width: calc(50% - 8px);
+      background: var(--tab-indicator-grad);
+      border-radius: 8px;
+      box-shadow:
+        0 4px 16px var(--gold-45),
+        inset 0 1px 0 var(--gold-50),
+        inset 0 -2px 6px var(--tab-indicator-inset);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 0;
+      will-change: transform;
+      pointer-events: none;
+    }
     .tabs {
       position: relative;
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: rgba(14, 14, 12, 0.75);
-      border: 1px solid rgba(227, 192, 114, 0.18);
-      border-radius: 12px; padding: 5px; margin-bottom: 22px;
+      background: var(--tabs-bg);
+      border: 1px solid var(--gold-18);
+      border-radius: 12px; padding: 5px;
       z-index: 1;
       box-shadow:
-        inset 0 1px 0 rgba(227, 192, 114, 0.08),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+        inset 0 1px 0 var(--gold-08),
+        inset 0 -1px 0 var(--card-shadow-soft);
       overflow: hidden;
     }
     .tabs::before {
       content: "";
       position: absolute; top: 0; left: -30%; width: 30%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+      background: linear-gradient(90deg, transparent, var(--gold-06), transparent);
       animation: tabsShine 8s ease-in-out infinite;
       pointer-events: none;
     }
     @keyframes tabsShine {
       0% { left: -30%; }
       40%, 100% { left: 130%; }
-    }
-    .tab-indicator {
-      position: absolute; top: 5px; bottom: 5px; left: 5px;
-      width: calc(50% - 8px);
-      background: linear-gradient(180deg, #f5dd96 0%, #c9a558 100%);
-      border-radius: 8px;
-      box-shadow:
-        0 4px 16px rgba(227, 192, 114, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.5),
-        inset 0 -2px 6px rgba(120, 90, 40, 0.35);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      z-index: 0;
-      will-change: transform;
     }
     .tab {
       position: relative; z-index: 1;
@@ -455,7 +669,7 @@
     .tab:hover { color: var(--text); transform: translateY(-1px); }
     .tab:active { transform: scale(0.95); }
     .tab.active {
-      color: #141410;
+      color: var(--submit-text);
       background: transparent;
       box-shadow: none;
       animation: none;
@@ -465,7 +679,7 @@
     .tab.active::after {
       content: "";
       position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+      background: linear-gradient(120deg, transparent, var(--gold-60), transparent);
       transform: skewX(-20deg);
       animation: tabShine 0.6s ease-out;
       pointer-events: none;
@@ -488,40 +702,40 @@
     }
     .field input {
       width: 100%; height: 48px;
-      background: linear-gradient(180deg, rgba(20,20,18,0.95), rgba(12,12,10,0.95));
+      background: var(--field-bg);
       border: 1px solid var(--border); border-radius: 10px;
       color: var(--text); font-size: 16px; padding: 0 14px 0 42px;
       outline: none;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+        inset 0 1px 0 var(--gold-06),
+        inset 0 -1px 0 var(--card-shadow-soft);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
       touch-action: manipulation;
     }
-    .field input::placeholder { color: #6e6e66; }
+    .field input::placeholder { color: var(--placeholder); }
     .field input:hover {
-      border-color: rgba(227, 192, 114, 0.4);
+      border-color: var(--gold-40);
       transform: translateY(-1px);
     }
     .field input:focus {
       border-color: var(--gold);
       background:
-        linear-gradient(180deg, rgba(20,20,18,0.98), rgba(12,12,10,0.98)),
+        var(--field-bg-focus),
         linear-gradient(90deg, transparent, var(--gold), transparent);
       background-size: 100% 100%, 60% 2px;
       background-position: 0 0, 50% 100%;
       background-repeat: no-repeat;
       box-shadow:
-        0 0 0 3px rgba(227, 192, 114, 0.2),
-        0 0 24px rgba(227, 192, 114, 0.16),
-        inset 0 0 12px rgba(227, 192, 114, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        0 0 0 3px var(--focus-glow-color),
+        0 0 24px var(--focus-glow-outer),
+        inset 0 0 12px var(--focus-glow-inner),
+        inset 0 1px 0 var(--gold-08);
       transform: translateY(-1px);
       animation: focusPulse 2.4s ease-in-out infinite;
     }
     @keyframes focusPulse {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(227, 192, 114, 0.2), 0 0 24px rgba(227, 192, 114, 0.16), inset 0 0 12px rgba(227, 192, 114, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
-      50% { box-shadow: 0 0 0 3px rgba(227, 192, 114, 0.3), 0 0 32px rgba(227, 192, 114, 0.24), inset 0 0 14px rgba(227, 192, 114, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+      0%, 100% { box-shadow: 0 0 0 3px var(--focus-glow-color), 0 0 24px var(--focus-glow-outer), inset 0 0 12px var(--focus-glow-inner), inset 0 1px 0 var(--gold-08); }
+      50% { box-shadow: 0 0 0 3px var(--focus-glow-color-hi), 0 0 32px var(--focus-glow-outer-hi), inset 0 0 14px var(--focus-glow-inner-hi), inset 0 1px 0 var(--gold-10); }
     }
     @media (hover: none) {
       .field input:hover { transform: none; }
@@ -530,14 +744,14 @@
     .input-wrap:focus-within .input-icon {
       opacity: 1;
       transform: translateY(-50%) scale(1.1) translateX(-2px);
-      filter: drop-shadow(0 0 8px rgba(227, 192, 114, 0.6));
+      filter: drop-shadow(0 0 8px var(--gold-60));
     }
     .field input.invalid {
       border-color: var(--err);
       box-shadow:
         0 0 0 3px rgba(232, 149, 142, 0.22),
         0 0 16px rgba(232, 149, 142, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        inset 0 1px 0 var(--gold-06);
       animation: none;
     }
     .field-error {
@@ -558,12 +772,15 @@
       touch-action: manipulation;
     }
     .toggle-pass:hover {
-      color: var(--gold); background: rgba(227, 192, 114, 0.12);
+      color: var(--gold); background: var(--gold-12);
       transform: translateY(-50%) rotate(8deg);
     }
     .toggle-pass:active { transform: translateY(-50%) rotate(-8deg); }
     .toggle-pass:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
     .toggle-pass svg { width: 18px; height: 18px; }
+    .toggle-pass .eye-closed { display: none; }
+    .toggle-pass[aria-pressed="true"] .eye-open { display: none; }
+    .toggle-pass[aria-pressed="true"] .eye-closed { display: block; }
     .field input.has-toggle { padding-right: 52px; }
     .strength {
       display: flex; gap: 4px;
@@ -577,13 +794,13 @@
     .strength.show { max-height: 20px; opacity: 1; margin-top: 10px; }
     .strength .seg {
       flex: 1;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--strength-track);
       border-radius: 2px;
       transition: background 0.3s ease, box-shadow 0.3s ease;
     }
-    .strength.weak .seg:nth-child(1) { background: var(--err); box-shadow: 0 0 8px rgba(232,149,142,0.5); }
-    .strength.medium .seg:nth-child(-n+2) { background: var(--warn); box-shadow: 0 0 8px rgba(224,182,90,0.5); }
-    .strength.strong .seg { background: var(--ok); box-shadow: 0 0 8px rgba(143,214,151,0.5); }
+    .strength.weak .seg:nth-child(1) { background: var(--err); box-shadow: 0 0 8px var(--strength-weak-glow); }
+    .strength.medium .seg:nth-child(-n+2) { background: var(--warn); box-shadow: 0 0 8px var(--strength-medium-glow); }
+    .strength.strong .seg { background: var(--ok); box-shadow: 0 0 8px var(--strength-strong-glow); }
     .strength-label {
       margin-top: 5px; font-size: 12px; font-weight: 600; color: var(--muted);
       display: none;
@@ -608,23 +825,23 @@
     .submit {
       position: relative; overflow: hidden;
       width: 100%; height: 50px; margin-top: 10px;
-      border-radius: 11px; border: 1px solid #edd087;
-      background: linear-gradient(180deg, #f5dd96 0%, #c9a558 50%, #f5dd96 100%);
+      border-radius: 11px; border: 1px solid var(--submit-border);
+      background: var(--submit-bg);
       background-size: 200% 100%;
-      color: #141410; font-weight: 700; font-size: 15px; letter-spacing: 0.6px;
+      color: var(--submit-text); font-weight: 700; font-size: 15px; letter-spacing: 0.6px;
       cursor: pointer;
       transition: background-position 0.7s ease, transform 0.08s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       box-shadow:
-        0 8px 24px rgba(227, 192, 114, 0.32),
-        0 0 40px rgba(227, 192, 114, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        0 8px 24px var(--gold-32),
+        0 0 40px var(--gold-24),
+        inset 0 1px 0 var(--gold-35);
       z-index: 1;
       touch-action: manipulation;
     }
     .submit::before {
       content: "";
       position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent 50%);
+      background: linear-gradient(180deg, var(--gold-35), transparent 50%);
       opacity: 0;
       transition: opacity 0.3s ease;
       pointer-events: none;
@@ -634,7 +851,7 @@
     .submit::after {
       content: "";
       position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      background: linear-gradient(120deg, transparent, var(--gold-50), transparent);
       transform: skewX(-20deg);
       transition: left 0.6s ease 0.1s;
       pointer-events: none;
@@ -642,14 +859,14 @@
     .submit:hover:not(:disabled) {
       background-position: 100% 0;
       box-shadow:
-        0 10px 28px rgba(227, 192, 114, 0.4),
-        0 0 48px rgba(227, 192, 114, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        0 10px 28px var(--gold-40),
+        0 0 48px var(--gold-30),
+        inset 0 1px 0 var(--gold-40);
       animation: btnGlow 2.4s ease-in-out infinite;
     }
     @keyframes btnGlow {
-      0%, 100% { box-shadow: 0 10px 28px rgba(227, 192, 114, 0.4), 0 0 48px rgba(227, 192, 114, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
-      50% { box-shadow: 0 10px 28px rgba(227, 192, 114, 0.5), 0 0 60px rgba(227, 192, 114, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+      0%, 100% { box-shadow: 0 10px 28px var(--gold-40), 0 0 48px var(--gold-30), inset 0 1px 0 var(--gold-40); }
+      50% { box-shadow: 0 10px 28px var(--gold-50), 0 0 60px var(--gold-38), inset 0 1px 0 var(--gold-45); }
     }
     .submit:hover:not(:disabled)::after {
       animation: submitAutoShine 2s ease-in-out infinite;
@@ -676,7 +893,7 @@
       gap: 8px; transition: color 0.18s ease, background 0.18s ease, padding 0.18s ease;
       border-radius: 10px;
       letter-spacing: 0.3px;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      text-shadow: 0 1px 2px var(--card-shadow-soft);
       position: relative; z-index: 1;
     }
     .msg::before {
@@ -690,16 +907,16 @@
     .msg.err::before, .msg.ok::before { display: inline-block; }
     .msg.err {
       color: var(--err);
-      background: linear-gradient(90deg, rgba(232,149,142,0.18), rgba(232,149,142,0.06));
+      background: var(--msg-err-bg);
       border-left: 3px solid var(--err);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 16px var(--msg-shadow);
       animation: msgIn 0.25s ease-out, msgPulse 2.4s ease-in-out 0.3s infinite;
     }
     .msg.ok {
       color: var(--ok);
-      background: linear-gradient(90deg, rgba(143,214,151,0.18), rgba(143,214,151,0.06));
+      background: var(--msg-ok-bg);
       border-left: 3px solid var(--ok);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 16px var(--msg-shadow);
       animation: msgIn 0.25s ease-out;
     }
     @keyframes msgIn {
@@ -707,8 +924,8 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes msgPulse {
-      0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,0.3), 0 0 0 0 rgba(232,149,142,0); }
-      50% { box-shadow: 0 4px 16px rgba(0,0,0,0.3), 0 0 0 4px rgba(232,149,142,0.12); }
+      0%, 100% { box-shadow: 0 4px 16px var(--msg-shadow), 0 0 0 0 transparent; }
+      50% { box-shadow: 0 4px 16px var(--msg-shadow), 0 0 0 4px var(--msg-err-pulse); }
     }
     .msg.err svg, .msg.ok svg {
       animation: msgIconIn 0.3s ease-out, msgIconSway 3s ease-in-out 0.3s infinite;
@@ -724,10 +941,10 @@
     }
     .msg svg { width: 14px; height: 14px; flex-shrink: 0; }
     .hint {
-      margin-top: 18px; font-size: 11.5px; color: #9a9a90;
+      margin-top: 18px; font-size: 11.5px; color: var(--hint);
       text-align: center; line-height: 1.55; letter-spacing: 0.3px;
       font-style: italic;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      text-shadow: 0 1px 2px var(--card-shadow-soft);
       position: relative; z-index: 1;
     }
     .hint a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; font-style: normal; transition: color 0.18s ease, transform 0.15s ease; display: inline-block; }
@@ -742,7 +959,7 @@
       position: relative; z-index: 1;
       transition: transform 0.1s ease, background 0.18s ease;
     }
-    .remember:hover { background: rgba(227,192,114,0.06); }
+    .remember:hover { background: var(--tab-hover-bg); }
     .remember:active { transform: scale(1.05); }
     .remember input[type="checkbox"] {
       appearance: none; -webkit-appearance: none;
@@ -753,18 +970,18 @@
       touch-action: manipulation;
     }
     .remember input[type="checkbox"]:checked {
-      background: linear-gradient(180deg, #f5dd96 0%, #c9a558 100%);
+      background: var(--tab-indicator-grad);
       border-color: var(--gold);
       animation: checkPulse 0.3s ease;
     }
     @keyframes checkPulse {
-      0% { box-shadow: 0 0 0 0 rgba(227,192,114,0.4); }
-      100% { box-shadow: 0 0 0 6px rgba(227,192,114,0); }
+      0% { box-shadow: 0 0 0 0 var(--gold-40); }
+      100% { box-shadow: 0 0 0 6px transparent; }
     }
     .remember input[type="checkbox"]:checked::after {
       content: "";
       position: absolute; left: 5px; top: 1px; width: 5px; height: 10px;
-      border: solid #141410; border-width: 0 2px 2px 0;
+      border: solid var(--submit-text); border-width: 0 2px 2px 0;
       transform: rotate(45deg);
       animation: checkIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -792,15 +1009,15 @@
       letter-spacing: 1px; user-select: none;
       font-variant-numeric: tabular-nums;
       box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.06),
-        inset 0 -1px 0 rgba(0,0,0,0.25),
-        0 0 12px rgba(227,192,114,0.1);
+        inset 0 1px 0 var(--gold-06),
+        inset 0 -1px 0 var(--card-shadow-soft),
+        0 0 12px var(--gold-10);
       transition: transform 0.15s ease, border-color 0.18s ease;
       cursor: pointer;
       font-family: inherit;
       touch-action: manipulation;
     }
-    .captcha-q:hover { transform: scale(1.02); border-color: rgba(227,192,114,0.4); }
+    .captcha-q:hover { transform: scale(1.02); border-color: var(--gold-40); }
     .captcha-q:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .captcha-q:disabled { opacity: 0.6; cursor: wait; }
     .captcha-q.flash { animation: captchaFlash 0.3s ease-out; }
@@ -827,12 +1044,12 @@
     }
     .captcha input:focus {
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(227,192,114,0.2), 0 0 18px rgba(227,192,114,0.14);
-      background: rgba(22,22,18,0.98);
+      box-shadow: 0 0 0 3px var(--focus-glow-color), 0 0 18px var(--focus-glow-outer);
+      background: var(--field-focus-solid);
     }
     .captcha input.invalid {
       border-color: var(--err);
-      box-shadow: 0 0 0 3px rgba(232,149,142,0.22);
+      box-shadow: 0 0 0 3px rgba(232, 149, 142, 0.22);
     }
 
     .divider-or {
@@ -843,7 +1060,7 @@
     }
     .divider-or::before, .divider-or::after {
       content: ""; flex: 1; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(227,192,114,0.35), transparent);
+      background: linear-gradient(90deg, transparent, var(--divider-color), transparent);
     }
     .oauth-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
@@ -852,32 +1069,32 @@
     .oauth-btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       height: 44px; border-radius: 10px; cursor: pointer;
-      background: rgba(14, 14, 12, 0.75);
-      border: 1px solid rgba(227,192,114,0.18);
+      background: var(--oauth-bg);
+      border: 1px solid var(--gold-18);
       color: var(--muted); font-size: 13px; font-weight: 600;
       font-family: inherit; letter-spacing: 0.3px;
       transition: border-color 0.18s ease, color 0.18s ease, background 0.3s ease, transform 0.15s ease, box-shadow 0.18s ease;
       touch-action: manipulation;
     }
     .oauth-btn:hover {
-      border-color: rgba(227,192,114,0.4); color: var(--text);
-      background: linear-gradient(135deg, rgba(227,192,114,0.1), rgba(227,192,114,0.02));
+      border-color: var(--gold-40); color: var(--text);
+      background: var(--oauth-hover-bg);
       transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(227,192,114,0.14);
+      box-shadow: 0 6px 18px var(--gold-14);
     }
     .oauth-btn.google:hover {
-      border-color: rgba(66,133,244,0.6);
-      box-shadow: 0 6px 18px rgba(66,133,244,0.25);
+      border-color: var(--oauth-google-hover);
+      box-shadow: 0 6px 18px var(--oauth-google-glow);
     }
     .oauth-btn.github:hover {
-      border-color: rgba(255,255,255,0.4);
-      box-shadow: 0 6px 18px rgba(255,255,255,0.12);
+      border-color: var(--oauth-github-hover);
+      box-shadow: 0 6px 18px var(--oauth-github-glow);
     }
     .oauth-btn:active { transform: scale(0.96); }
     .oauth-icon {
       display: flex; align-items: center; justify-content: center;
       width: 24px; height: 24px; border-radius: 50%;
-      background: rgba(227,192,114,0.08);
+      background: var(--gold-08);
       flex-shrink: 0;
       transition: transform 0.18s ease;
     }
@@ -897,7 +1114,7 @@
       letter-spacing: 0.5px; text-transform: uppercase;
       opacity: 0; pointer-events: none;
       transition: opacity 0.18s ease;
-      text-shadow: 0 0 6px rgba(224,182,90,0.5);
+      text-shadow: 0 0 6px var(--capslock-glow);
     }
     .capslock.show { opacity: 1; }
 
@@ -926,7 +1143,7 @@
       content: "";
       position: absolute; inset: 0;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, transparent, rgba(227,192,114,0.8), transparent 60%);
+      background: conic-gradient(from 0deg, transparent, var(--gold-80), transparent 60%);
       animation: shieldSpin 3s linear infinite;
       -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%);
       mask: radial-gradient(circle, transparent 60%, #000 62%);
@@ -938,7 +1155,7 @@
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3c072' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/></svg>");
       background-size: contain; background-repeat: no-repeat;
       opacity: 0.9;
-      filter: drop-shadow(0 0 8px rgba(227,192,114,0.4));
+      filter: drop-shadow(0 0 8px var(--gold-40));
       animation: shieldSway 4s ease-in-out infinite;
       position: relative;
       z-index: 1;
@@ -950,12 +1167,12 @@
     }
     .twofa-title strong {
       color: var(--gold); font-weight: 700;
-      text-shadow: 0 0 12px rgba(227,192,114,0.3);
+      text-shadow: 0 0 12px var(--gold-30);
       animation: strongPulse 3s ease-in-out infinite;
     }
     @keyframes strongPulse {
-      0%, 100% { text-shadow: 0 0 12px rgba(227,192,114,0.3); }
-      50% { text-shadow: 0 0 20px rgba(227,192,114,0.55); }
+      0%, 100% { text-shadow: 0 0 12px var(--gold-30); }
+      50% { text-shadow: 0 0 20px var(--gold-60); }
     }
     .twofa-back {
       display: block; text-align: center; margin-top: 12px;
@@ -980,7 +1197,7 @@
     }
     .twofa-resend:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
     .resend-progress {
-      height: 2px; background: rgba(255,255,255,0.08);
+      height: 2px; background: var(--resend-track);
       border-radius: 1px; margin-top: 6px; overflow: hidden;
       max-width: 220px; margin-left: auto; margin-right: auto;
     }
@@ -991,7 +1208,6 @@
       transition: transform 1s linear;
     }
 
-    /* Тач-устройства: без cardFloat — tilt из JS сам управляет transform */
     @media (hover: none) {
       .card::after {
         animation: lineIn 0.8s ease-out, lineAutoShine 6s ease-in-out 1s infinite;
@@ -1005,10 +1221,10 @@
         animation: shineAuto 9s ease-in-out infinite;
       }
       @keyframes shineAuto {
-        0%, 100% { background: radial-gradient(circle at 20% 30%, rgba(227,192,114,0.14), transparent 42%); }
-        25% { background: radial-gradient(circle at 80% 20%, rgba(227,192,114,0.14), transparent 42%); }
-        50% { background: radial-gradient(circle at 70% 80%, rgba(227,192,114,0.14), transparent 42%); }
-        75% { background: radial-gradient(circle at 30% 70%, rgba(227,192,114,0.14), transparent 42%); }
+        0%, 100% { background: radial-gradient(circle at 20% 30%, var(--gold-14), transparent 42%); }
+        25% { background: radial-gradient(circle at 80% 20%, var(--gold-14), transparent 42%); }
+        50% { background: radial-gradient(circle at 70% 80%, var(--gold-14), transparent 42%); }
+        75% { background: radial-gradient(circle at 30% 70%, var(--gold-14), transparent 42%); }
       }
       .submit::after {
         animation: submitShine 4s ease-in-out infinite;
@@ -1088,7 +1304,7 @@
     .checking {
       position: fixed; inset: 0; z-index: 10;
       display: flex; align-items: center; justify-content: center;
-      background: rgba(8, 8, 8, 0.85);
+      background: var(--checking-bg);
       color: var(--muted); font-size: 13px;
       opacity: 0; pointer-events: none;
       transition: opacity 0.2s ease;
@@ -1096,9 +1312,9 @@
     .checking.show { opacity: 1; pointer-events: auto; }
     .spinner {
       width: 28px; height: 28px; margin-right: 10px;
-      border: 2px solid rgba(227, 192, 114, 0.25);
+      border: 2px solid var(--gold-24);
       border-top-color: var(--gold);
-      border-right-color: rgba(227, 192, 114, 0.4);
+      border-right-color: var(--gold-40);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -1140,16 +1356,18 @@
     </div>
     <div class="logo-divider"><span class="logo-diamond" aria-hidden="true"></span></div>
 
-    <div class="tabs" role="tablist" aria-label="Режим входа" id="tabs">
+    <div class="tabs-wrap">
       <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
-      <button type="button" class="tab active" id="tabLogin" data-tab="login" role="tab" aria-selected="true" aria-controls="formPanel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-        Вход
-      </button>
-      <button type="button" class="tab" id="tabRegister" data-tab="register" role="tab" aria-selected="false" aria-controls="formPanel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-        Регистрация
-      </button>
+      <div class="tabs" role="tablist" aria-label="Режим входа" id="tabs">
+        <button type="button" class="tab active" id="tabLogin" data-tab="login" role="tab" aria-selected="true" aria-controls="formPanel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Вход
+        </button>
+        <button type="button" class="tab" id="tabRegister" data-tab="register" role="tab" aria-selected="false" aria-controls="formPanel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          Регистрация
+        </button>
+      </div>
     </div>
 
     <div role="tabpanel" id="formPanel" aria-labelledby="tabLogin">
@@ -1161,7 +1379,7 @@
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
               <circle cx="12" cy="7" r="4"/>
             </svg>
-            <input id="displayName" type="text" maxlength="32" autocomplete="username" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="Например, Рейдер-7" aria-describedby="msg err-displayName" />
+            <input id="displayName" type="text" maxlength="32" autocomplete="username" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="Например, Рейдер-7" aria-describedby="err-displayName" />
           </div>
           <div class="field-error" id="err-displayName" role="alert"></div>
         </div>
@@ -1173,7 +1391,7 @@
               <rect x="2" y="4" width="20" height="16" rx="2"/>
               <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
             </svg>
-            <input id="email" type="email" maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go" placeholder="you@example.com" aria-describedby="msg err-email" />
+            <input id="email" type="email" maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go" placeholder="you@example.com" aria-describedby="err-email" />
           </div>
           <div class="field-error" id="err-email" role="alert"></div>
         </div>
@@ -1185,13 +1403,18 @@
               <rect x="3" y="11" width="18" height="11" rx="2"/>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <input id="password" class="has-toggle" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="Минимум 8 символов" aria-describedby="msg err-password" />
+            <input id="password" class="has-toggle" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="Минимум 8 символов" aria-describedby="err-password" />
             <span class="capslock" id="capslock" aria-hidden="true">Caps</span>
             <span class="sr-only" id="capslockSr" role="status" aria-live="polite"></span>
             <button type="button" class="toggle-pass" id="togglePass" aria-label="Показать пароль" aria-pressed="false" aria-controls="password">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                 <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
               </svg>
             </button>
           </div>
@@ -1215,7 +1438,7 @@
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
               </svg>
             </button>
-            <input id="captchaInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Ответ" aria-describedby="msg err-captcha" />
+            <input id="captchaInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Ответ" aria-describedby="err-captcha" />
           </div>
           <div class="field-error" id="err-captcha" role="alert"></div>
         </div>
@@ -1259,7 +1482,7 @@
         </div>
         <div class="field">
           <label for="twofaCode">Код (6 цифр)</label>
-          <input id="twofaCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" spellcheck="false" placeholder="000000" />
+          <input id="twofaCode" type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code" spellcheck="false" placeholder="000000" />
         </div>
         <button type="button" class="submit" id="twofaSubmit">Подтвердить</button>
         <button type="button" class="twofa-resend" id="twofaResend">Отправить код повторно</button>
@@ -1299,6 +1522,7 @@
       submitting: false,
       ctrl: null,
       twofaCtrl: null,
+      captchaCtrl: null,
       pendingEmail: '',
       pendingPassword: '',
       resendTimer: null,
@@ -1356,9 +1580,6 @@
       captcha: document.getElementById('err-captcha')
     };
 
-    const eyeOpen = togglePass.querySelector('svg').outerHTML;
-    const eyeClosed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const canHover = window.matchMedia('(hover: hover)').matches;
     const hasGyro = 'DeviceOrientationEvent' in window;
@@ -1377,17 +1598,24 @@
     function onCardInEnd(e) {
       if (e.animationName === 'cardIn') {
         clearTimeout(state.saveCardInFallback);
+        state.saveCardInFallback = null;
         card.style.animation = '';
         card.classList.add('card-animated-done');
         card.removeEventListener('animationend', onCardInEnd);
       }
     }
-    state.saveCardInFallback = setTimeout(() => {
+    if (reduceMotion) {
       card.style.animation = '';
       card.classList.add('card-animated-done');
-      card.removeEventListener('animationend', onCardInEnd);
-    }, 700);
-    card.addEventListener('animationend', onCardInEnd);
+    } else {
+      state.saveCardInFallback = setTimeout(() => {
+        card.style.animation = '';
+        card.classList.add('card-animated-done');
+        card.removeEventListener('animationend', onCardInEnd);
+        state.saveCardInFallback = null;
+      }, 700);
+      card.addEventListener('animationend', onCardInEnd);
+    }
 
     // === ResizeObserver для --card-h (сканлайн) + отключение при pagehide ===
     function updateCardHeight() {
@@ -1460,7 +1688,7 @@
       });
     }
 
-    // === Тач-устройства: касание + гироскоп (без cardFloat — tilt сам управляет transform) ===
+    // === Тач-устройства: касание + гироскоп ===
     if (!reduceMotion && !canHover) {
       let touchRect = null;
       let gyroEnabled = false;
@@ -1615,7 +1843,7 @@
       } catch (_) {}
     }
 
-    // === Caps Lock индикатор (только при изменении состояния) ===
+    // === Caps Lock индикатор ===
     function updateCaps(e) {
       if (!e.getModifierState) return;
       const on = e.getModifierState('CapsLock');
@@ -1635,12 +1863,11 @@
     passwordInput.addEventListener('input', updateCaps);
     passwordInput.addEventListener('blur', resetCaps);
 
-    // === Скрытие пароля при blur / уходе со вкладки ===
+    // === Скрытие пароля ===
     function resetPasswordView() {
       passwordInput.type = 'password';
       togglePass.setAttribute('aria-pressed', 'false');
       togglePass.setAttribute('aria-label', 'Показать пароль');
-      togglePass.innerHTML = eyeOpen;
       resetCaps();
     }
     passwordInput.addEventListener('blur', () => {
@@ -1709,8 +1936,16 @@
       if (state.captchaLoading) return;
       state.captchaLoading = true;
       captchaQ.disabled = true;
+      if (state.captchaCtrl) {
+        try { state.captchaCtrl.abort(); } catch (_) {}
+      }
+      state.captchaCtrl = new AbortController();
+      const timer = setTimeout(() => state.captchaCtrl && state.captchaCtrl.abort(), 8000);
       try {
-        const r = await fetch('/api/captcha', { credentials: 'include' });
+        const r = await fetch('/api/captcha', {
+          credentials: 'include',
+          signal: state.captchaCtrl.signal
+        });
         if (!r.ok) throw new Error('captcha_http_' + r.status);
         const data = await r.json();
         if (!data || !data.id || !data.question) throw new Error('captcha_bad');
@@ -1723,10 +1958,16 @@
         captchaQ.classList.remove('flash');
         void captchaQ.offsetWidth;
         captchaQ.classList.add('flash');
-      } catch (_) {
-        generateLocalCaptcha();
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          // отмена
+        } else {
+          generateLocalCaptcha();
+        }
       } finally {
+        clearTimeout(timer);
         state.captchaLoading = false;
+        state.captchaCtrl = null;
         captchaQ.disabled = false;
       }
     }
@@ -1752,7 +1993,6 @@
       passwordInput.type = shown ? 'password' : 'text';
       togglePass.setAttribute('aria-pressed', String(!shown));
       togglePass.setAttribute('aria-label', shown ? 'Показать пароль' : 'Скрыть пароль');
-      togglePass.innerHTML = shown ? eyeOpen : eyeClosed;
       passwordInput.focus();
     });
 
@@ -2000,6 +2240,7 @@
       twofaSubmit.disabled = false;
       twofaSubmit.textContent = 'Подтвердить';
       btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
+      form.removeAttribute('aria-busy');
       setMsg('');
       updateSubmitState();
     }
@@ -2110,6 +2351,10 @@
       if (state.twofaCtrl) {
         try { state.twofaCtrl.abort(); } catch (_) {}
         state.twofaCtrl = null;
+      }
+      if (state.captchaCtrl) {
+        try { state.captchaCtrl.abort(); } catch (_) {}
+        state.captchaCtrl = null;
       }
     }
     window.addEventListener('beforeunload', abortPending);
