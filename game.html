@@ -694,7 +694,6 @@
       }
     })();
 
-    // P1: WebSocket URL — используем текущий хост, но позволяем переопределить
     const SERVER_URL = window.KV7_WS_URL ||
       ((window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host);
 
@@ -1330,7 +1329,6 @@
     function rollSectorLoot(group) {
       const equipChance = player.talents.keenEye ? 0.28 : 0.2;
       if (Math.random() < equipChance) {
-        // rare-предметы уже включены в EQUIP_DROPS — дубль убран
         const eqPool = EQUIP_DROPS;
         return { ...eqPool[Math.floor(Math.random() * eqPool.length)] };
       }
@@ -1464,9 +1462,9 @@
       updatePanelStatusBar(pct);
       const logSecEl = document.getElementById('travel-log-sec');
       if (logSecEl) logSecEl.textContent = leftSec;
-      const navSecEl = document.getElementById('nav-move-sec');
-      if (navSecEl) navSecEl.textContent = leftSec;
-      else if (statusEl) statusEl.innerHTML = `Переход → <b>[${pm.toX}, ${pm.toY}] (<span id="nav-move-sec">${leftSec}</span> с)</b>`;
+      if (statusEl) {
+        statusEl.innerHTML = `Переход → <b>[${pm.toX}, ${pm.toY}] (<span id="nav-move-sec">${leftSec}</span> с)</b>`;
+      }
       if (leftMs <= 0) {
         completePendingMove();
         return;
@@ -1475,13 +1473,14 @@
 
     function startMoveTimer() {
       clearMoveTimer();
-      if (!getActiveMove()) return;
+      const pm = getActiveMove();
+      if (!pm) return;
+      if (Date.now() >= pm.endsAt) { completePendingMove(); return; }
       updateMoveProgressUI();
       if (!getActiveMove()) return;
       moveTimerId = setInterval(updateMoveProgressUI, MOVE_TICK_MS);
     }
 
-    // P0: убрана гонка — не телепортируем, если endsAt ещё не наступил
     function completePendingMove() {
       const pm = getActiveMove();
       if (!pm) { clearMoveTimer(); return; }
@@ -1526,15 +1525,17 @@
       if (btnSecEl) btnSecEl.textContent = leftSec;
       const navSearchSecEl = document.getElementById('nav-search-sec');
       if (navSearchSecEl) navSearchSecEl.textContent = leftSec;
-      const navMoveSecEl = document.getElementById('nav-search-top-sec');
-      if (navMoveSecEl) navMoveSecEl.textContent = leftSec;
-      else if (statusEl && !getActiveMove()) statusEl.innerHTML = `Осмотр [${x}, ${y}] (<b><span id="nav-search-top-sec">${leftSec}</span> с</b>)`;
+      if (statusEl && !getActiveMove()) {
+        statusEl.innerHTML = `Осмотр [${x}, ${y}] (<b><span id="nav-search-top-sec">${leftSec}</span> с</b>)`;
+      }
       if (leftMs <= 0) completePendingSearch();
     }
 
     function startSearchTimer() {
       clearSearchTimer();
-      if (!getActiveSearch()) return;
+      const ps = getActiveSearch();
+      if (!ps) return;
+      if (Date.now() >= ps.endsAt) { completePendingSearch(); return; }
       updateSearchProgressUI();
       if (!getActiveSearch()) return;
       searchTimerId = setInterval(updateSearchProgressUI, MOVE_TICK_MS);
@@ -1555,7 +1556,6 @@
       runWithStableScroll(() => {
         const { targetCell, sector, leveledSearch } = performSectorLootGeneration(x, y);
         cell = targetCell;
-        // Улучшение: локальная генерация лута в оффлайне + lastSpawn
         if (!socketConnected && !targetCell.loot) {
           targetCell.loot = rollSectorLoot(sector.group);
           if (Math.random() < 0.35) {
@@ -1875,7 +1875,6 @@
         `Радар 5×5 • сектор ${MAP_SIZE}×${MAP_SIZE}` +
         (remoteCount > 0 ? ` • в секторе: ${remoteCount}` : '');
       document.getElementById('radar-coords').textContent = `[${x}, ${y}]`;
-      // P0: не рекурсировать через completePendingMove
       if (isMoving) {
         const left = pm.endsAt - Date.now();
         if (left <= 0) { completePendingMove(); return; }
@@ -1988,7 +1987,6 @@
     function handleServerMessage(msg) {
       switch (msg.type) {
         case 'auth-ok': {
-          // P0: запомнить myServerId, если сервер шлёт id здесь
           if (msg.id) myServerId = msg.id;
           console.log('[ws] authenticated as', msg.id);
           break;
@@ -2021,7 +2019,6 @@
             cell = getCellRecord(x, y);
           }
           render();
-          // render() уже вызывает renderRemotePlayers()
           break;
         }
         case 'player-joined': {
@@ -2049,6 +2046,21 @@
           if (msg.id === myServerId) {
             const now = Date.now();
             const endsAt = Number(msg.endsAt) || now;
+            if (!player.pendingMove && player.x === msg.x && player.y === msg.y && endsAt <= now) {
+              break;
+            }
+            if (endsAt <= now) {
+              player.x = msg.x; player.y = msg.y;
+              x = player.x; y = player.y;
+              player.pendingMove = null;
+              cell = getCellRecord(x, y);
+              const sector = getSectorInfo(x, y);
+              currentLogMsg = `Прибыл в ${sector.name} [${x}, ${y}].`;
+              persistOnly();
+              try { history.replaceState(null, '', buildPageUrl(x, y)); } catch (_) {}
+              render();
+              break;
+            }
             const startedAt = Math.max(now - 1000, Math.min(now, endsAt - 1000));
             runWithStableScroll(() => {
               player.x = msg.x;
@@ -2081,13 +2093,16 @@
         }
         case 'player-move-complete': {
           if (msg.id === myServerId) {
-            // Улучшение: если сервер прислал x/y — применить до completePendingMove
             if (msg.x != null && msg.y != null) {
               player.x = msg.x; player.y = msg.y;
               x = player.x; y = player.y;
               cell = getCellRecord(x, y);
             }
-            completePendingMove();
+            if (player.pendingMove) {
+              completePendingMove();
+            } else {
+              render();
+            }
           }
           break;
         }
@@ -2131,7 +2146,6 @@
         }
         case 'loot-taken': {
           const item = msg.item;
-          // P0: валидация типа item
           if (item && typeof item === 'object' && player.bag.length < BAG_CAPACITY) {
             player.bag.push({ ...item });
             currentLogMsg = `Положил в рюкзак: ${item.name}.`;
@@ -2197,7 +2211,6 @@
 
     connectToServer();
 
-    // P0: не затирать активные pendingMove/pendingSearch при синхронизации
     function syncFromStorage(payload) {
       const freshCtx = KV7.loadPlayer();
       const freshPlayer = freshCtx.player;
@@ -2244,7 +2257,6 @@
       if (!text) return;
       runWithStableScroll(() => {
         input.value = '';
-        // P0: не терять сообщение при отвале сокета
         const sent = socketConnected && sendToServer({ type: 'radio', from: player.username, text });
         if (!sent) {
           pushRadio(player.username, text);
@@ -2286,7 +2298,6 @@
       }
     });
 
-    // P0: переподключение сокета при возврате из bfcache
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) {
         clearFlashMessage();
