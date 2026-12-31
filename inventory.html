@@ -6,57 +6,29 @@
   <title>КВАДРАТ-7 — Инвентарь</title>
   <style>
     :root {
-      --bg: #080808;
-      --card: rgba(22, 22, 20, 0.86);
-      --panel: rgba(14, 14, 12, 0.9);
-      --border: #3a3a35;
-      --text: #e6e6e0;
-      --muted: #b5b5ad;
-      --gold: #d9b86c;
-      --gold-btn: #dcb865;
-      --gold-btn-hover: #e8c675;
-      --dark-btn: rgba(45, 45, 41, 0.9);
-      --dark-btn-hover: rgba(58, 58, 53, 0.96);
-      --danger-bg: rgba(74, 26, 26, 0.88);
-      --danger-border: #8b3a3a;
-      --danger-text: #f3a6a2;
-      --loot-bg: rgba(31, 56, 36, 0.88);
-      --loot-border: #477850;
-      --loot-text: #9be0a4;
+      --bg: #080808; --card: rgba(22, 22, 20, 0.86); --panel: rgba(14, 14, 12, 0.9);
+      --border: #3a3a35; --text: #e6e6e0; --muted: #b5b5ad;
+      --gold: #d9b86c; --gold-btn: #dcb865; --gold-btn-hover: #e8c675;
+      --dark-btn: rgba(45, 45, 41, 0.9); --dark-btn-hover: rgba(58, 58, 53, 0.96);
+      --danger-bg: rgba(74, 26, 26, 0.88); --danger-border: #8b3a3a; --danger-text: #f3a6a2;
+      --loot-bg: rgba(31, 56, 36, 0.88); --loot-border: #477850; --loot-text: #9be0a4;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      position: relative;
-      background-color: var(--bg);
-      color: var(--text);
+      position: relative; background-color: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      font-size: 14px;
-      line-height: 1.45;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 12px 10px 28px;
-      overflow-x: hidden;
+      font-size: 14px; line-height: 1.45; min-height: 100vh;
+      display: flex; justify-content: center; padding: 12px 10px 28px; overflow-x: hidden;
     }
-
     .bg-scene {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
         radial-gradient(circle at 18% 12%, rgba(217, 184, 108, 0.14) 0%, transparent 42%),
         radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.16) 0%, transparent 46%),
         radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%);
     }
-
     .bg-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background-image:
         linear-gradient(rgba(217, 184, 108, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(217, 184, 108, 0.045) 1px, transparent 1px);
@@ -64,12 +36,8 @@
       mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
       -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
     }
-
     .bg-dust {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background-image:
         radial-gradient(1.5px 1.5px at 15% 25%, rgba(217, 184, 108, 0.45), transparent),
         radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
@@ -79,176 +47,71 @@
         radial-gradient(1.5px 1.5px at 60% 40%, rgba(217, 184, 108, 0.28), transparent);
       animation: driftDust 18s linear infinite alternate;
     }
-
     @keyframes driftDust {
       0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
       100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
     }
-
-    .wrap {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      max-width: 440px;
-    }
-
+    .wrap { position: relative; z-index: 3; width: 100%; max-width: 440px; }
     .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-size: 13px;
     }
-
     .top-bar a {
-      color: var(--gold);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      cursor: pointer;
+      color: var(--gold); text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
     }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
     .tab {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 38px;
-      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      height: 38px; border-radius: 6px;
       border: 1px solid rgba(217, 184, 108, 0.28);
       background: var(--card);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: var(--text); font-size: 13px; font-weight: 600;
+      text-decoration: none; cursor: pointer;
     }
-
     .tab:hover { background: var(--dark-btn-hover); }
-
-    .tab.active {
-      background: var(--gold-btn);
-      border-color: #edd087;
-      color: #141410;
-      cursor: default;
-    }
-
+    .tab.active { background: var(--gold-btn); border-color: #edd087; color: #141410; cursor: default; }
     fieldset.box {
       background: var(--card);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(217, 184, 108, 0.22);
-      border-radius: 6px;
-      padding: 12px 14px 14px;
-      margin-bottom: 12px;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(217, 184, 108, 0.22); border-radius: 6px;
+      padding: 12px 14px 14px; margin-bottom: 12px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
-
-    fieldset.box legend {
-      color: var(--gold);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 0 6px;
-    }
-
-    .meta {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
+    fieldset.box legend { color: var(--gold); font-size: 14px; font-weight: 600; padding: 0 6px; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .stat {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 7px 6px;
-      text-align: center;
-      font-size: 13px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
+      padding: 7px 6px; text-align: center; font-size: 13px;
     }
-
     .stat b { color: var(--gold); }
-
     .log {
-      font-size: 13px;
-      color: var(--text);
-      background: var(--panel);
-      border-left: 3px solid var(--gold);
-      padding: 8px 10px;
-      border-radius: 4px;
+      font-size: 13px; color: var(--text); background: var(--panel);
+      border-left: 3px solid var(--gold); padding: 8px 10px; border-radius: 4px;
       margin-bottom: 10px;
     }
-
     .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--dark-btn);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; min-height: 40px; padding: 8px 12px;
+      border-radius: 5px; border: 1px solid var(--border);
+      background: var(--dark-btn); color: var(--text);
+      font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer;
       margin-top: 8px;
     }
-
     .btn:hover { background: var(--dark-btn-hover); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-gold {
-      background: var(--gold-btn);
-      border-color: #edd087;
-      color: #141410;
-    }
+    .btn-gold { background: var(--gold-btn); border-color: #edd087; color: #141410; }
     .btn-gold:hover { background: var(--gold-btn-hover); }
-
-    .btn-loot {
-      background: var(--loot-bg);
-      border-color: var(--loot-border);
-      color: var(--loot-text);
-    }
-
-    .btn-sm {
-      width: auto;
-      min-height: 32px;
-      padding: 5px 9px;
-      margin-top: 0;
-      font-size: 12px;
-    }
-
+    .btn-loot { background: var(--loot-bg); border-color: var(--loot-border); color: var(--loot-text); }
+    .btn-sm { width: auto; min-height: 32px; padding: 5px 9px; margin-top: 0; font-size: 12px; }
     .bag-list { display: flex; flex-direction: column; gap: 6px; }
-
     .bag-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 8px 10px;
-      font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 5px;
+      padding: 8px 10px; font-size: 13px;
     }
-
     .bag-actions { display: flex; gap: 5px; flex-shrink: 0; }
-
     .muted { font-size: 12px; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
@@ -259,7 +122,7 @@
 
   <div class="wrap">
     <div class="top-bar">
-      <a href="index.html">← Профиль / Вход</a>
+      <a href="player.html">← Профиль</a>
       <span class="muted" id="faction-badge" style="margin-top:0;"></span>
     </div>
 
@@ -276,6 +139,11 @@
         <div class="stat">Урон: <b id="ui-atk">15</b></div>
         <div class="stat">Осколки: <b id="ui-money">0</b> ◈</div>
       </div>
+    </fieldset>
+
+    <fieldset class="box">
+      <legend>Надетое снаряжение</legend>
+      <div class="bag-list" id="equipment-list"></div>
     </fieldset>
 
     <fieldset class="box">
@@ -304,8 +172,7 @@
     const restoredMove = player.hp > 0 ? KV7.getValidPendingMove(player, x, y) : null;
     if (restoredMove && Date.now() >= restoredMove.endsAt) {
       const res = KV7.finalizeMoveIfDue(player, Date.now());
-      x = player.x;
-      y = player.y;
+      x = player.x; y = player.y;
       if (res.leveledOrient) {
         currentLogMsg = `Переход завершён: вы на клетке [${x}, ${y}]. Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!`;
       } else {
@@ -319,6 +186,7 @@
 
     function persistAll() {
       KV7.savePlayer(ctx, { cells });
+      KV7.apiSavePlayerDebounced(player);
       KV7.broadcastStateChange('inventory');
     }
 
@@ -328,10 +196,7 @@
     }
 
     function clearMoveTimer() {
-      if (moveTimerId !== null) {
-        clearInterval(moveTimerId);
-        moveTimerId = null;
-      }
+      if (moveTimerId !== null) { clearInterval(moveTimerId); moveTimerId = null; }
     }
 
     function startMoveWatcher() {
@@ -340,16 +205,12 @@
       if (!pm) return;
       moveTimerId = setInterval(() => {
         const cur = getActiveMove();
-        if (!cur) {
-          clearMoveTimer();
-          return;
-        }
+        if (!cur) { clearMoveTimer(); return; }
         if (Date.now() >= cur.endsAt) {
           clearMoveTimer();
           KV7.runWithStableScroll(() => {
             const res = KV7.finalizeMoveIfDue(player, Date.now());
-            x = player.x;
-            y = player.y;
+            x = player.x; y = player.y;
             if (res.moved) {
               currentLogMsg = `Переход завершён: вы на клетке [${x}, ${y}].` +
                 (res.leveledOrient ? ` Ориентирование повышено до ур. ${player.skills.orient} (+1 очко таланта)!` : '');
@@ -397,21 +258,29 @@
       } else {
         player.bag.splice(idx, 1);
       }
-
       player.equipment[slotKey] = { ...item };
       applyEquipEffect(item, +1);
-
       applyAction(`Надел «${item.name}» (${item.desc || ''}).`, anchor);
+    }
+
+    function unequipSafe(slot, anchor) {
+      const item = player.equipment && player.equipment[slot];
+      if (!item) return;
+      if (player.bag.length >= CONST.BAG_CAPACITY) {
+        applyAction('Рюкзак полон — некуда снять предмет.', anchor);
+        return;
+      }
+      player.equipment[slot] = null;
+      applyEquipEffect(item, -1);
+      player.bag.push({ ...item });
+      applyAction(`Снял «${item.name}».`, anchor);
     }
 
     function useBagItem(idx, anchor) {
       const item = player.bag[idx];
       if (!item || player.hp <= 0) return;
 
-      if (item.type === 'equip') {
-        equipBagItemSafe(idx, anchor);
-        return;
-      }
+      if (item.type === 'equip') { equipBagItemSafe(idx, anchor); return; }
 
       if (item.type === 'heal') {
         if (player.hp >= player.maxHp) {
@@ -434,13 +303,9 @@
     }
 
     function dropBagItem(idx, anchor) {
-      if (getActiveMove()) {
-        applyAction('Дождитесь окончания перехода на клетку.', anchor);
-        return;
-      }
+      if (getActiveMove()) { applyAction('Дождитесь окончания перехода на клетку.', anchor); return; }
       const item = player.bag[idx];
       if (!item) return;
-
       const key = `${x},${y}`;
       if (!cells[key] || typeof cells[key] !== 'object') {
         cells[key] = { lastSpawn: 0, monster: null, loot: null };
@@ -454,6 +319,37 @@
       applyAction(`Выбросил ${item.name} на клетку [${x}, ${y}].`, anchor);
     }
 
+    function renderEquipment() {
+      const listEl = document.getElementById('equipment-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      const slotNames = { weapon: 'Оружие', armor: 'Броня', device: 'Прибор' };
+      const slots = ['weapon', 'armor', 'device'];
+      const items = slots.filter((s) => player.equipment && player.equipment[s]);
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'muted';
+        empty.textContent = 'Ничего не надето.';
+        listEl.appendChild(empty);
+        return;
+      }
+      items.forEach((slot) => {
+        const it = player.equipment[slot];
+        const row = document.createElement('div');
+        row.className = 'bag-item';
+        const info = document.createElement('div');
+        info.innerHTML = `<b>${nameSafe(it.name)}</b><div class="muted" style="margin-top:2px;">${slotNames[slot]} — ${nameSafe(it.desc || '')}</div>`;
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-sm';
+        btn.textContent = 'Снять';
+        btn.disabled = player.hp <= 0;
+        btn.onclick = () => unequipSafe(slot, row.closest('fieldset.box'));
+        row.appendChild(info);
+        row.appendChild(btn);
+        listEl.appendChild(row);
+      });
+    }
+
     function render() {
       const isMoving = Boolean(getActiveMove());
       const bag = player.bag;
@@ -464,26 +360,24 @@
       document.getElementById('tab-sector').href = sectorUrl;
       document.getElementById('btn-back-sector').href = sectorUrl;
       document.getElementById('tab-inventory').textContent = `Рюкзак (${bag.length}/${CONST.BAG_CAPACITY})`;
-
       document.getElementById('player-legend').textContent = `Рейдер: ${player.username}`;
       document.getElementById('faction-badge').textContent = `Фракция: ${player.faction}`;
       document.getElementById('loc-info').textContent =
         `Клетка [${x}, ${y}] • штраф веса: +${bagPenaltySec} с${isMoving ? ' • в пути' : ''}${storageNote}`;
-
       document.getElementById('ui-hp').textContent = player.hp;
       document.getElementById('ui-maxhp').textContent = player.maxHp;
       document.getElementById('ui-atk').textContent = player.atk;
       document.getElementById('ui-money').textContent = player.money;
-
       document.getElementById('bag-legend').textContent = `Содержимое рюкзака (${bag.length}/${CONST.BAG_CAPACITY})`;
       document.getElementById('inv-log').textContent =
         player.hp <= 0
           ? 'Сигнал прерван — вернитесь в сектор для возрождения на периметре.'
           : currentLogMsg;
 
+      renderEquipment();
+
       const listEl = document.getElementById('bag-list');
       listEl.innerHTML = '';
-
       if (!bag.length) {
         const empty = document.createElement('div');
         empty.className = 'muted';
@@ -491,14 +385,11 @@
         listEl.appendChild(empty);
         return;
       }
-
       bag.forEach((item, idx) => {
         const row = document.createElement('div');
         row.className = 'bag-item';
-
         const info = document.createElement('div');
         info.innerHTML = `<b>${nameSafe(item.name)}</b><div class="muted" style="margin-top:2px;">${nameSafe(item.desc || '')}</div>`;
-
         const actions = document.createElement('div');
         actions.className = 'bag-actions';
 
@@ -511,7 +402,7 @@
         const btnDrop = document.createElement('button');
         btnDrop.className = 'btn btn-sm';
         btnDrop.textContent = 'Выбросить';
-        btnDrop.disabled = isMoving;
+        btnDrop.disabled = isMoving || player.hp <= 0;
         btnDrop.onclick = () => dropBagItem(idx, row.closest('fieldset.box'));
 
         actions.appendChild(btnUse);
@@ -521,10 +412,6 @@
         listEl.appendChild(row);
       });
     }
-
-    /* ============================================================
-       СИНХРОНИЗАЦИЯ ВКЛАДОК
-       ============================================================ */
 
     function syncFromStorage() {
       const freshCtx = KV7.loadPlayer();
@@ -537,24 +424,17 @@
       Object.keys(cells).forEach((k) => { delete cells[k]; });
       Object.assign(cells, freshCells);
 
-      x = player.x;
-      y = player.y;
-
+      x = player.x; y = player.y;
       if (getActiveMove()) {
         if (moveTimerId === null) startMoveWatcher();
       } else {
         clearMoveTimer();
       }
-
       render();
     }
 
     KV7.onStateChange(() => {
-      try {
-        syncFromStorage();
-      } catch (e) {
-        console.error('[inventory] sync error:', e);
-      }
+      try { syncFromStorage(); } catch (e) { console.error('[inventory] sync error:', e); }
     });
 
     const profileLink = document.querySelector('.top-bar a');
@@ -564,11 +444,17 @@
       });
     }
 
+    window.addEventListener('pagehide', () => {
+      KV7.flushPendingSave();
+      persistAll();
+    });
+    window.addEventListener('visibilitychange', () => {
+      if (document.hidden) KV7.flushPendingSave();
+    });
+
     persistAll();
     render();
-    if (getActiveMove()) {
-      startMoveWatcher();
-    }
+    if (getActiveMove()) startMoveWatcher();
   </script>
 </body>
 </html>

@@ -8,8 +8,7 @@
 
   async function apiRegister(email, password, displayName) {
     const r = await fetch(`${API_BASE}/api/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, displayName }),
       credentials: 'include'
     });
@@ -20,8 +19,7 @@
 
   async function apiLogin(email, password) {
     const r = await fetch(`${API_BASE}/api/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
       credentials: 'include'
     });
@@ -31,23 +29,16 @@
   }
 
   async function apiLogout() {
-    try {
-      await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
-    } catch (_) {}
+    try { await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' }); } catch (_) {}
   }
 
-  // ⚠️ Различаем: 401/403 -> null (точно не залогинен),
-  //               5xx/сеть -> undefined (неизвестно, не редиректим)
   async function apiMe() {
     try {
       const r = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
       if (r.status === 401 || r.status === 403) return null;
       if (!r.ok) throw new Error(`api_me_${r.status}`);
       return await r.json();
-    } catch (e) {
-      console.warn('[KV7] apiMe error:', e && e.message);
-      return undefined;
-    }
+    } catch (e) { console.warn('[KV7] apiMe error:', e && e.message); return undefined; }
   }
 
   async function apiGetPlayer() {
@@ -57,41 +48,37 @@
       if (!r.ok) throw new Error(`api_player_${r.status}`);
       const data = await r.json();
       return data.player || null;
-    } catch (e) {
-      console.warn('[KV7] apiGetPlayer error:', e && e.message);
-      return undefined;
-    }
+    } catch (e) { console.warn('[KV7] apiGetPlayer error:', e && e.message); return undefined; }
   }
 
   let _savePlayerTimer = null;
   let _pendingSave = null;
 
   function apiSavePlayerDebounced(player) {
+    if (player && typeof player === 'object') player.savedAt = Date.now();
     _pendingSave = player;
     if (_savePlayerTimer) clearTimeout(_savePlayerTimer);
     _savePlayerTimer = setTimeout(async () => {
       _pendingSave = null;
       try {
         const r = await fetch(`${API_BASE}/api/player`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player }),
-          credentials: 'include'
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ player }), credentials: 'include'
         });
-        if (!r.ok) console.warn('[KV7] save failed:', r.status);
-      } catch (e) {
-        console.warn('[KV7] save error:', e && e.message);
-      }
+        if (!r.ok) {
+          const data = await r.json().catch(() => ({}));
+          console.warn('[KV7] save failed:', r.status, data.error || '');
+        }
+      } catch (e) { console.warn('[KV7] save error:', e && e.message); }
     }, 1500);
   }
 
-  // ⚠️ Синхронный flush при уходе со страницы (pagehide / visibilitychange)
   function flushPendingSave() {
     if (!_pendingSave) return;
     const player = _pendingSave;
     _pendingSave = null;
     if (_savePlayerTimer) { clearTimeout(_savePlayerTimer); _savePlayerTimer = null; }
-
+    if (player && typeof player === 'object') player.savedAt = Date.now();
     const body = JSON.stringify({ player });
     if (navigator.sendBeacon) {
       try {
@@ -102,29 +89,20 @@
     }
     try {
       fetch(`${API_BASE}/api/player`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body,
-        credentials: 'include',
-        keepalive: true
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body, credentials: 'include', keepalive: true
       });
     } catch (_) {}
   }
 
   async function apiGameTicket() {
     try {
-      const r = await fetch(`${API_BASE}/api/game-ticket`, {
-        method: 'POST',
-        credentials: 'include'
-      });
+      const r = await fetch(`${API_BASE}/api/game-ticket`, { method: 'POST', credentials: 'include' });
       if (r.status === 401 || r.status === 403) return null;
       if (!r.ok) throw new Error(`api_ticket_${r.status}`);
       const data = await r.json();
       return data.ticket || null;
-    } catch (e) {
-      console.warn('[KV7] apiGameTicket error:', e && e.message);
-      return null;
-    }
+    } catch (e) { console.warn('[KV7] apiGameTicket error:', e && e.message); return null; }
   }
 
   const KEYS = {
@@ -136,23 +114,20 @@
     FLASH: 'kvadrat7_flash_v1',
     FLASH_SEEN: 'kvadrat7_flash_seen_v1',
     SCROLL: 'kvadrat7_scroll_v1',
-    SECTOR_PAGE: 'kvadrat7_sector_page_v1'
+    SECTOR_PAGE: 'kvadrat7_sector_page_v1',
+    SETTINGS: 'kvadrat7_settings_v1'
   };
 
   const CONST = {
-    MAP_SIZE: 100,
-    RADAR_RADIUS: 2,
-    BAG_CAPACITY: 12,
-    BAG_ITEM_PENALTY_MS: 150,
-    SPAWN_INTERVAL_MS: 30000,
-    MOVE_TICK_MS: 80,
-    REGION_STEP: 6,
-    MAX_SKILL_LEVEL: 10,
-    MAX_TERRAIN_MS: 3600,
-    MAX_MOVE_DURATION_MS: 3600 + 12 * 150,
+    MAP_SIZE: 100, RADAR_RADIUS: 2, BAG_CAPACITY: 12,
+    BAG_ITEM_PENALTY_MS: 150, SPAWN_INTERVAL_MS: 30000,
+    MOVE_TICK_MS: 80, REGION_STEP: 6, MAX_SKILL_LEVEL: 10,
+    MAX_TERRAIN_MS: 3600, MAX_MOVE_DURATION_MS: 3600 + 12 * 150,
     MAX_SEARCH_DURATION_MS: 5000,
     DEFAULT_CELL_MSG: 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.'
   };
+
+  const DEFAULT_SETTINGS = { sound: true, vibration: true, dust: true, showCoords: true, autoCenter: true };
 
   let storageAvailable = true;
   const primaryStorage = (() => {
@@ -169,31 +144,45 @@
     try { const raw = primaryStorage.getItem(key); if (!raw) return fallback; const parsed = JSON.parse(raw); return parsed ?? fallback; }
     catch (_) { storageAvailable = false; return fallback; }
   }
-
   function writeJson(key, value) {
     if (!primaryStorage) return;
     try { primaryStorage.setItem(key, JSON.stringify(value)); } catch (_) { storageAvailable = false; }
   }
-
   function readString(key) {
     if (!primaryStorage) return null;
     try { return primaryStorage.getItem(key); } catch (_) { storageAvailable = false; return null; }
   }
-
   function writeString(key, value) {
     if (!primaryStorage) return;
     try { primaryStorage.setItem(key, String(value)); } catch (_) { storageAvailable = false; }
   }
-
   function removeKey(key) {
     if (!primaryStorage) return;
     try { primaryStorage.removeItem(key); } catch (_) { storageAvailable = false; }
   }
 
+  function loadSettings() {
+    const raw = readJson(KEYS.SETTINGS, null);
+    if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS };
+    return {
+      sound: raw.sound !== false, vibration: raw.vibration !== false,
+      dust: raw.dust !== false, showCoords: raw.showCoords !== false,
+      autoCenter: raw.autoCenter !== false
+    };
+  }
+
+  function saveSettings(settings) {
+    const safe = {
+      sound: settings.sound !== false, vibration: settings.vibration !== false,
+      dust: settings.dust !== false, showCoords: settings.showCoords !== false,
+      autoCenter: settings.autoCenter !== false
+    };
+    writeJson(KEYS.SETTINGS, safe);
+    return safe;
+  }
+
   function escapeHtml(s) {
-    return String(s ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   const nameSafe = escapeHtml;
 
@@ -201,9 +190,12 @@
     return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
   }
 
+  const BASE_ATK = 15;
+  const BASE_MAX_HP = 100;
+
   function createDefaultPlayer(username, faction) {
     const f = faction || 'Свободные';
-    let maxHp = 100, atk = 15, money = 20;
+    let maxHp = BASE_MAX_HP, atk = BASE_ATK, money = 20;
     if (f === 'Контур') maxHp = 120;
     if (f === 'Искры') atk = 18;
     if (f === 'Тень') money = 100;
@@ -214,8 +206,26 @@
       skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
       talents: { pathfinder: false, scavenger: false, keenEye: false },
       talentPoints: 1, pendingMove: null, pendingSearch: null,
-      lastMsg: CONST.DEFAULT_CELL_MSG
+      lastMsg: CONST.DEFAULT_CELL_MSG, savedAt: 0
     };
+  }
+
+  function recalcStatsFromEquipment(p) {
+    let atk = BASE_ATK;
+    let maxHp = BASE_MAX_HP;
+    if (p.faction === 'Контур') maxHp += 20;
+    if (p.faction === 'Искры') atk += 3;
+    const eq = p.equipment || {};
+    for (const slot of ['weapon', 'armor', 'device']) {
+      const it = eq[slot];
+      if (!it || typeof it !== 'object') continue;
+      if (slot === 'weapon') atk += Number(it.val) || 0;
+      if (slot === 'armor') maxHp += Number(it.val) || 0;
+    }
+    p.atk = Math.max(1, atk);
+    p.maxHp = Math.max(20, maxHp);
+    if (!Number.isFinite(Number(p.hp))) p.hp = p.maxHp;
+    p.hp = Math.min(Math.max(0, Number(p.hp)), p.maxHp);
   }
 
   function normalizePlayer(player, username) {
@@ -223,9 +233,9 @@
     p.username = p.username || username || 'Гость';
     p.faction = p.faction || 'Свободные';
     p.bag = Array.isArray(p.bag) ? p.bag.slice(0, CONST.BAG_CAPACITY) : [];
-    p.maxHp = Number(p.maxHp) || 100;
+    p.maxHp = Number(p.maxHp) || BASE_MAX_HP;
     p.hp = Number.isFinite(Number(p.hp)) ? Number(p.hp) : p.maxHp;
-    p.atk = Number(p.atk) || 15;
+    p.atk = Number(p.atk) || BASE_ATK;
     p.money = Number(p.money) || 0;
     p.x = Math.max(0, Math.min(CONST.MAP_SIZE - 1, Number.isFinite(Number(p.x)) ? Number(p.x) : 0));
     p.y = Math.max(0, Math.min(CONST.MAP_SIZE - 1, Number.isFinite(Number(p.y)) ? Number(p.y) : 0));
@@ -233,12 +243,9 @@
     if (!('weapon' in p.equipment)) p.equipment.weapon = null;
     if (!('armor' in p.equipment)) p.equipment.armor = null;
     if (!('device' in p.equipment)) p.equipment.device = null;
-    // ⚠️ equipment[slot] должен быть объектом или null
     for (const slot of ['weapon', 'armor', 'device']) {
       const v = p.equipment[slot];
-      if (v !== null && (typeof v !== 'object' || Array.isArray(v))) {
-        p.equipment[slot] = null;
-      }
+      if (v !== null && (typeof v !== 'object' || Array.isArray(v))) p.equipment[slot] = null;
     }
     if (!p.skills || typeof p.skills !== 'object') p.skills = {};
     p.skills.search = Math.max(1, Math.min(CONST.MAX_SKILL_LEVEL, Number(p.skills.search) || 1));
@@ -251,6 +258,8 @@
     p.talents.keenEye = Boolean(p.talents.keenEye);
     p.talentPoints = Number.isFinite(Number(p.talentPoints)) ? Math.max(0, Number(p.talentPoints)) : 1;
     p.lastMsg = CONST.DEFAULT_CELL_MSG;
+    p.savedAt = Number(p.savedAt) || 0;
+    recalcStatsFromEquipment(p);
     return p;
   }
 
@@ -262,8 +271,9 @@
       users[currentUsername] && typeof users[currentUsername] === 'object'
     );
     const isGuestFallback = !hasRegisteredUser;
-    let raw = hasRegisteredUser ? users[currentUsername] : readJson(KEYS.GUEST, null);
-    const player = normalizePlayer(raw, currentUsername);
+    const raw = hasRegisteredUser ? users[currentUsername] : readJson(KEYS.GUEST, null);
+    const cloned = (raw && typeof raw === 'object') ? JSON.parse(JSON.stringify(raw)) : raw;
+    const player = normalizePlayer(cloned, currentUsername);
     if (isGuestFallback) {
       player.username = currentUsername || player.username || 'Гость';
       player.faction = player.faction || 'Свободные';
@@ -274,6 +284,7 @@
   function savePlayer(ctx, extra) {
     const { player, users, currentUsername, isGuestFallback } = ctx;
     player.lastMsg = CONST.DEFAULT_CELL_MSG;
+    player.savedAt = Date.now();
     if (!isGuestFallback && currentUsername) {
       users[currentUsername] = player;
       writeJson(KEYS.USERS, users);
@@ -289,7 +300,8 @@
       player.skills.searchXp += amount;
       const req = player.skills.search * 3;
       if (player.skills.searchXp >= req) {
-        player.skills.searchXp -= req; player.skills.search += 1; player.talentPoints += 1; return true;
+        player.skills.searchXp -= req; player.skills.search += 1;
+        player.talentPoints += 1; return true;
       }
       return false;
     }
@@ -298,7 +310,8 @@
       player.skills.orientXp += amount;
       const req = player.skills.orient * 5;
       if (player.skills.orientXp >= req) {
-        player.skills.orientXp -= req; player.skills.orient += 1; player.talentPoints += 1; return true;
+        player.skills.orientXp -= req; player.skills.orient += 1;
+        player.talentPoints += 1; return true;
       }
       return false;
     }
@@ -362,7 +375,6 @@
   function saveScrollPosition() {
     try { sessionStorage.setItem(KEYS.SCROLL, String(Math.round(window.scrollY || 0))); } catch (_) {}
   }
-
   function restoreScrollPosition() {
     try {
       const raw = sessionStorage.getItem(KEYS.SCROLL);
@@ -409,7 +421,6 @@
     if (!text) return;
     try { sessionStorage.setItem(KEYS.FLASH, JSON.stringify({ id: makeFlashId(), text })); } catch (_) {}
   }
-
   function consumeFlashMessage() {
     try {
       const raw = sessionStorage.getItem(KEYS.FLASH);
@@ -423,12 +434,8 @@
       return String(data.text);
     } catch (_) { return ''; }
   }
-
   function clearFlashMessage() {
-    try {
-      sessionStorage.removeItem(KEYS.FLASH);
-      sessionStorage.removeItem(KEYS.FLASH_SEEN);
-    } catch (_) {}
+    try { sessionStorage.removeItem(KEYS.FLASH); sessionStorage.removeItem(KEYS.FLASH_SEEN); } catch (_) {}
   }
 
   const TAB_ID = `tab_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -439,11 +446,15 @@
 
   function computeStateSignature() {
     try {
-      const users = primaryStorage ? (primaryStorage.getItem(KEYS.USERS) || '') : '';
-      const guest = primaryStorage ? (primaryStorage.getItem(KEYS.GUEST) || '') : '';
-      const cells = primaryStorage ? (primaryStorage.getItem(KEYS.CELLS) || '') : '';
-      const radio = primaryStorage ? (primaryStorage.getItem(KEYS.RADIO) || '') : '';
-      return `${users.length}:${users.slice(-80)}|${guest.length}:${guest.slice(-80)}|${cells.length}:${cells.slice(-80)}|${radio.length}:${radio.slice(-80)}`;
+      if (!primaryStorage) return '';
+      const keys = [KEYS.USERS, KEYS.GUEST, KEYS.CELLS, KEYS.RADIO, KEYS.SETTINGS];
+      let h = 2166136261;
+      for (const k of keys) {
+        const s = primaryStorage.getItem(k) || '';
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        h ^= 0x1f; h = Math.imul(h, 16777619);
+      }
+      return String(h >>> 0);
     } catch (_) { return ''; }
   }
 
@@ -489,7 +500,7 @@
     if (!e.key) return;
     const isGameKey = e.key === KEYS.USERS || e.key === KEYS.GUEST ||
       e.key === KEYS.CELLS || e.key === KEYS.RADIO ||
-      e.key === 'kvadrat7_sync_ping';
+      e.key === KEYS.SETTINGS || e.key === 'kvadrat7_sync_ping';
     if (!isGameKey) return;
     if (channel && e.key === 'kvadrat7_sync_ping') return;
     notifyStateListeners({ type: 'state-changed', source: 'storage', via: 'storage' });
@@ -501,8 +512,10 @@
     apiGetPlayer, apiSavePlayerDebounced, flushPendingSave, apiGameTicket,
     isStorageAvailable,
     readJson, writeJson, readString, writeString, removeKey,
+    DEFAULT_SETTINGS, loadSettings, saveSettings,
     escapeHtml, nameSafe, isAdjacentOrSame,
-    createDefaultPlayer, normalizePlayer, loadPlayer, savePlayer,
+    createDefaultPlayer, normalizePlayer, recalcStatsFromEquipment,
+    loadPlayer, savePlayer,
     grantSkillXp,
     getValidPendingMove, getValidPendingSearch, finalizeMoveIfDue,
     buildSectorUrl, rememberSectorPage,
