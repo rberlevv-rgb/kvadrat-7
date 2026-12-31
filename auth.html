@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#080808" />
+  <meta name="description" content="Вход в КВАДРАТ-7 — Сектор · Пепел" />
   <title>КВАДРАТ-7 — Вход</title>
   <style>
     :root {
@@ -35,6 +36,15 @@
       content: "";
       position: fixed; inset: 0; z-index: 3; pointer-events: none;
       background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     .bg-scene {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -130,9 +140,9 @@
       100% { transform: translateY(-8px) translateX(6px); opacity: 0.7; }
     }
 
-    /* === Карточка: без cardBreath, без backdrop-filter, без borderShift === */
     .card {
       position: relative; z-index: 4; width: 100%; max-width: 380px;
+      --card-h: 620px;
       background: linear-gradient(180deg, rgba(30, 28, 24, 0.98) 0%, rgba(18, 18, 16, 0.96) 100%);
       border: 1px solid rgba(227, 192, 114, 0.22);
       border-radius: 16px;
@@ -146,6 +156,7 @@
       transition: transform 0.15s ease-out;
       overflow: hidden;
     }
+    .card.card-animated-done { animation: none; }
     @keyframes cardIn {
       0% { opacity: 0; transform: translateY(18px) scale(0.96); }
       60% { opacity: 1; transform: translateY(10px) scale(0.99); }
@@ -248,9 +259,8 @@
       0% { transform: translateY(-2px); opacity: 0; }
       10% { opacity: 0.6; }
       90% { opacity: 0.6; }
-      100% { transform: translateY(620px); opacity: 0; }
+      100% { transform: translateY(var(--card-h)); opacity: 0; }
     }
-    /* card-noise: без mix-blend-mode, просто лёгкий шум */
     .card-noise {
       position: absolute; inset: 0;
       border-radius: inherit;
@@ -476,7 +486,6 @@
       width: 18px; height: 18px; opacity: 0.55; pointer-events: none; color: var(--gold);
       transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
     }
-    /* Поля: без backdrop-filter, простой градиент */
     .field input {
       width: 100%; height: 48px;
       background: linear-gradient(180deg, rgba(20,20,18,0.95), rgba(12,12,10,0.95));
@@ -793,6 +802,7 @@
     }
     .captcha-q:hover { transform: scale(1.02); border-color: rgba(227,192,114,0.4); }
     .captcha-q:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .captcha-q:disabled { opacity: 0.6; cursor: wait; }
     .captcha-q.flash { animation: captchaFlash 0.3s ease-out; }
     .captcha-q-text { flex: 1; text-align: center; }
     .captcha-refresh {
@@ -981,16 +991,8 @@
       transition: transform 1s linear;
     }
 
+    /* Тач-устройства: без cardFloat — tilt из JS сам управляет transform */
     @media (hover: none) {
-      .card {
-        animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), cardFloat 7s ease-in-out 0.6s infinite;
-      }
-      @keyframes cardFloat {
-        0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
-        25% { transform: translateY(-5px) rotateX(1.2deg) rotateY(-1.2deg); }
-        50% { transform: translateY(-3px) rotateX(0) rotateY(1.2deg); }
-        75% { transform: translateY(-5px) rotateX(-1.2deg) rotateY(0); }
-      }
       .card::after {
         animation: lineIn 0.8s ease-out, lineAutoShine 6s ease-in-out 1s infinite;
       }
@@ -1133,7 +1135,7 @@
     <span class="corner br" aria-hidden="true"></span>
 
     <div class="logo">
-      <div class="logo-title" data-text="КВАДРАТ-7">КВАДРАТ-7</div>
+      <h1 class="logo-title" data-text="КВАДРАТ-7">КВАДРАТ-7</h1>
       <div class="logo-sub">Сектор · Пепел</div>
     </div>
     <div class="logo-divider"><span class="logo-diamond" aria-hidden="true"></span></div>
@@ -1151,7 +1153,7 @@
     </div>
 
     <div role="tabpanel" id="formPanel" aria-labelledby="tabLogin">
-      <form id="form" autocomplete="on" novalidate>
+      <form id="form" autocomplete="on" novalidate aria-label="Вход или регистрация">
         <div class="field hidden" id="reg-name-field">
           <label for="displayName">Позывной</label>
           <div class="input-wrap">
@@ -1159,7 +1161,7 @@
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
               <circle cx="12" cy="7" r="4"/>
             </svg>
-            <input id="displayName" type="text" maxlength="32" autocomplete="username" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="Например, Рейдер-7" aria-describedby="msg" />
+            <input id="displayName" type="text" maxlength="32" autocomplete="username" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="Например, Рейдер-7" aria-describedby="msg err-displayName" />
           </div>
           <div class="field-error" id="err-displayName" role="alert"></div>
         </div>
@@ -1171,7 +1173,7 @@
               <rect x="2" y="4" width="20" height="16" rx="2"/>
               <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
             </svg>
-            <input id="email" type="email" maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go" placeholder="you@example.com" aria-describedby="msg" />
+            <input id="email" type="email" maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="go" placeholder="you@example.com" aria-describedby="msg err-email" />
           </div>
           <div class="field-error" id="err-email" role="alert"></div>
         </div>
@@ -1183,8 +1185,9 @@
               <rect x="3" y="11" width="18" height="11" rx="2"/>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <input id="password" class="has-toggle" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="Минимум 8 символов" aria-describedby="msg" />
+            <input id="password" class="has-toggle" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="Минимум 8 символов" aria-describedby="msg err-password" />
             <span class="capslock" id="capslock" aria-hidden="true">Caps</span>
+            <span class="sr-only" id="capslockSr" role="status" aria-live="polite"></span>
             <button type="button" class="toggle-pass" id="togglePass" aria-label="Показать пароль" aria-pressed="false" aria-controls="password">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
@@ -1204,15 +1207,15 @@
         <div class="field hidden" id="captcha-field">
           <label for="captchaInput">Проверка: решите пример</label>
           <div class="captcha">
-            <button type="button" class="captcha-q" id="captchaQ" aria-live="polite" title="Нажмите, чтобы обновить пример">
-              <span class="captcha-q-text" id="captchaQText">—</span>
+            <button type="button" class="captcha-q" id="captchaQ" title="Нажмите, чтобы обновить пример">
+              <span class="captcha-q-text" id="captchaQText" aria-live="polite">—</span>
               <svg class="captcha-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="23 4 23 10 17 10"/>
                 <polyline points="1 20 1 14 7 14"/>
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
               </svg>
             </button>
-            <input id="captchaInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Ответ" aria-describedby="msg" />
+            <input id="captchaInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Ответ" aria-describedby="msg err-captcha" />
           </div>
           <div class="field-error" id="err-captcha" role="alert"></div>
         </div>
@@ -1225,7 +1228,9 @@
         <button class="submit" type="submit" id="submitBtn" aria-describedby="msg" disabled>Войти в Сектор</button>
       </form>
 
-      <div class="divider-or" id="dividerOr">или</div>
+      <div class="divider-or" id="dividerOr" role="separator" aria-label="или">
+        <span aria-hidden="true">или</span>
+      </div>
       <div class="oauth-row" id="oauthRow">
         <button type="button" class="oauth-btn google" id="oauthGoogle" aria-label="Войти через Google">
           <span class="oauth-icon">
@@ -1262,11 +1267,11 @@
         <button type="button" class="twofa-back" id="twofaBack">← Назад ко входу</button>
       </div>
 
-      <div class="msg" id="msg" role="status" aria-atomic="true"></div>
+      <div class="msg" id="msg" role="status"></div>
 
       <div class="hint">
         Для игры нужен аккаунт. Гостевой режим отключён.<br />
-        <a href="index.html">← На главную</a>
+        <a href="index.html" aria-label="На главную">← На главную</a>
       </div>
     </div>
   </div>
@@ -1277,15 +1282,6 @@
       document.body.innerHTML = '<p style="padding:20px;color:#f3a6a2;font-family:sans-serif;">Ошибка: common.js не загружен.</p>';
       throw new Error('KV7 missing');
     }
-
-    const escapeHtml = (typeof KV7.escapeHtml === 'function')
-      ? KV7.escapeHtml
-      : (s) => String(s)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
 
     const ERROR_MESSAGES = {
       bad_email: 'Некорректный email.',
@@ -1302,12 +1298,17 @@
       mode: 'login',
       submitting: false,
       ctrl: null,
+      twofaCtrl: null,
       pendingEmail: '',
       pendingPassword: '',
       resendTimer: null,
       resendTotal: 30,
       captchaId: null,
-      captchaAnswer: null
+      captchaAnswer: null,
+      captchaLoading: false,
+      lastStrength: '',
+      lastCaps: false,
+      saveCardInFallback: null
     };
 
     const form = document.getElementById('form');
@@ -1337,6 +1338,7 @@
     const oauthGoogle = document.getElementById('oauthGoogle');
     const oauthGithub = document.getElementById('oauthGithub');
     const capslock = document.getElementById('capslock');
+    const capslockSr = document.getElementById('capslockSr');
     const twofaPanel = document.getElementById('twofaPanel');
     const twofaCode = document.getElementById('twofaCode');
     const twofaSubmit = document.getElementById('twofaSubmit');
@@ -1347,12 +1349,14 @@
     const tabIndicator = document.getElementById('tabIndicator');
     const resendBar = document.getElementById('resendBar');
 
-    const errEmail = document.getElementById('err-email');
-    const errPassword = document.getElementById('err-password');
-    const errDisplayName = document.getElementById('err-displayName');
-    const errCaptcha = document.getElementById('err-captcha');
+    const fieldErrors = {
+      email: document.getElementById('err-email'),
+      password: document.getElementById('err-password'),
+      displayName: document.getElementById('err-displayName'),
+      captcha: document.getElementById('err-captcha')
+    };
 
-    const eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const eyeOpen = togglePass.querySelector('svg').outerHTML;
     const eyeClosed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1369,11 +1373,38 @@
     }
     const RETURN_TO = getReturnTo();
 
-    // === После окончания cardIn — фиксируем animation: none, чтобы tilt не перезапускал ===
-    card.addEventListener('animationend', function onCardIn(e) {
+    // === Fallback для cardIn: снимаем анимацию по таймеру или animationend ===
+    function onCardInEnd(e) {
       if (e.animationName === 'cardIn') {
-        card.style.animation = 'none';
-        card.removeEventListener('animationend', onCardIn);
+        clearTimeout(state.saveCardInFallback);
+        card.style.animation = '';
+        card.classList.add('card-animated-done');
+        card.removeEventListener('animationend', onCardInEnd);
+      }
+    }
+    state.saveCardInFallback = setTimeout(() => {
+      card.style.animation = '';
+      card.classList.add('card-animated-done');
+      card.removeEventListener('animationend', onCardInEnd);
+    }, 700);
+    card.addEventListener('animationend', onCardInEnd);
+
+    // === ResizeObserver для --card-h (сканлайн) + отключение при pagehide ===
+    function updateCardHeight() {
+      card.style.setProperty('--card-h', card.offsetHeight + 'px');
+    }
+    updateCardHeight();
+    let cardResizeObserver = null;
+    if ('ResizeObserver' in window) {
+      cardResizeObserver = new ResizeObserver(updateCardHeight);
+      cardResizeObserver.observe(card);
+    } else {
+      window.addEventListener('resize', updateCardHeight);
+    }
+    window.addEventListener('pagehide', () => {
+      if (cardResizeObserver) {
+        cardResizeObserver.disconnect();
+        cardResizeObserver = null;
       }
     });
 
@@ -1429,12 +1460,15 @@
       });
     }
 
-    // === Тач-устройства: касание + гироскоп ===
+    // === Тач-устройства: касание + гироскоп (без cardFloat — tilt сам управляет transform) ===
     if (!reduceMotion && !canHover) {
       let touchRect = null;
       let gyroEnabled = false;
       let gyroAttempts = 0;
       let gyroFallbackTimer = null;
+      let gyroRaf = null;
+      let lastGyroAt = 0;
+      let onOrientation = null;
       const MAX_GYRO_ATTEMPTS = 3;
 
       const isInteractive = (target) => {
@@ -1494,10 +1528,9 @@
         gyroEnabled = true;
         gyroAttempts++;
         card.classList.add('gyro-active');
-        let gyroRaf = null;
-        let lastGyroAt = 0;
+        lastGyroAt = 0;
 
-        const onOrientation = (e) => {
+        onOrientation = (e) => {
           if (gyroRaf) return;
           gyroRaf = requestAnimationFrame(() => {
             gyroRaf = null;
@@ -1534,7 +1567,10 @@
               shine.style.removeProperty('--mx');
               shine.style.removeProperty('--my');
             }
-            window.removeEventListener('deviceorientation', onOrientation);
+            if (onOrientation) {
+              window.removeEventListener('deviceorientation', onOrientation);
+              onOrientation = null;
+            }
             if (gyroAttempts < MAX_GYRO_ATTEMPTS) {
               setTimeout(() => {
                 if (!gyroEnabled) enableGyro();
@@ -1547,6 +1583,14 @@
       window.addEventListener('pagehide', () => {
         clearTimeout(gyroFallbackTimer);
         gyroFallbackTimer = null;
+        if (onOrientation) {
+          window.removeEventListener('deviceorientation', onOrientation);
+          onOrientation = null;
+        }
+        if (gyroRaf) {
+          cancelAnimationFrame(gyroRaf);
+          gyroRaf = null;
+        }
       });
 
       const needsPermission = typeof DeviceOrientationEvent !== 'undefined' &&
@@ -1571,14 +1615,25 @@
       } catch (_) {}
     }
 
-    // === Caps Lock индикатор ===
+    // === Caps Lock индикатор (только при изменении состояния) ===
     function updateCaps(e) {
       if (!e.getModifierState) return;
-      capslock.classList.toggle('show', e.getModifierState('CapsLock'));
+      const on = e.getModifierState('CapsLock');
+      if (on === state.lastCaps) return;
+      state.lastCaps = on;
+      capslock.classList.toggle('show', on);
+      if (capslockSr) capslockSr.textContent = on ? 'Caps Lock включён' : 'Caps Lock выключен';
+    }
+    function resetCaps() {
+      if (!state.lastCaps) return;
+      state.lastCaps = false;
+      capslock.classList.remove('show');
+      if (capslockSr) capslockSr.textContent = '';
     }
     passwordInput.addEventListener('keydown', updateCaps);
     passwordInput.addEventListener('keyup', updateCaps);
-    passwordInput.addEventListener('blur', () => capslock.classList.remove('show'));
+    passwordInput.addEventListener('input', updateCaps);
+    passwordInput.addEventListener('blur', resetCaps);
 
     // === Скрытие пароля при blur / уходе со вкладки ===
     function resetPasswordView() {
@@ -1586,12 +1641,16 @@
       togglePass.setAttribute('aria-pressed', 'false');
       togglePass.setAttribute('aria-label', 'Показать пароль');
       togglePass.innerHTML = eyeOpen;
+      resetCaps();
     }
     passwordInput.addEventListener('blur', () => {
       if (passwordInput.type === 'text') resetPasswordView();
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && passwordInput.type === 'text') resetPasswordView();
+      if (document.hidden) {
+        if (passwordInput.type === 'text') resetPasswordView();
+        resetCaps();
+      }
     });
 
     // === «Запомнить меня» ===
@@ -1606,10 +1665,16 @@
 
     // === Капча ===
     function randomInt(max) {
+      if (max <= 0) return 0;
       if (window.crypto && window.crypto.getRandomValues) {
         const arr = new Uint32Array(1);
-        window.crypto.getRandomValues(arr);
-        return arr[0] % max;
+        const limit = Math.floor(0xFFFFFFFF / max) * max;
+        let x;
+        do {
+          window.crypto.getRandomValues(arr);
+          x = arr[0];
+        } while (x >= limit);
+        return x % max;
       }
       return Math.floor(Math.random() * max);
     }
@@ -1634,13 +1699,16 @@
       captchaQText.textContent = q + ' = ?';
       captchaInput.value = '';
       markInvalid(captchaInput, false);
-      clearFieldError(errCaptcha);
+      clearFieldError(fieldErrors.captcha);
       captchaQ.classList.remove('flash');
       void captchaQ.offsetWidth;
       captchaQ.classList.add('flash');
     }
 
     async function loadCaptcha() {
+      if (state.captchaLoading) return;
+      state.captchaLoading = true;
+      captchaQ.disabled = true;
       try {
         const r = await fetch('/api/captcha', { credentials: 'include' });
         if (!r.ok) throw new Error('captcha_http_' + r.status);
@@ -1651,12 +1719,15 @@
         captchaQText.textContent = data.question + ' = ?';
         captchaInput.value = '';
         markInvalid(captchaInput, false);
-        clearFieldError(errCaptcha);
+        clearFieldError(fieldErrors.captcha);
         captchaQ.classList.remove('flash');
         void captchaQ.offsetWidth;
         captchaQ.classList.add('flash');
       } catch (_) {
         generateLocalCaptcha();
+      } finally {
+        state.captchaLoading = false;
+        captchaQ.disabled = false;
       }
     }
 
@@ -1695,7 +1766,10 @@
       msg.className = 'msg ' + (isErr ? 'err' : 'ok');
       msg.setAttribute('role', isErr ? 'alert' : 'status');
       if (isErr) {
-        msg.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        const rect = msg.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > window.innerHeight) {
+          msg.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        }
       }
       const icon = isErr
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
@@ -1707,6 +1781,7 @@
     }
 
     function markInvalid(input, invalid) {
+      if (!input) return;
       if (invalid) {
         input.classList.add('invalid');
         input.setAttribute('aria-invalid', 'true');
@@ -1728,13 +1803,18 @@
     }
     function clearFieldError(el) { setFieldError(el, ''); }
 
-    let lastStrength = '';
+    function setFieldInvalid(input, errEl, message) {
+      const invalid = Boolean(message);
+      markInvalid(input, invalid);
+      setFieldError(errEl, message || '');
+    }
+
     function updateStrength() {
       const val = passwordInput.value;
       if (state.mode !== 'register' || !val) {
         strength.classList.remove('show', 'weak', 'medium', 'strong');
         strengthLabel.classList.remove('show', 'weak', 'medium', 'strong');
-        lastStrength = '';
+        state.lastStrength = '';
         return;
       }
       let score = 0;
@@ -1748,20 +1828,20 @@
       if (score >= 4) { cls = 'strong'; label = 'Надёжный'; }
       else if (score >= 2) { cls = 'medium'; label = 'Средний'; }
       strength.className = 'strength show ' + cls;
-      if (cls !== lastStrength) {
+      if (cls !== state.lastStrength) {
         strengthLabel.textContent = 'Надёжность пароля: ' + label;
         strengthLabel.classList.remove('weak', 'medium', 'strong');
         strengthLabel.classList.add('show', cls);
-        lastStrength = cls;
+        state.lastStrength = cls;
       }
     }
 
     [emailInput, passwordInput, displayNameInput].forEach((el) => {
       el.addEventListener('input', () => {
         markInvalid(el, false);
-        if (el === emailInput) clearFieldError(errEmail);
-        if (el === passwordInput) { clearFieldError(errPassword); updateStrength(); }
-        if (el === displayNameInput) clearFieldError(errDisplayName);
+        if (el === emailInput) clearFieldError(fieldErrors.email);
+        if (el === passwordInput) { clearFieldError(fieldErrors.password); updateStrength(); }
+        if (el === displayNameInput) clearFieldError(fieldErrors.displayName);
       });
       el.addEventListener('paste', () => setTimeout(() => {
         markInvalid(el, false);
@@ -1772,7 +1852,7 @@
 
     captchaInput.addEventListener('input', () => {
       markInvalid(captchaInput, false);
-      clearFieldError(errCaptcha);
+      clearFieldError(fieldErrors.captcha);
     });
 
     form.addEventListener('input', updateSubmitState);
@@ -1795,6 +1875,7 @@
         t.classList.add('active');
         t.setAttribute('aria-selected', 'true');
         formPanel.setAttribute('aria-labelledby', t.id);
+        form.setAttribute('aria-label', state.mode === 'register' ? 'Регистрация' : 'Вход');
         state.mode = t.dataset.tab;
         moveTabIndicator();
         regNameField.classList.toggle('hidden', state.mode !== 'register');
@@ -1802,6 +1883,12 @@
         forgotLink.classList.toggle('hidden', state.mode !== 'login');
         rememberWrap.classList.toggle('hidden', state.mode !== 'login');
         rememberMe.checked = false;
+        if (state.mode === 'login') {
+          try {
+            const saved = localStorage.getItem(REMEMBER_KEY);
+            if (saved && emailInput.value === saved) rememberMe.checked = true;
+          } catch (_) {}
+        }
         btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
         passwordInput.autocomplete = state.mode === 'register' ? 'new-password' : 'current-password';
         emailInput.autocomplete = 'email';
@@ -1813,11 +1900,11 @@
         markInvalid(passwordInput, false);
         markInvalid(displayNameInput, false);
         markInvalid(captchaInput, false);
-        clearFieldError(errEmail);
-        clearFieldError(errPassword);
-        clearFieldError(errDisplayName);
-        clearFieldError(errCaptcha);
-        lastStrength = '';
+        clearFieldError(fieldErrors.email);
+        clearFieldError(fieldErrors.password);
+        clearFieldError(fieldErrors.displayName);
+        clearFieldError(fieldErrors.captcha);
+        state.lastStrength = '';
         updateStrength();
         updateSubmitState();
         setMsg('');
@@ -1866,8 +1953,9 @@
       if (resendBar) {
         resendBar.style.transition = 'none';
         resendBar.style.transform = 'scaleX(1)';
-        void resendBar.offsetWidth;
-        resendBar.style.transition = 'transform 1s linear';
+        requestAnimationFrame(() => {
+          resendBar.style.transition = 'transform 1s linear';
+        });
       }
       clearInterval(state.resendTimer);
       state.resendTimer = setInterval(() => {
@@ -1900,6 +1988,7 @@
     function hide2fa() {
       state.pendingEmail = '';
       state.pendingPassword = '';
+      state.submitting = false;
       twofaCode.value = '';
       twofaPanel.classList.add('hidden');
       form.classList.remove('hidden');
@@ -1908,30 +1997,40 @@
       clearInterval(state.resendTimer);
       state.resendTimer = null;
       resetResendButton();
+      twofaSubmit.disabled = false;
+      twofaSubmit.textContent = 'Подтвердить';
+      btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
       setMsg('');
+      updateSubmitState();
     }
     twofaBack.addEventListener('click', hide2fa);
     twofaCode.addEventListener('input', () => {
       twofaCode.value = twofaCode.value.replace(/\D/g, '').slice(0, 6);
     });
+    twofaCode.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !twofaSubmit.disabled) {
+        e.preventDefault();
+        twofaSubmit.click();
+      }
+    });
 
     async function twofaRequest(url, body) {
-      if (state.ctrl) state.ctrl.abort();
-      state.ctrl = new AbortController();
-      const timer = setTimeout(() => state.ctrl && state.ctrl.abort(), 12000);
+      if (state.twofaCtrl) state.twofaCtrl.abort();
+      state.twofaCtrl = new AbortController();
+      const timer = setTimeout(() => state.twofaCtrl && state.twofaCtrl.abort(), 12000);
       try {
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
           credentials: 'include',
-          signal: state.ctrl.signal
+          signal: state.twofaCtrl.signal
         });
         const data = await r.json().catch(() => ({}));
         return { r, data };
       } finally {
         clearTimeout(timer);
-        state.ctrl = null;
+        state.twofaCtrl = null;
       }
     }
 
@@ -1947,7 +2046,7 @@
       try {
         const { r, data } = await twofaRequest('/api/2fa/verify', { email: state.pendingEmail, code });
         if (!r.ok) {
-          setMsg(data.error === 'invalid_code' ? 'Неверный код.' : 'Ошибка проверки. Попробуйте снова.', true);
+          setMsg(ERROR_MESSAGES[data.error] || 'Ошибка проверки. Попробуйте снова.', true);
           return;
         }
         setMsg('Вход выполнен. Переходим…', false);
@@ -2008,6 +2107,10 @@
         try { state.ctrl.abort(); } catch (_) {}
         state.ctrl = null;
       }
+      if (state.twofaCtrl) {
+        try { state.twofaCtrl.abort(); } catch (_) {}
+        state.twofaCtrl = null;
+      }
     }
     window.addEventListener('beforeunload', abortPending);
     window.addEventListener('pagehide', abortPending);
@@ -2028,8 +2131,7 @@
       const displayName = displayNameInput.value.trim();
 
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        markInvalid(emailInput, true);
-        setFieldError(errEmail, 'Некорректный email.');
+        setFieldInvalid(emailInput, fieldErrors.email, 'Некорректный email.');
         emailInput.focus();
         setMsg('Некорректный email.', true);
         btn.textContent = originalText;
@@ -2038,8 +2140,7 @@
         return;
       }
       if (password.length < 8) {
-        markInvalid(passwordInput, true);
-        setFieldError(errPassword, 'Пароль минимум 8 символов.');
+        setFieldInvalid(passwordInput, fieldErrors.password, 'Пароль минимум 8 символов.');
         passwordInput.focus();
         setMsg('Пароль минимум 8 символов.', true);
         btn.textContent = originalText;
@@ -2049,8 +2150,7 @@
       }
       if (state.mode === 'register') {
         if (!displayName) {
-          markInvalid(displayNameInput, true);
-          setFieldError(errDisplayName, 'Введите позывной.');
+          setFieldInvalid(displayNameInput, fieldErrors.displayName, 'Введите позывной.');
           displayNameInput.focus();
           setMsg('Введите позывной.', true);
           btn.textContent = originalText;
@@ -2059,8 +2159,7 @@
           return;
         }
         if (displayName.length < 2) {
-          markInvalid(displayNameInput, true);
-          setFieldError(errDisplayName, 'Позывной должен быть не короче 2 символов.');
+          setFieldInvalid(displayNameInput, fieldErrors.displayName, 'Позывной должен быть не короче 2 символов.');
           displayNameInput.focus();
           setMsg('Позывной должен быть не короче 2 символов.', true);
           btn.textContent = originalText;
@@ -2069,8 +2168,7 @@
           return;
         }
         if (!captchaInput.value.trim()) {
-          markInvalid(captchaInput, true);
-          setFieldError(errCaptcha, 'Введите ответ на пример.');
+          setFieldInvalid(captchaInput, fieldErrors.captcha, 'Введите ответ на пример.');
           captchaInput.focus();
           setMsg('Введите ответ на пример.', true);
           btn.textContent = originalText;
@@ -2079,8 +2177,7 @@
           return;
         }
         if (state.captchaAnswer !== null && captchaInput.value.trim() !== String(state.captchaAnswer)) {
-          markInvalid(captchaInput, true);
-          setFieldError(errCaptcha, 'Неверный ответ на пример.');
+          setFieldInvalid(captchaInput, fieldErrors.captcha, 'Неверный ответ на пример.');
           captchaInput.focus();
           setMsg('Неверный ответ на пример.', true);
           btn.textContent = originalText;
@@ -2107,9 +2204,9 @@
         markInvalid(emailInput, false);
         markInvalid(passwordInput, false);
         markInvalid(displayNameInput, false);
-        clearFieldError(errEmail);
-        clearFieldError(errPassword);
-        clearFieldError(errDisplayName);
+        clearFieldError(fieldErrors.email);
+        clearFieldError(fieldErrors.password);
+        clearFieldError(fieldErrors.displayName);
         abortPending();
         state.ctrl = new AbortController();
         timer = setTimeout(() => state.ctrl && state.ctrl.abort(), 12000);
@@ -2123,16 +2220,13 @@
         const data = await r.json().catch(() => ({}));
         if (!r.ok) {
           if (data.error === 'email_taken' || data.error === 'bad_email') {
-            markInvalid(emailInput, true);
-            setFieldError(errEmail, ERROR_MESSAGES[data.error]);
+            setFieldInvalid(emailInput, fieldErrors.email, ERROR_MESSAGES[data.error]);
             emailInput.focus();
           } else if (data.error === 'weak_password' || data.error === 'invalid_credentials') {
-            markInvalid(passwordInput, true);
-            setFieldError(errPassword, ERROR_MESSAGES[data.error]);
+            setFieldInvalid(passwordInput, fieldErrors.password, ERROR_MESSAGES[data.error]);
             passwordInput.focus();
           } else if (data.error === 'captcha_invalid') {
-            markInvalid(captchaInput, true);
-            setFieldError(errCaptcha, ERROR_MESSAGES.captcha_invalid);
+            setFieldInvalid(captchaInput, fieldErrors.captcha, ERROR_MESSAGES.captcha_invalid);
             captchaInput.focus();
             loadCaptcha();
           }
