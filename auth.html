@@ -777,12 +777,17 @@
       let gyroEnabled = false;
       let lastBeta = 0, lastGamma = 0;
 
-      // Тач-реакция (работает всегда, даже без гироскопа)
+      const isInteractive = (target) => {
+        return target && typeof target.closest === 'function' &&
+          target.closest('button, input, a, label, select, textarea');
+      };
+
+      // Тач-реакция: только на «пустых» местах карточки (не на кнопках/инпутах)
       card.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
+        if (isInteractive(e.target)) return;
         touchRect = card.getBoundingClientRect();
         card.classList.add('touch-active');
-        card.style.animation = 'none';
         const t = e.touches[0];
         const x = (t.clientX - touchRect.left) / touchRect.width - 0.5;
         const y = (t.clientY - touchRect.top) / touchRect.height - 0.5;
@@ -817,7 +822,6 @@
         touchRect = null;
         card.classList.remove('touch-active');
         card.style.transform = '';
-        card.style.animation = '';
         if (shine) {
           shine.style.removeProperty('--mx');
           shine.style.removeProperty('--my');
@@ -831,21 +835,18 @@
         if (gyroEnabled) return;
         gyroEnabled = true;
         card.classList.add('gyro-active');
-        card.style.animation = 'none';
         let gyroRaf = null;
         window.addEventListener('deviceorientation', (e) => {
           if (gyroRaf) return;
           gyroRaf = requestAnimationFrame(() => {
             gyroRaf = null;
             if (e.beta == null || e.gamma == null) return;
-            // Ограничиваем диапазон, чтобы карточка не «улетала»
             const beta = Math.max(-45, Math.min(45, e.beta));
             const gamma = Math.max(-45, Math.min(45, e.gamma));
             lastBeta = beta;
             lastGamma = gamma;
             const rx = -beta * 0.08;
             const ry = gamma * 0.08;
-            // Не накладываем гироскоп, пока палец на карточке
             if (!touchRect) {
               card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
             }
@@ -855,7 +856,6 @@
               shine.style.setProperty('--mx', px + '%');
               shine.style.setProperty('--my', py + '%');
             }
-            // Параллакс пыли по гироскопу
             if (dust1) dust1.style.transform = `translate(${gamma * 0.4}px, ${beta * 0.4}px)`;
             if (dust2) dust2.style.transform = `translate(${gamma * -0.25}px, ${beta * -0.25}px)`;
             if (dust3) dust3.style.transform = `translate(${gamma * 0.15}px, ${beta * 0.15}px)`;
@@ -863,21 +863,26 @@
         }, { passive: true });
       };
 
-      // iOS 13+ требует явного разрешения по жесту пользователя
       const needsPermission = typeof DeviceOrientationEvent !== 'undefined' &&
         typeof DeviceOrientationEvent.requestPermission === 'function';
 
-      if (hasGyro && !needsPermission) {
-        enableGyro();
-      } else if (hasGyro && needsPermission) {
-        // Запрашиваем разрешение при первом касании карточки (жест пользователя)
-        const askOnce = () => {
-          DeviceOrientationEvent.requestPermission().then((state) => {
-            if (state === 'granted') enableGyro();
-          }).catch(() => {});
-        };
-        card.addEventListener('touchstart', askOnce, { once: true, passive: true });
-      }
+      try {
+        if (hasGyro && !needsPermission) {
+          enableGyro();
+        } else if (hasGyro && needsPermission) {
+          const askOnce = () => {
+            try {
+              const p = DeviceOrientationEvent.requestPermission();
+              if (p && typeof p.then === 'function') {
+                p.then((state) => {
+                  if (state === 'granted') enableGyro();
+                }).catch(() => {});
+              }
+            } catch (_) {}
+          };
+          card.addEventListener('touchstart', askOnce, { once: true, passive: true });
+        }
+      } catch (_) {}
     }
 
     function updateSubmitState() {
