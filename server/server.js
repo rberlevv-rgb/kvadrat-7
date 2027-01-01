@@ -13,7 +13,7 @@ const { WebSocketServer } = require('ws');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const path = require('path');
-const { makeAuthRouter, GAME_JWT_SECRET } = require('./auth');
+const { makeAuthRouter, GAME_JWT_SECRET } = require('./auth.routes');
 const { initDb, db } = require('./db');
 
 const PORT = process.env.PORT || 8080;
@@ -25,7 +25,7 @@ app.use(cookieParser());
 // ⚠️ Block-list ДО express.static, иначе static раздаст /server.js раньше middleware
 app.use((req, res, next) => {
   const blocked = [
-    '/server.js', '/auth.js', '/db.js',
+    '/server.js', '/auth.routes.js', '/db.js',
     '/package.json', '/package-lock.json',
     '/.env', '/node_modules'
   ];
