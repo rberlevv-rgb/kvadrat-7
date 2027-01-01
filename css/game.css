@@ -696,3 +696,180 @@ fieldset.box > .scan-line {
   .btn::after { display: none; }
   .radio-line b { color: CanvasText; }
 }
+/* ============================================================
+   ВОЗВРАТ АНИМАЦИЙ (пульсации, мерцание, движение)
+   ============================================================ */
+
+/* Пульсация рамки радара при низком HP — уже есть как framePulse.
+   Добавляем мягкое «дыхание» рамки при движении. */
+.radar-frame.moving {
+  animation: radarGlow 1.6s ease-in-out infinite;
+}
+@keyframes radarGlow {
+  0%, 100% {
+    box-shadow:
+      inset 0 0 30px rgba(0, 0, 0, 0.7),
+      0 8px 22px rgba(0, 0, 0, 0.5),
+      0 0 22px rgba(217, 184, 108, 0.28);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 30px rgba(0, 0, 0, 0.7),
+      0 8px 22px rgba(0, 0, 0, 0.5),
+      0 0 34px rgba(217, 184, 108, 0.48);
+  }
+}
+
+/* Мерцание сетки (два слоя, как было) */
+.bg-grid {
+  animation: gridFlicker 10s ease-in-out infinite, gridFlicker2 15s ease-in-out infinite;
+}
+@keyframes gridFlicker2 {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 1; }
+}
+
+/* Туман — три слоя, как было */
+.bg-fog {
+  animation: fogDrift 30s ease-in-out infinite alternate,
+             fogDrift2 45s ease-in-out infinite alternate,
+             fogDrift3 60s ease-in-out infinite alternate;
+}
+@keyframes fogDrift2 {
+  0% { opacity: 0.85; }
+  100% { opacity: 0.55; }
+}
+@keyframes fogDrift3 {
+  0% { opacity: 0.7; }
+  100% { opacity: 0.95; }
+}
+
+/* Пыль — мерцание + дрейф */
+.bg-dust {
+  animation: dustDrift 18s linear infinite alternate,
+             dustFlicker 6s ease-in-out infinite,
+             dustFlicker2 9s ease-in-out infinite;
+}
+@keyframes dustFlicker {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+@keyframes dustFlicker2 {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+/* Радиация — пульс (уже есть radiationPulse, дублируем на всякий случай) */
+.bg-radiation {
+  animation: radiationPulse 8s ease-in-out infinite;
+}
+
+/* Звёзды на фоне (если хочешь добавить слой) */
+.bg-stars {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 30% 60%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 50% 40%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 70% 80%, rgba(255, 255, 255, 0.3), transparent),
+    radial-gradient(1px 1px at 90% 30%, rgba(255, 255, 255, 0.6), transparent);
+  animation: starsTwinkle 5s ease-in-out infinite alternate;
+}
+@keyframes starsTwinkle {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* Пульс точки «в пути» */
+.nav-dot.busy {
+  animation: pulseDot 0.7s ease-in-out infinite alternate;
+}
+@keyframes pulseDot {
+  0% { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+/* Пульс HP при низком уровне */
+.nav-hp-pill.low {
+  animation: hpPulse 1s ease-in-out infinite;
+}
+@keyframes hpPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Мёртвый индикатор */
+.nav-dot.dead {
+  animation: deadPulse 1.5s ease-in-out infinite;
+}
+@keyframes deadPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* Сканирующая линия в панелях — уже есть, но добавим лёгкое мерцание */
+fieldset.box > .scan-line {
+  animation: scanMove 7s linear infinite, scanGlow 3s ease-in-out infinite;
+}
+@keyframes scanGlow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.75; }
+}
+
+/* Пульс сущности (монстр/лут) при появлении */
+.entity {
+  animation: entityIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes entityIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Мягкое свечение легенды панели */
+fieldset.box legend {
+  animation: legendGlow 4s ease-in-out infinite;
+}
+@keyframes legendGlow {
+  0%, 100% { text-shadow: 0 0 14px rgba(217, 184, 108, 0.25); }
+  50% { text-shadow: 0 0 22px rgba(217, 184, 108, 0.5); }
+}
+
+/* Кнопки — лёгкий пульс золотых при наведении */
+.btn-gold:hover {
+  animation: btnGlow 2.4s ease-in-out infinite;
+}
+@keyframes btnGlow {
+  0%, 100% {
+    box-shadow:
+      0 10px 26px rgba(217, 184, 108, 0.4),
+      0 0 40px rgba(217, 184, 108, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  }
+  50% {
+    box-shadow:
+      0 10px 26px rgba(217, 184, 108, 0.52),
+      0 0 52px rgba(217, 184, 108, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* Сканирующая линия в панелях (если добавляешь через JS) — уже описана выше */
+
+/* Радар: плавное появление мини-карты */
+.minimap {
+  animation: minimapIn 0.6s ease-out;
+}
+@keyframes minimapIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Плавное появление карты */
+.radar-canvas {
+  animation: mapFadeIn 0.8s ease-out;
+}
+@keyframes mapFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
