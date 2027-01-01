@@ -335,7 +335,6 @@
     const shX = cx + radius * 0.55;
     const shY = cy + radius * 0.55;
 
-    // мягкая тень под кроной (эллипс)
     const shGrad = ctx.createRadialGradient(shX, shY, radius * 0.15, shX, shY, radius * 1.35);
     shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
     shGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.28)');
@@ -343,7 +342,6 @@
     ctx.fillStyle = shGrad;
     ctx.beginPath(); ctx.ellipse(shX, shY, radius * 1.35, radius * 1.15, 0, 0, Math.PI * 2); ctx.fill();
 
-    // неровный контур кроны (много мелких лобов)
     const lobes = isPine ? 14 : 11;
     for (let i = 0; i < lobes; i++) {
       const a = seed + (i / lobes) * Math.PI * 2;
@@ -357,7 +355,6 @@
       ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
     }
 
-    // текстура листвы: мелкие пятна
     for (let i = 0; i < 18; i++) {
       const a = cellRand(mx, my, 200 + idx * 20 + i) * Math.PI * 2;
       const r = cellRand(mx, my, 220 + idx * 20 + i) * radius * 0.6;
@@ -370,7 +367,6 @@
       ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
     }
 
-    // блик сверху-слева (солнце)
     const topGrad = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, radius * 0.05, cx, cy, radius * 0.7);
     if (isPine) { topGrad.addColorStop(0, 'rgba(120, 170, 100, 0.55)'); topGrad.addColorStop(0.5, 'rgba(40, 80, 40, 0.15)'); topGrad.addColorStop(1, 'rgba(0, 0, 0, 0)'); }
     else { topGrad.addColorStop(0, 'rgba(160, 200, 110, 0.55)'); topGrad.addColorStop(0.5, 'rgba(60, 90, 40, 0.15)'); topGrad.addColorStop(1, 'rgba(0, 0, 0, 0)'); }
@@ -388,7 +384,6 @@
     const n = isConnected(mx, my - 1), s = isConnected(mx, my + 1);
     const w = isConnected(mx - 1, my), e = isConnected(mx + 1, my);
 
-    // тень от дороги
     ctx.save();
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
     ctx.lineWidth = Math.max(18, tw * 0.62);
@@ -401,7 +396,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // обочина (гравий)
     ctx.save();
     ctx.strokeStyle = roadName === 'Ж/д ветка «Северная»' ? '#3a3530' : '#4a4238';
     ctx.lineWidth = Math.max(16, tw * 0.56);
@@ -415,7 +409,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // асфальт
     ctx.save();
     ctx.strokeStyle = roadName === 'Ж/д ветка «Северная»' ? '#2e2a26' : '#2b2a28';
     ctx.lineWidth = Math.max(12, tw * 0.42);
@@ -429,7 +422,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // разметка (только для шоссе и тракта)
     if (roadName !== 'Ж/д ветка «Северная»') {
       ctx.save();
       ctx.strokeStyle = roadName === 'Шоссе Р-14' ? 'rgba(230, 220, 180, 0.55)' : 'rgba(180, 160, 120, 0.45)';
@@ -444,7 +436,6 @@
       ctx.restore();
     }
 
-    // ж/д шпалы и рельсы
     if (roadName === 'Ж/д ветка «Северная»') {
       ctx.save();
       ctx.strokeStyle = '#4a3a2c';
@@ -519,6 +510,15 @@
         ctx.fillStyle = wGrad; ctx.beginPath(); ctx.ellipse(px, py, rx, ry, r1 * Math.PI, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(155, 185, 175, 0.12)';
         ctx.beginPath(); ctx.ellipse(px - rx * 0.15, py - ry * 0.15, rx * 0.42, ry * 0.26, r1 * Math.PI, 0, Math.PI * 2); ctx.fill();
+
+        // рябь на воде
+        ctx.strokeStyle = 'rgba(180, 220, 210, 0.15)';
+        ctx.lineWidth = 1;
+        for (let rr = 0; rr < 2; rr++) {
+          ctx.beginPath();
+          ctx.ellipse(px - rx * 0.1 + rr * rx * 0.2, py - ry * 0.1, rx * (0.3 - rr * 0.1), ry * (0.15 - rr * 0.05), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
       for (let i = 0; i < 3; i++) {
         drawRealisticTree(ctx, tx + tw * (0.18 + cellRand(mx, my, 240 + i) * 0.64), ty + th * (0.18 + cellRand(mx, my, 250 + i) * 0.64), tw * 0.08, false, mx, my, i);
@@ -540,6 +540,19 @@
         ctx.strokeStyle = 'rgba(255, 244, 210, 0.12)'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.ellipse(qx, qy, rx, ry, r1 * 2, Math.PI * 0.9, Math.PI * 1.7); ctx.stroke();
       }
+      // камни
+      const rockCount = 1 + Math.floor(r2 * 3);
+      for (let i = 0; i < rockCount; i++) {
+        const rx = tx + tw * (0.2 + cellRand(mx, my, 500 + i) * 0.6);
+        const ry = ty + th * (0.2 + cellRand(mx, my, 520 + i) * 0.6);
+        const rr = tw * (0.03 + cellRand(mx, my, 540 + i) * 0.05);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+        ctx.beginPath(); ctx.ellipse(rx + rr * 0.5, ry + rr * 0.5, rr * 1.1, rr * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+        const rGrad = ctx.createRadialGradient(rx - rr * 0.3, ry - rr * 0.3, rr * 0.1, rx, ry, rr);
+        rGrad.addColorStop(0, '#8a8478'); rGrad.addColorStop(0.6, '#5a544a'); rGrad.addColorStop(1, '#2e2a26');
+        ctx.fillStyle = rGrad;
+        ctx.beginPath(); ctx.ellipse(rx, ry, rr, rr * 0.8, cellRand(mx, my, 560 + i) * Math.PI, 0, Math.PI * 2); ctx.fill();
+      }
       return;
     }
 
@@ -552,11 +565,35 @@
         const rad = tw * (0.14 + cellRand(mx, my, 140 + i) * 0.09);
         drawRealisticTree(ctx, px, py, rad, isPine, mx, my, i);
       }
+      // следы
+      if (cellRand(mx, my, 600) > 0.6) {
+        ctx.strokeStyle = 'rgba(70, 60, 40, 0.35)';
+        ctx.lineWidth = Math.max(1, tw * 0.02);
+        ctx.setLineDash([Math.max(2, tw * 0.06), Math.max(2, tw * 0.06)]);
+        ctx.beginPath();
+        const x1 = tx + tw * 0.2, y1 = ty + th * 0.5;
+        const x2 = tx + tw * 0.8, y2 = ty + th * 0.5 + (cellRand(mx, my, 601) - 0.5) * th * 0.4;
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // кусты
+      const bushCount = 2 + Math.floor(r1 * 4);
+      for (let i = 0; i < bushCount; i++) {
+        const bx = tx + tw * (0.15 + cellRand(mx, my, 400 + i) * 0.7);
+        const by = ty + th * (0.15 + cellRand(mx, my, 420 + i) * 0.7);
+        const br = tw * (0.04 + cellRand(mx, my, 440 + i) * 0.04);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath(); ctx.arc(bx + br * 0.4, by + br * 0.4, br, 0, Math.PI * 2); ctx.fill();
+        const bGrad = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.3, br * 0.1, bx, by, br);
+        bGrad.addColorStop(0, '#5a7a3c'); bGrad.addColorStop(0.7, '#3a5528'); bGrad.addColorStop(1, '#1e3018');
+        ctx.fillStyle = bGrad;
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+      }
       return;
     }
 
     if (sector.group === 'settlement') {
-      // грунтовая подложка (двор)
       ctx.fillStyle = 'rgba(60, 55, 45, 0.35)';
       ctx.fillRect(tx + tw * 0.08, ty + th * 0.08, tw * 0.84, th * 0.84);
 
@@ -567,18 +604,23 @@
         const hx = tx + tw * (i === 0 ? 0.14 + r2 * 0.12 : 0.48 + r3 * 0.1);
         const hy = ty + th * (i === 0 ? 0.14 + r3 * 0.12 : 0.54 + r2 * 0.1);
 
-        // тень
         ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
         ctx.fillRect(hx + hw * 0.08, hy + hh * 0.12, hw, hh);
 
-        // крыша — скат
         const roofGrad = ctx.createLinearGradient(hx, hy, hx, hy + hh);
         if (i % 2 === 0) { roofGrad.addColorStop(0, '#6a4a36'); roofGrad.addColorStop(0.5, '#553a2a'); roofGrad.addColorStop(1, '#3e2a1e'); }
         else { roofGrad.addColorStop(0, '#5a5f62'); roofGrad.addColorStop(0.5, '#484c4f'); roofGrad.addColorStop(1, '#333638'); }
         ctx.fillStyle = roofGrad;
         ctx.fillRect(hx, hy, hw, hh);
 
-        // конёк
+        // блик на крыше
+        const shineGrad = ctx.createLinearGradient(hx, hy, hx + hw, hy + hh);
+        shineGrad.addColorStop(0, 'rgba(255, 240, 200, 0.18)');
+        shineGrad.addColorStop(0.5, 'rgba(255, 240, 200, 0)');
+        shineGrad.addColorStop(1, 'rgba(0, 0, 0, 0.12)');
+        ctx.fillStyle = shineGrad;
+        ctx.fillRect(hx, hy, hw, hh);
+
         ctx.strokeStyle = 'rgba(255, 240, 210, 0.18)';
         ctx.lineWidth = Math.max(1, tw * 0.015);
         ctx.beginPath();
@@ -586,14 +628,12 @@
         ctx.lineTo(hx + hw, hy + hh * 0.5);
         ctx.stroke();
 
-        // текстура черепицы
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
         ctx.lineWidth = 0.6;
         for (let ry = hy + hh * 0.15; ry < hy + hh * 0.85; ry += hh * 0.18) {
           ctx.beginPath(); ctx.moveTo(hx + 1, ry); ctx.lineTo(hx + hw - 1, ry); ctx.stroke();
         }
 
-        // дымоход
         const chX = hx + hw * (0.65 + cellRand(mx, my, 320 + i) * 0.15);
         const chY = hy + hh * (0.18 + cellRand(mx, my, 330 + i) * 0.12);
         ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
@@ -606,68 +646,66 @@
     }
 
     if (sector.group === 'industrial') {
-      // бетонная подложка
       ctx.fillStyle = 'rgba(50, 48, 44, 0.5)';
       ctx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
 
       if (r1 > 0.4) {
-        // ангар
         const aw = tw * (0.5 + r2 * 0.16), ah = th * (0.34 + r3 * 0.12);
         const ax = tx + (tw - aw) * 0.5, ay = ty + (th - ah) * 0.5;
 
-        // тень
         ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
         ctx.fillRect(ax + aw * 0.06, ay + ah * 0.1, aw, ah);
 
-        // крыша ангара
         const roofGrad = ctx.createLinearGradient(ax, ay, ax, ay + ah);
-        roofGrad.addColorStop(0, '#5a5f62');
-        roofGrad.addColorStop(0.5, '#484c4f');
-        roofGrad.addColorStop(1, '#333638');
+        roofGrad.addColorStop(0, '#5a5f62'); roofGrad.addColorStop(0.5, '#484c4f'); roofGrad.addColorStop(1, '#333638');
         ctx.fillStyle = roofGrad;
         ctx.fillRect(ax, ay, aw, ah);
 
-        // рёбра жёсткости
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
         ctx.lineWidth = Math.max(1, tw * 0.012);
         for (let rx = ax + aw * 0.1; rx < ax + aw - aw * 0.1; rx += aw * 0.12) {
           ctx.beginPath(); ctx.moveTo(rx, ay + 2); ctx.lineTo(rx, ay + ah - 2); ctx.stroke();
         }
 
-        // вентиляция
         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
         ctx.beginPath(); ctx.arc(ax + aw * 0.3, ay + ah * 0.3, aw * 0.06, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(ax + aw * 0.7, ay + ah * 0.3, aw * 0.06, 0, Math.PI * 2); ctx.fill();
 
-        // ржавчина
         ctx.fillStyle = 'rgba(120, 70, 40, 0.3)';
         ctx.fillRect(ax + aw * 0.15, ay + ah * 0.55, aw * 0.3, ah * 0.2);
+
+        // дым над трубой
+        if (r1 > 0.6) {
+          const smokeX = ax + aw * 0.85;
+          const smokeY = ay + ah * 0.1;
+          for (let s = 0; s < 3; s++) {
+            const sr = tw * (0.06 + s * 0.03);
+            const sGrad = ctx.createRadialGradient(smokeX, smokeY - s * tw * 0.05, sr * 0.2, smokeX, smokeY - s * tw * 0.05, sr);
+            sGrad.addColorStop(0, 'rgba(200, 200, 190, 0.25)');
+            sGrad.addColorStop(1, 'rgba(200, 200, 190, 0)');
+            ctx.fillStyle = sGrad;
+            ctx.beginPath(); ctx.arc(smokeX, smokeY - s * tw * 0.05, sr, 0, Math.PI * 2); ctx.fill();
+          }
+        }
       } else {
-        // цистерны
         for (let i = 0; i < 2; i++) {
           const cx2 = tx + tw * (0.32 + i * 0.36);
           const cy2 = ty + th * (0.38 + r2 * 0.24);
           const rad = tw * 0.15;
 
-          // тень
           ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
           ctx.beginPath(); ctx.arc(cx2 + rad * 0.3, cy2 + rad * 0.35, rad, 0, Math.PI * 2); ctx.fill();
 
-          // корпус цистерны
           const tGrad = ctx.createRadialGradient(cx2 - rad * 0.4, cy2 - rad * 0.4, rad * 0.1, cx2, cy2, rad);
-          tGrad.addColorStop(0, '#8a8478');
-          tGrad.addColorStop(0.6, '#5a544a');
-          tGrad.addColorStop(1, '#2e2a26');
+          tGrad.addColorStop(0, '#8a8478'); tGrad.addColorStop(0.6, '#5a544a'); tGrad.addColorStop(1, '#2e2a26');
           ctx.fillStyle = tGrad;
           ctx.beginPath(); ctx.arc(cx2, cy2, rad, 0, Math.PI * 2); ctx.fill();
 
-          // обручи
           ctx.strokeStyle = 'rgba(20, 18, 16, 0.5)';
           ctx.lineWidth = Math.max(1, tw * 0.012);
           ctx.beginPath(); ctx.arc(cx2, cy2, rad * 0.7, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath(); ctx.arc(cx2, cy2, rad * 0.4, 0, Math.PI * 2); ctx.stroke();
 
-          // блик
           ctx.fillStyle = 'rgba(255, 250, 230, 0.25)';
           ctx.beginPath(); ctx.arc(cx2 - rad * 0.35, cy2 - rad * 0.35, rad * 0.18, 0, Math.PI * 2); ctx.fill();
         }
@@ -699,6 +737,45 @@
       ctx.strokeStyle = 'rgba(170, 175, 165, 0.28)';
       ctx.beginPath(); ctx.moveTo(tx, ty + th * 0.2); ctx.lineTo(tx + tw, ty + th * 0.73); ctx.stroke();
     }
+
+    // кусты и камни для field
+    if (sector.group === 'field') {
+      const bushCount = 2 + Math.floor(r1 * 4);
+      for (let i = 0; i < bushCount; i++) {
+        const bx = tx + tw * (0.15 + cellRand(mx, my, 400 + i) * 0.7);
+        const by = ty + th * (0.15 + cellRand(mx, my, 420 + i) * 0.7);
+        const br = tw * (0.04 + cellRand(mx, my, 440 + i) * 0.04);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath(); ctx.arc(bx + br * 0.4, by + br * 0.4, br, 0, Math.PI * 2); ctx.fill();
+        const bGrad = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.3, br * 0.1, bx, by, br);
+        bGrad.addColorStop(0, '#5a7a3c'); bGrad.addColorStop(0.7, '#3a5528'); bGrad.addColorStop(1, '#1e3018');
+        ctx.fillStyle = bGrad;
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+      }
+      const rockCount = 1 + Math.floor(r2 * 3);
+      for (let i = 0; i < rockCount; i++) {
+        const rx = tx + tw * (0.2 + cellRand(mx, my, 500 + i) * 0.6);
+        const ry = ty + th * (0.2 + cellRand(mx, my, 520 + i) * 0.6);
+        const rr = tw * (0.03 + cellRand(mx, my, 540 + i) * 0.05);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+        ctx.beginPath(); ctx.ellipse(rx + rr * 0.5, ry + rr * 0.5, rr * 1.1, rr * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+        const rGrad = ctx.createRadialGradient(rx - rr * 0.3, ry - rr * 0.3, rr * 0.1, rx, ry, rr);
+        rGrad.addColorStop(0, '#8a8478'); rGrad.addColorStop(0.6, '#5a544a'); rGrad.addColorStop(1, '#2e2a26');
+        ctx.fillStyle = rGrad;
+        ctx.beginPath(); ctx.ellipse(rx, ry, rr, rr * 0.8, cellRand(mx, my, 560 + i) * Math.PI, 0, Math.PI * 2); ctx.fill();
+      }
+      if (cellRand(mx, my, 600) > 0.6) {
+        ctx.strokeStyle = 'rgba(70, 60, 40, 0.35)';
+        ctx.lineWidth = Math.max(1, tw * 0.02);
+        ctx.setLineDash([Math.max(2, tw * 0.06), Math.max(2, tw * 0.06)]);
+        ctx.beginPath();
+        const x1 = tx + tw * 0.2, y1 = ty + th * 0.5;
+        const x2 = tx + tw * 0.8, y2 = ty + th * 0.5 + (cellRand(mx, my, 601) - 0.5) * th * 0.4;
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
   }
 
   const cachedMapCanvas = document.createElement('canvas');
@@ -729,7 +806,6 @@
       cctx.save(); cctx.globalCompositeOperation = 'overlay'; cctx.globalAlpha = 0.32;
       cctx.fillStyle = pat; cctx.fillRect(0, 0, bufW, bufH); cctx.restore();
     }
-    // виньетка
     const vig = cctx.createRadialGradient(bufW / 2, bufH / 2, Math.min(bufW, bufH) * 0.3, bufW / 2, bufH / 2, Math.max(bufW, bufH) * 0.75);
     vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
     vig.addColorStop(1, 'rgba(0, 0, 0, 0.35)');

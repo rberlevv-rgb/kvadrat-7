@@ -39,7 +39,8 @@ body {
   background:
     radial-gradient(circle at 18% 12%, rgba(217, 184, 108, 0.14) 0%, transparent 42%),
     radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.16) 0%, transparent 46%),
-    radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%);
+    radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%),
+    radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
 }
 
 .bg-grid {
@@ -52,6 +53,7 @@ body {
   -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
 }
 
+/* Пыль: только opacity, без transform — чтобы fixed-элемент не расширял страницу */
 .bg-dust {
   position: fixed; inset: 0; z-index: 2; pointer-events: none;
   background-image:
@@ -65,8 +67,23 @@ body {
 }
 
 @keyframes driftDust {
-  0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
-  100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
+  0% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+/* Туман: только opacity, без transform */
+.bg-fog {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(120, 130, 100, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 60%, rgba(80, 90, 70, 0.06) 0%, transparent 50%);
+  animation: fogDrift 30s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+
+@keyframes fogDrift {
+  0% { opacity: 0.6; }
+  100% { opacity: 0.9; }
 }
 
 .wrap { position: relative; z-index: 3; width: 100%; max-width: 440px; }
@@ -143,14 +160,30 @@ fieldset.box legend { color: var(--gold); font-size: 14px; font-weight: 600; pad
 .radar-frame {
   position: relative; border-radius: 8px; overflow: hidden;
   border: 1px solid rgba(217, 184, 108, 0.45);
-  background-color: transparent;
+  background: linear-gradient(180deg, rgba(20, 20, 18, 0.6) 0%, rgba(10, 10, 8, 0.8) 100%);
   box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(0, 0, 0, 0.45);
   padding: 6px;
+}
+
+/* Рамка-прицел */
+.radar-frame::before {
+  content: "";
+  position: absolute; inset: 6px;
+  border: 1px solid rgba(217, 184, 108, 0.15);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .radar-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
   display: block; z-index: 0; pointer-events: none;
+  animation: mapFadeIn 0.8s ease-out;
+}
+
+@keyframes mapFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .radar-frame::after {
@@ -174,12 +207,30 @@ fieldset.box legend { color: var(--gold); font-size: 14px; font-weight: 600; pad
 
 .mcell.adj, .mcell.locked { background: transparent; border: none; }
 .mcell.oob { background: transparent; border: none; visibility: hidden; pointer-events: none; }
-.mcell.active { background: transparent; border: none; color: #fff2c6; }
+
+/* Подсветка активной клетки */
+.mcell.active {
+  background: radial-gradient(circle, rgba(217, 184, 108, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  color: #fff2c6;
+}
+
+/* Подсветка соседних клеток */
+.mcell.adj {
+  background: radial-gradient(circle, rgba(217, 184, 108, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
 
 .stalker-icon {
   width: 64%; height: 64%; display: block;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 6px rgba(217, 184, 108, 0.45));
   pointer-events: none;
+  animation: stalkerPulse 2s ease-in-out infinite;
+}
+
+@keyframes stalkerPulse {
+  0%,100% { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.95)) drop-shadow(0 0 6px rgba(217,184,108,0.45)); }
+  50% { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.95)) drop-shadow(0 0 12px rgba(217,184,108,0.8)); }
 }
 
 .mcell.moving-to {
@@ -188,9 +239,24 @@ fieldset.box legend { color: var(--gold); font-size: 14px; font-weight: 600; pad
   animation: pulseTarget 0.85s ease-in-out infinite alternate;
 }
 
+/* Кольцо вокруг целевой клетки */
+.mcell.moving-to::after {
+  content: "";
+  position: absolute; inset: 15%;
+  border: 2px solid rgba(217, 184, 108, 0.6);
+  border-radius: 50%;
+  animation: pulseRing 0.85s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
 @keyframes pulseTarget {
   0% { opacity: 0.45; transform: scale(0.9); }
   100% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes pulseRing {
+  0% { opacity: 0.3; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1.1); }
 }
 
 .other-dot {
@@ -279,6 +345,12 @@ fieldset.box legend { color: var(--gold); font-size: 14px; font-weight: 600; pad
   color: #f3a6a2;
   background: rgba(74, 26, 26, 0.7);
   border-color: rgba(139, 58, 58, 0.65);
+  animation: hpPulse 1s ease-in-out infinite;
+}
+
+@keyframes hpPulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.7; }
 }
 
 .travel-track {
