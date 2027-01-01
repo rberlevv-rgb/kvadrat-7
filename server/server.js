@@ -1,11 +1,3 @@
-/* ============================================================
-   КВАДРАТ-7 — WebSocket server (этап 8)
-   + авторизация через game-ticket (JWT)
-   + синхронизация времени перехода/осмотра с клиентом
-   + серверный пересчёт atk
-   + заголовки безопасности
-   + РЕАЛЬНАЯ ПОГОДА (Open-Meteo, Москва) — рассылка всем клиентам
-   ============================================================ */
 'use strict';
 
 const http = require('http');
@@ -21,10 +13,9 @@ const { initDb, db } = require('./db');
 const PORT = process.env.PORT || 8080;
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-/* === ПОГОДА: конфиг (фиксированная точка — Москва) === */
 const WEATHER_LAT = 55.7558;
 const WEATHER_LON = 37.6173;
-const WEATHER_INTERVAL_MS = 10 * 60 * 1000; // 10 минут
+const WEATHER_INTERVAL_MS = 10 * 60 * 1000;
 let currentWeather = {
   weather: 'clear',
   code: 0,
@@ -35,28 +26,23 @@ let currentWeather = {
   visibility: 10000,
   updatedAt: 0
 };
-/* === /ПОГОДА: конфиг === */
 
 const rateLimit = require('express-rate-limit');
 
 const app = express();
 
-// Доверяем прокси (нужно для secure-cookie за nginx/Cloudflare)
 app.set('trust proxy', 1);
 
-// Rate limit на чувствительные эндпоинты (защита от брутфорса)
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 минут
-  max: 20,                   // 20 попыток на IP
+  windowMs: 15 * 60 * 1000,
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited' }
 });
 
-// Скрываем X-Powered-By: Express
 app.disable('x-powered-by');
 
-// Заголовки безопасности — до всего остального
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -64,18 +50,16 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-  // CSP: только свой origin, без инлайнов. frame-ancestors работает только в заголовке.
   res.setHeader(
     'Content-Security-Policy',
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'"
   );
-    if (IS_PROD) {
-      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  if (IS_PROD) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
   next();
 });
 
-// Логирование HTTP-запросов (метод, путь, статус, время)
 app.use((req, res, next) => {
   const t0 = Date.now();
   res.on('finish', () => {
@@ -87,7 +71,6 @@ app.use((req, res, next) => {
 app.use('/api', express.json({ limit: '64kb' }));
 app.use(cookieParser());
 
-// Ошибки парсинга JSON — отвечаем JSON, а не HTML
 app.use((err, req, res, next) => {
   if (err && (err.type === 'entity.parse.failed' || err instanceof SyntaxError)) {
     return res.status(400).json({ error: 'bad_json' });
@@ -95,13 +78,11 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
-// API-ответы не кэшируем (сессионные данные)
 app.use('/api', (req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   next();
 });
 
-// ⚠️ Block-list ДО express.static, иначе static раздаст серверные файлы
 app.use((req, res, next) => {
   const blocked = [
     '/server.js', '/auth.routes.js', '/db.js',
@@ -121,7 +102,6 @@ app.use('/api/captcha', authLimiter);
 app.use(makeAuthRouter());
 app.use(express.static(path.join(__dirname, '..'), {
   setHeaders(res, filePath) {
-    // HTML зависит от сессии — пусть прокси не кэширует между пользователями
     if (filePath.endsWith('.html')) {
       res.setHeader('Vary', 'Cookie');
       res.setHeader('Cache-Control', 'no-cache');
@@ -129,7 +109,6 @@ app.use(express.static(path.join(__dirname, '..'), {
   }
 }));
 
-// Явный JSON-404 для неизвестных /api/* (а не HTML от static)
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'not_found' });
 });
@@ -156,13 +135,11 @@ server.on('error', (e) => {
   process.exit(1);
 });
 
-// ⚠️ Глобальная ссылка для синхронизации atk/maxHp из auth.routes.js
 const players = new Map();
 global.__KV7_WS_PLAYERS__ = players;
 
 process.on('SIGTERM', () => {
   console.log('[shutdown] SIGTERM');
-  // Закрываем активные WS-соединения (код 1001 = going away)
   for (const [, p] of players) {
     try { p.ws.close(1001, 'server_shutdown'); } catch (_) {}
   }
@@ -172,17 +149,13 @@ process.on('SIGTERM', () => {
 });
 
 const MAP_SIZE = 100;
-const SPAWN_INTERVAL_MS = 60000;
-const LOOT_CHANCE = 0.28; // 28% клеток дают лут при осмотре
-const MONSTER_CHANCE = 0.22; // 22% клеток дают монстра
-const EQUIP_CHANCE = 0.07; // 7% от лута — экипировка (было 22%)
+const SPAWN_INTERVAL_MS = 30000;
 const BAG_CAPACITY = 12;
-const BAG_ITEM_PENALTY_MS = 150; // должно совпадать с KV7.CONST.BAG_ITEM_PENALTY_MS
+const BAG_ITEM_PENALTY_MS = 150;
 const BASE_ATK = 15;
 const BASE_MAX_HP = 100;
 const SEARCH_DURATION_DEFAULT = 2500;
 
-// ⚠️ Совпадает с BIOME_GROUPS/game.html
 const BIOME_TERRAIN = {
   field: 1900, forest: 2500, settlement: 1800, industrial: 2300,
   bunker: 2600, quarry: 3200, swamp: 3600,
@@ -228,7 +201,6 @@ function broadcast(obj, excludeId) {
 
 function broadcastAll(obj) { broadcast(obj, null); }
 
-/* === ПОГОДА: функции === */
 function mapWmoToGame(code, precip) {
   if (code === 0) return { weather: 'clear', intensity: 0 };
   if (code <= 3) return { weather: 'clear', intensity: 0.1 };
@@ -271,17 +243,16 @@ async function fetchRealWeather() {
 function broadcastWeather() {
   broadcastAll({ type: 'weather', ...currentWeather });
 }
-/* === /ПОГОДА: функции === */
 
 function isAdjacentOrSame(nx, ny, cx, cy) {
   return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
 }
 
 const MONSTERS = [
-  { name: 'Гончая Сдвига', hp: 34, atk: 10, reward: 15 },
-  { name: 'Падальщик', hp: 48, atk: 13, reward: 22 },
-  { name: 'Бронированный вепрь', hp: 64, atk: 17, reward: 32 },
-  { name: 'Прыгун', hp: 78, atk: 21, reward: 45 }
+  { name: 'Гончая Сдвига', hp: 38, atk: 12, reward: 12 },
+  { name: 'Падальщик', hp: 54, atk: 15, reward: 18 },
+  { name: 'Бронированный вепрь', hp: 72, atk: 19, reward: 26 },
+  { name: 'Прыгун', hp: 88, atk: 24, reward: 36 }
 ];
 
 const EQUIP_DROPS = [
@@ -298,6 +269,8 @@ const LOOT_BY_GROUP = {
     { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
     { name: 'Целебный сбор', desc: '+30 HP', type: 'heal', val: 30, rare: false },
     { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
+    { name: 'Консервы', desc: '+30 голода', type: 'food', val: 30, rare: false },
+    { name: 'Вода', desc: '+40 жажды', type: 'water', val: 40, rare: false },
     { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true },
     { name: 'Ядро Сдвига', desc: 'обналичить +95 ◈', type: 'money', val: 95, rare: true }
   ],
@@ -305,12 +278,17 @@ const LOOT_BY_GROUP = {
     { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
     { name: 'Аптечка', desc: '+45 HP', type: 'heal', val: 45, rare: false },
     { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
+    { name: 'Консервы', desc: '+30 голода', type: 'food', val: 30, rare: false },
+    { name: 'Вода', desc: '+40 жажды', type: 'water', val: 40, rare: false },
+    { name: 'Энергетик', desc: '+25 энергии', type: 'energy', val: 25, rare: false },
     { name: 'Старые жетоны', desc: 'обналичить +35 ◈', type: 'money', val: 35, rare: false },
     { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true }
   ],
   highRisk: [
     { name: 'Армейская аптечка', desc: '+60 HP', type: 'heal', val: 60, rare: false },
     { name: 'Бронебойные 5.45', desc: '+3 к урону', type: 'atk', val: 3, rare: false },
+    { name: 'Энергетик', desc: '+25 энергии', type: 'energy', val: 25, rare: false },
+    { name: 'Армейский паёк', desc: '+50 голода, +30 жажды', type: 'ration', val: 50, rare: true },
     { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true },
     { name: 'Ядро Сдвига', desc: 'обналичить +95 ◈', type: 'money', val: 95, rare: true },
     { name: 'Контейнер Сдвига', desc: 'обналичить +120 ◈', type: 'money', val: 120, rare: true }
@@ -319,11 +297,12 @@ const LOOT_BY_GROUP = {
     { name: 'Автоаптечка', desc: '+35 HP', type: 'heal', val: 35, rare: false },
     { name: 'Бинт', desc: '+20 HP', type: 'heal', val: 20, rare: false },
     { name: 'Патроны 5.45', desc: '+2 к урону', type: 'atk', val: 2, rare: false },
+    { name: 'Вода', desc: '+40 жажды', type: 'water', val: 40, rare: false },
+    { name: 'Консервы', desc: '+30 голода', type: 'food', val: 30, rare: false },
     { name: 'Осколок «Янтарь»', desc: 'обналичить +55 ◈', type: 'money', val: 55, rare: true }
   ]
 };
 
-// ⚠️ То же, что BIOME_GROUPS + дороги/база в game.html
 function getSectorGroup(mx, my) {
   if (mx <= 3 && my <= 3) return 'base';
   const r = (Math.abs(mx * 7 + my * 13) % 10);
@@ -374,10 +353,8 @@ function computeSearchDuration(p, group) {
 }
 
 function rollSectorLoot(group) {
-  // Сначала решаем: будет ли вообще лут на этой клетке
-  if (Math.random() > LOOT_CHANCE) return null;
-
-  if (Math.random() < EQUIP_CHANCE) {
+  const equipChance = 0.22;
+  if (Math.random() < equipChance) {
     return { ...EQUIP_DROPS[Math.floor(Math.random() * EQUIP_DROPS.length)] };
   }
   let pool = LOOT_BY_GROUP.road;
@@ -392,7 +369,7 @@ function performSectorLootGeneration(cx, cy) {
   const group = getSectorGroup(cx, cy);
   cell.lastSpawn = Date.now();
   if (!cell.loot) cell.loot = rollSectorLoot(group);
-  if (group !== 'base' && !cell.monster && Math.random() < MONSTER_CHANCE) {
+  if (group !== 'base' && !cell.monster && Math.random() < 0.35) {
     const tpl = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
     cell.monster = { ...tpl, maxHp: tpl.hp };
   }
@@ -433,6 +410,10 @@ wss.on('connection', (ws, req) => {
     x: 0, y: 0,
     atk: BASE_ATK,
     maxHp: BASE_MAX_HP,
+    energy: 100,
+    hunger: 100,
+    thirst: 100,
+    lastVitalAt: Date.now(),
     equipment: null,
     skills: null,
     talents: null,
@@ -497,6 +478,9 @@ wss.on('connection', (ws, req) => {
           if (fresh && typeof fresh === 'object') {
             if (Number.isFinite(Number(fresh.atk))) p.atk = Math.max(1, Math.min(100, Number(fresh.atk)));
             if (Number.isFinite(Number(fresh.maxHp))) p.maxHp = Math.max(20, Math.min(500, Number(fresh.maxHp)));
+            if (Number.isFinite(Number(fresh.energy))) p.energy = Math.max(0, Math.min(100, Number(fresh.energy)));
+            if (Number.isFinite(Number(fresh.hunger))) p.hunger = Math.max(0, Math.min(100, Number(fresh.hunger)));
+            if (Number.isFinite(Number(fresh.thirst))) p.thirst = Math.max(0, Math.min(100, Number(fresh.thirst)));
             p.equipment = fresh.equipment || null;
             p.skills = fresh.skills || null;
             p.talents = fresh.talents || null;
@@ -505,7 +489,13 @@ wss.on('connection', (ws, req) => {
 
           send(ws, { type: 'auth-ok', id });
 
-          /* === ПОГОДА: отправить новому клиенту актуальную погоду сразу === */
+          send(ws, {
+            type: 'vitals',
+            energy: p.energy,
+            hunger: p.hunger,
+            thirst: p.thirst
+          });
+
           send(ws, { type: 'weather', ...currentWeather });
 
           send(ws, {
@@ -555,6 +545,13 @@ wss.on('connection', (ws, req) => {
         if (p.pendingMove) { send(ws, { type: 'move-rejected', reason: 'busy' }); return; }
         if (p.pendingSearch) { send(ws, { type: 'move-rejected', reason: 'searching' }); return; }
 
+        const energyCost = 5 + Math.floor(Math.random() * 4);
+        if ((Number(p.energy) || 0) < energyCost) {
+          send(ws, { type: 'move-rejected', reason: 'no-energy' });
+          return;
+        }
+        p.energy = Math.max(0, (Number(p.energy) || 0) - energyCost);
+
         const bagLen = Number.isFinite(Number(msg.bagLen))
           ? Math.max(0, Math.min(BAG_CAPACITY, Number(msg.bagLen)))
           : p.bagLen;
@@ -594,6 +591,10 @@ wss.on('connection', (ws, req) => {
         p.x = 0; p.y = 0;
         p.pendingMove = null;
         p.pendingSearch = null;
+        p.energy = 100;
+        p.hunger = 100;
+        p.thirst = 100;
+        p.lastVitalAt = Date.now();
         broadcast({ type: 'player-moved', id, x: 0, y: 0, endsAt: Date.now() }, id);
         break;
       }
@@ -625,6 +626,13 @@ wss.on('connection', (ws, req) => {
         if (Date.now() - (cell.lastSpawn || 0) < SPAWN_INTERVAL_MS) {
           send(ws, { type: 'search-rejected', reason: 'cooldown' }); return;
         }
+
+        const energyCost = 3;
+        if ((Number(p.energy) || 0) < energyCost) {
+          send(ws, { type: 'search-rejected', reason: 'no-energy' });
+          return;
+        }
+        p.energy = Math.max(0, (Number(p.energy) || 0) - energyCost);
 
         const now = Date.now();
         const group = getSectorGroup(sx, sy);
@@ -829,9 +837,25 @@ setInterval(() => {
   }
 }, 30000);
 
-/* === ПОГОДА: планировщик (первый запрос + каждые 10 минут) === */
+setInterval(() => {
+  const now = Date.now();
+  for (const [, p] of players) {
+    if (!p.authed) continue;
+    const dt = (now - (p.lastVitalAt || now)) / 1000;
+    if (dt < 5) continue;
+    p.lastVitalAt = now;
+    p.hunger = Math.max(0, (Number(p.hunger) || 100) - dt / 30);
+    p.thirst = Math.max(0, (Number(p.thirst) || 100) - dt / 25);
+    if (!p.pendingMove && !p.pendingSearch) {
+      p.energy = Math.min(100, (Number(p.energy) || 0) + dt);
+    }
+    if ((p.hunger <= 0 || p.thirst <= 0) && p.ws && p.ws.readyState === 1) {
+      send(p.ws, { type: 'vitals-warning', hunger: p.hunger, thirst: p.thirst });
+    }
+  }
+}, 5000);
+
 fetchRealWeather().then(broadcastWeather);
 setInterval(() => { fetchRealWeather().then(broadcastWeather); }, WEATHER_INTERVAL_MS);
-/* === /ПОГОДА: планировщик === */
 
 console.log(`КВАДРАТ-7 relay server (этап 8) запущен на порту ${PORT}`);
