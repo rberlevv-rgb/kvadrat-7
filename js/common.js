@@ -1,10 +1,10 @@
 /* ============================================================
-   КВАДРАТ-7 — общий модуль
+   КВАДРАТ-7 — общий модуль (без гостевого режима)
    ============================================================ */
 (function (global) {
   'use strict';
 
-  const KV7_VERSION = '2.1.0';
+  const KV7_VERSION = '2.2.0';
 
   const API_BASE = '';
 
@@ -46,6 +46,7 @@
   }
 
   async function apiMe() {
+    if (!navigator.onLine) return undefined;
     try {
       const r = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
       if (r.status === 401 || r.status === 403) return null;
@@ -55,6 +56,7 @@
   }
 
   async function apiGetPlayer() {
+    if (!navigator.onLine) return undefined;
     try {
       const r = await fetch(`${API_BASE}/api/player`, { credentials: 'include' });
       if (r.status === 401 || r.status === 403) return null;
@@ -74,6 +76,7 @@
     if (_savePlayerTimer) clearTimeout(_savePlayerTimer);
     _savePlayerTimer = setTimeout(async () => {
       _pendingSave = null;
+      if (!navigator.onLine) return;
       try {
         const r = await fetch(`${API_BASE}/api/player`, {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -93,6 +96,7 @@
     _pendingSave = null;
     if (_savePlayerTimer) { clearTimeout(_savePlayerTimer); _savePlayerTimer = null; }
     if (player && typeof player === 'object') player.savedAt = Date.now();
+    if (!navigator.onLine) return;
     const body = JSON.stringify({ player });
     if (navigator.sendBeacon) {
       try {
@@ -110,6 +114,7 @@
   }
 
   async function apiGameTicket() {
+    if (!navigator.onLine) return undefined;
     try {
       const r = await fetch(`${API_BASE}/api/game-ticket`, { method: 'POST', credentials: 'include' });
       if (r.status === 401 || r.status === 403) return null;
@@ -312,10 +317,9 @@
       currentUsername && Object.prototype.hasOwnProperty.call(users, currentUsername) &&
       users[currentUsername] && typeof users[currentUsername] === 'object'
     );
-    const isGuestFallback = !hasRegisteredUser;
 
     try {
-      raw = hasRegisteredUser ? users[currentUsername] : readJson(KEYS.GUEST, null);
+      raw = hasRegisteredUser ? users[currentUsername] : null;
     } catch (_) { raw = null; }
 
     let cloned = null;
@@ -324,11 +328,7 @@
     }
 
     const player = normalizePlayer(cloned, currentUsername);
-    if (isGuestFallback) {
-      player.username = currentUsername || player.username || 'Гость';
-      player.faction = player.faction || 'Свободные';
-    }
-    return { player: player, users: users, currentUsername: currentUsername, isGuestFallback: isGuestFallback };
+    return { player: player, users: users, currentUsername: currentUsername, isGuestFallback: false };
   }
 
   function safeLoadPlayer() {
@@ -337,21 +337,19 @@
     } catch (e) {
       console.error('[KV7] safeLoadPlayer error:', e);
       const p = createDefaultPlayer(null);
-      return { player: p, users: {}, currentUsername: null, isGuestFallback: true };
+      return { player: p, users: {}, currentUsername: null, isGuestFallback: false };
     }
   }
 
   function savePlayer(ctx, extra) {
     if (!ctx || typeof ctx !== 'object') return;
-    const { player, users, currentUsername, isGuestFallback } = ctx;
+    const { player, users, currentUsername } = ctx;
     if (!player || typeof player !== 'object') return;
     player.lastMsg = CONST.DEFAULT_CELL_MSG;
     player.savedAt = Date.now();
-    if (!isGuestFallback && currentUsername && users && typeof users === 'object') {
+    if (currentUsername && users && typeof users === 'object') {
       users[currentUsername] = player;
       writeJson(KEYS.USERS, users);
-    } else {
-      writeJson(KEYS.GUEST, player);
     }
     if (extra && extra.cells) writeJson(KEYS.CELLS, extra.cells);
   }
@@ -556,7 +554,7 @@
   function computeStateSignature() {
     try {
       if (!primaryStorage) return '';
-      const keys = [KEYS.USERS, KEYS.GUEST, KEYS.CELLS, KEYS.RADIO, KEYS.SETTINGS];
+      const keys = [KEYS.USERS, KEYS.CELLS, KEYS.RADIO, KEYS.SETTINGS];
       let h = 2166136261;
       for (const k of keys) {
         const s = primaryStorage.getItem(k) || '';
@@ -629,9 +627,8 @@
         }
       } catch (_) {}
     }
-    const isGameKey = e.key === KEYS.USERS || e.key === KEYS.GUEST ||
-      e.key === KEYS.CELLS || e.key === KEYS.RADIO ||
-      e.key === KEYS.SETTINGS || e.key === 'kvadrat7_sync_ping';
+    const isGameKey = e.key === KEYS.USERS || e.key === KEYS.CELLS ||
+      e.key === KEYS.RADIO || e.key === KEYS.SETTINGS || e.key === 'kvadrat7_sync_ping';
     if (!isGameKey) return;
     if (channel && e.key === 'kvadrat7_sync_ping') return;
     notifyStateListeners({ type: 'state-changed', source: 'storage', via: 'storage' });
@@ -668,7 +665,7 @@
     getCurrentSource: function () { return currentSource; }
   };
 
-  console.log('[KV7] common.js v' + KV7_VERSION + ' loaded');
+  console.log('[KV7] common.js v' + KV7_VERSION + ' loaded (no guest mode)');
 
   (function () {
     'use strict';
