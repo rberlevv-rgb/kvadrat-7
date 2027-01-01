@@ -133,13 +133,13 @@
   };
 
   const CONST = {
-  MAP_SIZE: 100, RADAR_RADIUS: 2, BAG_CAPACITY: 12,
-  BAG_ITEM_PENALTY_MS: 150, SPAWN_INTERVAL_MS: 60000,   // ← было 30000
-  MOVE_TICK_MS: 80, REGION_STEP: 6, MAX_SKILL_LEVEL: 10,
-  MAX_TERRAIN_MS: 3600, MAX_MOVE_DURATION_MS: 3600 + 12 * 150,
-  MAX_SEARCH_DURATION_MS: 5000,
-  DEFAULT_CELL_MSG: 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.'
-};
+    MAP_SIZE: 100, RADAR_RADIUS: 2, BAG_CAPACITY: 12,
+    BAG_ITEM_PENALTY_MS: 150, SPAWN_INTERVAL_MS: 30000,
+    MOVE_TICK_MS: 80, REGION_STEP: 6, MAX_SKILL_LEVEL: 10,
+    MAX_TERRAIN_MS: 3600, MAX_MOVE_DURATION_MS: 3600 + 12 * 150,
+    MAX_SEARCH_DURATION_MS: 5000,
+    DEFAULT_CELL_MSG: 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.'
+  };
 
   const DEFAULT_SETTINGS = { sound: true, vibration: true, dust: true, showCoords: true, autoCenter: true };
 
@@ -223,6 +223,9 @@
     return {
       username: username || 'Гость', faction: f,
       hp: maxHp, maxHp: maxHp, atk: atk, bonusAtk: 0, money: money,
+      energy: 100, maxEnergy: 100,
+      hunger: 100, thirst: 100,
+      lastVitalAt: Date.now(),
       x: 0, y: 0, bag: [],
       equipment: { weapon: null, armor: null, device: null },
       skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
@@ -246,6 +249,10 @@
       if (slot === 'weapon') atk += Number(it.val) || 0;
       if (slot === 'armor') maxHp += Number(it.val) || 0;
     }
+    const hunger = Number(p.hunger) || 100;
+    const thirst = Number(p.thirst) || 100;
+    if (hunger < 30) atk = Math.max(1, Math.round(atk * 0.8));
+    if (thirst < 30) atk = Math.max(1, Math.round(atk * 0.85));
     p.atk = Math.max(1, atk);
     p.maxHp = Math.max(20, maxHp);
     if (!Number.isFinite(Number(p.hp))) p.hp = p.maxHp;
@@ -262,6 +269,10 @@
     p.atk = Number(p.atk) || BASE_ATK;
     p.bonusAtk = Math.max(0, Number(p.bonusAtk) || 0);
     p.money = Number(p.money) || 0;
+    p.energy = Math.max(0, Math.min(100, Number.isFinite(Number(p.energy)) ? Number(p.energy) : 100));
+    p.hunger = Math.max(0, Math.min(100, Number.isFinite(Number(p.hunger)) ? Number(p.hunger) : 100));
+    p.thirst = Math.max(0, Math.min(100, Number.isFinite(Number(p.thirst)) ? Number(p.thirst) : 100));
+    p.lastVitalAt = Number(p.lastVitalAt) || Date.now();
     p.x = Math.max(0, Math.min(CONST.MAP_SIZE - 1, Number.isFinite(Number(p.x)) ? Number(p.x) : 0));
     p.y = Math.max(0, Math.min(CONST.MAP_SIZE - 1, Number.isFinite(Number(p.y)) ? Number(p.y) : 0));
     if (!p.equipment || typeof p.equipment !== 'object') p.equipment = {};
@@ -409,6 +420,47 @@
     player.pendingMove = null; player.x = toX; player.y = toY;
     const leveledOrient = grantSkillXp(player, 'orient', 1);
     return { moved: true, leveledOrient: leveledOrient, x: toX, y: toY };
+  }
+
+  function tickVitals(p) {
+    if (!p || typeof p !== 'object') return { hunger: 100, thirst: 100, energy: 100, damaged: 0 };
+    const now = Date.now();
+    const last = Number(p.lastVitalAt) || now;
+    const dt = Math.max(0, (now - last) / 1000);
+    if (dt < 1) return { hunger: p.hunger || 100, thirst: p.thirst || 100, energy: p.energy || 100, damaged: 0 };
+    p.lastVitalAt = now;
+
+    const hungerLoss = dt / 30;
+    const thirstLoss = dt / 25;
+    p.hunger = Math.max(0, (Number(p.hunger) || 100) - hungerLoss);
+    p.thirst = Math.max(0, (Number(p.thirst) || 100) - thirstLoss);
+
+    const busy = Boolean(p.pendingMove || p.pendingSearch);
+    if (!busy) {
+      p.energy = Math.min(100, (Number(p.energy) || 0) + dt * 1);
+    } else {
+      p.energy = Math.max(0, (Number(p.energy) || 0));
+    }
+
+    let damaged = 0;
+    if (p.hunger <= 0 || p.thirst <= 0) {
+      damaged = Math.max(1, Math.round(dt));
+      p.hp = Math.max(0, (Number(p.hp) || 0) - damaged);
+    }
+    return { hunger: p.hunger, thirst: p.thirst, energy: p.energy, damaged: damaged };
+  }
+
+  function spendEnergy(p, amount) {
+    if (!p) return false;
+    const e = Number(p.energy) || 0;
+    if (e < amount) return false;
+    p.energy = Math.max(0, e - amount);
+    return true;
+  }
+
+  function restoreEnergy(p, amount) {
+    if (!p) return;
+    p.energy = Math.min(100, (Number(p.energy) || 0) + amount);
   }
 
   function buildSectorUrl(tx, ty) {
@@ -603,6 +655,9 @@
     getValidPendingMove: getValidPendingMove,
     getValidPendingSearch: getValidPendingSearch,
     finalizeMoveIfDue: finalizeMoveIfDue,
+    tickVitals: tickVitals,
+    spendEnergy: spendEnergy,
+    restoreEnergy: restoreEnergy,
     buildSectorUrl: buildSectorUrl, rememberSectorPage: rememberSectorPage,
     saveScrollPosition: saveScrollPosition, restoreScrollPosition: restoreScrollPosition,
     findVisibleAnchor: findVisibleAnchor, runWithStableScroll: runWithStableScroll,
@@ -615,9 +670,6 @@
 
   console.log('[KV7] common.js v' + KV7_VERSION + ' loaded');
 
-  /* ============================================================
-     ПЕРЕХОД МЕЖДУ СТРАНИЦАМИ (fade)
-     ============================================================ */
   (function () {
     'use strict';
 
