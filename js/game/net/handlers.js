@@ -228,14 +228,24 @@
             persistOnly();
             renderPanels();
           });
-          KV7.game.logic.search.startSearchTimer();
+          /* Запускаем таймер только если ещё не идёт */
+          if (state.searchTimerId === null) {
+            KV7.game.logic.search.startSearchTimer();
+          } else {
+            KV7.game.logic.search.updateSearchProgressUI();
+          }
         }
         break;
       }
       case 'player-search-complete': {
         if (msg.id === state.myServerId) {
           KV7.game.state.clearSearchTimer();
+          /* Если pendingSearch уже пуст — completePendingSearch просто сбросит UI */
           KV7.game.logic.search.completePendingSearch();
+          /* На всякий случай — сбрасываем UI принудительно */
+          if (KV7.game.logic.search.resetSearchUI) {
+            KV7.game.logic.search.resetSearchUI();
+          }
         }
         break;
       }
@@ -289,6 +299,7 @@
         state.currentLogMsg = reason === 'not-on-cell' ? 'Вы не на этой клетке.'
           : reason === 'no-loot' ? 'Лута уже нет — кто-то забрал.'
           : reason === 'no-monster' ? 'Монстра уже нет — кто-то убил.'
+          : reason === 'bag-full' ? 'Рюкзак полон — освободите слот.'
           : 'Действие отклонено сервером.';
         renderPanels();
         break;
