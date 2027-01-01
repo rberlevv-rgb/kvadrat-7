@@ -11,6 +11,7 @@
     "express": "^4.19.2",
     "cookie-parser": "^1.4.6",
     "@libsql/client": "^0.14.0",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "express-rate-limit": "^7.4.0"
   }
 }
