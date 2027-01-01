@@ -252,7 +252,7 @@ body::after {
     radial-gradient(1.2px 1.2px at 84% 72%, var(--dust-gold-mid), transparent),
     radial-gradient(1px 1px at 28% 82%, var(--dust-white-2), transparent),
     radial-gradient(1.5px 1.5px at 60% 40%, var(--dust-gold-weak), transparent);
-  animation: driftDust 18s linear infinite alternate;
+  /* animation: driftDust 18s linear infinite alternate; */
 }
 @keyframes driftDust { 0%{transform:translateY(0) translateX(0);opacity:.7;} 100%{transform:translateY(-22px) translateX(10px);opacity:1;} }
 
@@ -319,7 +319,7 @@ body::after {
   background: linear-gradient(90deg, transparent, var(--gold-60), transparent);
   background-size: 200% 100%;
   animation: dividerShift 6s ease-in-out infinite;
-  overflow: visible;
+  overflow: hidden;
 }
 .title-divider::after {
   content: "";
