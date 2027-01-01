@@ -552,6 +552,8 @@ wss.on('connection', (ws, req) => {
         }
         p.energy = Math.max(0, (Number(p.energy) || 0) - energyCost);
 
+        send(ws, { type: 'vitals', energy: p.energy, hunger: p.hunger, thirst: p.thirst });
+
         const bagLen = Number.isFinite(Number(msg.bagLen))
           ? Math.max(0, Math.min(BAG_CAPACITY, Number(msg.bagLen)))
           : p.bagLen;
@@ -633,6 +635,8 @@ wss.on('connection', (ws, req) => {
           return;
         }
         p.energy = Math.max(0, (Number(p.energy) || 0) - energyCost);
+
+        send(ws, { type: 'vitals', energy: p.energy, hunger: p.hunger, thirst: p.thirst });
 
         const now = Date.now();
         const group = getSectorGroup(sx, sy);
