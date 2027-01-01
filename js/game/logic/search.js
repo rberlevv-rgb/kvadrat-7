@@ -27,6 +27,20 @@
     if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
   }
 
+  function resetSearchUI() {
+    const fillEl = document.getElementById('search-fill');
+    if (fillEl) fillEl.style.width = '0%';
+    const secEl = document.getElementById('search-sec');
+    if (secEl) secEl.textContent = '0.0';
+    const btnSecEl = document.getElementById('btn-search-sec');
+    if (btnSecEl) btnSecEl.textContent = '0.0';
+    const navSearchSecEl = document.getElementById('nav-search-sec');
+    if (navSearchSecEl) navSearchSecEl.textContent = '0.0';
+    const topSec = document.getElementById('nav-search-top-sec');
+    if (topSec) topSec.textContent = '0.0';
+    if (!KV7.game.state.getActiveMove()) updatePanelStatusBar(0);
+  }
+
   function updateSearchProgressUI() {
     const ps = KV7.game.state.getActiveSearch();
     const fillEl = document.getElementById('search-fill');
@@ -64,7 +78,9 @@
       if (topSec) topSec.textContent = leftSec;
     }
 
-    if (leftMs <= 0) completePendingSearch();
+    if (leftMs <= 0) {
+      completePendingSearch();
+    }
   }
 
   function startSearchTimer() {
@@ -101,7 +117,9 @@
     if (state.searchCompleting) return;
     const ps = KV7.game.state.getActiveSearch();
     if (!ps) {
+      /* Нет активного поиска — просто сбрасываем UI, чтобы не зависало */
       KV7.game.state.clearSearchTimer();
+      resetSearchUI();
       return;
     }
     state.searchCompleting = true;
@@ -117,24 +135,24 @@
 
         /* Локальная генерация лута, если сокета нет */
         if (!state.socketConnected && !targetCell.loot && !targetCell.monster) {
-  const loot = rollSectorLoot(sector.group, state.player);
-  if (loot) targetCell.loot = loot;
-  if (sector.group !== 'base' && Math.random() < 0.22) {
-    const m = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
-    targetCell.monster = Object.assign({}, m, { maxHp: m.hp });
-  }
-  targetCell.lastSpawn = Date.now();
-}
+          const loot = rollSectorLoot(sector.group, state.player);
+          if (loot) targetCell.loot = loot;
+          if (sector.group !== 'base' && Math.random() < 0.28) {
+            const m = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+            targetCell.monster = Object.assign({}, m, { maxHp: m.hp });
+          }
+          targetCell.lastSpawn = Date.now();
+        }
 
         let msg;
-if (targetCell.loot) {
-  msg = 'Осмотр завершён: найдено «' + targetCell.loot.name + '» (' + targetCell.loot.desc + ').';
-  if (targetCell.monster) msg += ' Замечен враг: ' + targetCell.monster.name + '!';
-} else if (targetCell.monster) {
-  msg = 'Осмотр завершён. Замечен враг: ' + targetCell.monster.name + '!';
-} else {
-  msg = 'Осмотр завершён. Ничего не найдено — сектор пуст.';
-}
+        if (targetCell.loot) {
+          msg = 'Осмотр завершён: найдено «' + targetCell.loot.name + '» (' + targetCell.loot.desc + ').';
+          if (targetCell.monster) msg += ' Замечен враг: ' + targetCell.monster.name + '!';
+        } else if (targetCell.monster) {
+          msg = 'Осмотр завершён. Замечен враг: ' + targetCell.monster.name + '!';
+        } else {
+          msg = 'Осмотр завершён. Ничего не найдено — сектор пуст.';
+        }
         if (leveledSearch) msg += ' Поиск повышен до ур. ' + state.player.skills.search + ' (+1 очко таланта)!';
         state.currentLogMsg = msg;
 
@@ -144,7 +162,7 @@ if (targetCell.loot) {
         if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
           KV7.game.ui.panels.render();
         }
-      }, document.getElementById('btn-search').closest('fieldset.box'));
+      }, document.getElementById('btn-search') ? document.getElementById('btn-search').closest('fieldset.box') : null);
     } finally {
       state.searchCompleting = false;
     }
@@ -155,6 +173,7 @@ if (targetCell.loot) {
     updateSearchProgressUI: updateSearchProgressUI,
     startSearchTimer: startSearchTimer,
     completePendingSearch: completePendingSearch,
-    performSectorLootGeneration: performSectorLootGeneration
+    performSectorLootGeneration: performSectorLootGeneration,
+    resetSearchUI: resetSearchUI
   };
 })();
