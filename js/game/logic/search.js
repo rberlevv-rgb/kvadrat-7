@@ -117,7 +117,6 @@
     if (state.searchCompleting) return;
     const ps = KV7.game.state.getActiveSearch();
     if (!ps) {
-      /* Нет активного поиска — просто сбрасываем UI, чтобы не зависало */
       KV7.game.state.clearSearchTimer();
       resetSearchUI();
       return;
@@ -133,7 +132,6 @@
         const leveledSearch = result.leveledSearch;
         state.cell = targetCell;
 
-        /* Локальная генерация лута, если сокета нет */
         if (!state.socketConnected && !targetCell.loot && !targetCell.monster) {
           const loot = rollSectorLoot(sector.group, state.player);
           if (loot) targetCell.loot = loot;
