@@ -75,7 +75,8 @@
     if (targetX === state.x && targetY === state.y) return;
 
     const energyCost = 5;
-    if ((Number(player.energy) || 0) < energyCost) {
+    const prevEnergy = Number(player.energy) || 0;
+    if (prevEnergy < energyCost) {
       applyAction('Недостаточно энергии для перехода. Отдохните (↻) или используйте энергетик.');
       return;
     }
@@ -83,6 +84,12 @@
     const nowMs = Date.now();
     if (nowMs - state.lastMoveSendAt < 220) return;
     state.lastMoveSendAt = nowMs;
+
+    // Оптимистичное списание энергии на клиенте
+    player.energy = Math.max(0, prevEnergy - energyCost);
+    if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
+      KV7.game.ui.panels.render();
+    }
 
     if (state.socketConnected && sendToServer({
       type: 'move-start',
@@ -98,7 +105,6 @@
     const now = Date.now();
     runWithStableScroll(function () {
       clearFlashMessage();
-      player.energy = Math.max(0, (Number(player.energy) || 0) - energyCost);
       player.pendingMove = {
         toX: targetX,
         toY: targetY,
@@ -120,9 +126,16 @@
     if (!KV7.game.state.canSearchCell(state.cell)) return;
 
     const energyCost = 3;
-    if ((Number(player.energy) || 0) < energyCost) {
+    const prevEnergy = Number(player.energy) || 0;
+    if (prevEnergy < energyCost) {
       applyAction('Недостаточно энергии для осмотра. Отдохните (↻).');
       return;
+    }
+
+    // Оптимистичное списание энергии на клиенте
+    player.energy = Math.max(0, prevEnergy - energyCost);
+    if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
+      KV7.game.ui.panels.render();
     }
 
     if (state.socketConnected && sendToServer({ type: 'search-start', x: state.x, y: state.y })) {
@@ -132,7 +145,6 @@
     const details = KV7.game.logic.durations.getSearchTimeDetails(state.x, state.y);
     const now = Date.now();
     runWithStableScroll(function () {
-      player.energy = Math.max(0, (Number(player.energy) || 0) - energyCost);
       player.pendingSearch = { x: state.x, y: state.y, startedAt: now, endsAt: now + details.totalMs };
       persistOnly();
       if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
