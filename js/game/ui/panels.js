@@ -209,6 +209,14 @@
   }
 
   function render() {
+document.querySelectorAll('fieldset.box').forEach(function (box) {
+  if (!box.querySelector('.scan-line')) {
+    const line = document.createElement('div');
+    line.className = 'scan-line';
+    line.setAttribute('aria-hidden', 'true');
+    box.appendChild(line);
+  }
+});
     const player = state.player;
     if (!player) return;
 
