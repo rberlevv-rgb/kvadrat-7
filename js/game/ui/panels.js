@@ -63,6 +63,8 @@
   const updateSearchProgressUI = KV7.game.logic.search.updateSearchProgressUI;
   const completePendingSearch = KV7.game.logic.search.completePendingSearch;
 
+  let lastCellSignature = '';
+
   function ensureCooldownWatcher() {
     const cell = state.cell;
     const cellKey = cell ? (state.x + ',' + state.y) : '';
@@ -113,7 +115,6 @@
   function buildCellContent() {
     const box = document.getElementById('cell-content');
     if (!box) return;
-    box.innerHTML = '';
     const cell = state.cell;
     const player = state.player;
     if (!cell) return;
@@ -121,6 +122,24 @@
     const pm = KV7.game.state.getActiveMove();
     const ps = KV7.game.state.getActiveSearch();
     const isBusy = Boolean(pm || ps);
+
+    const monsterSig = cell.monster ? (cell.monster.name + ':' + cell.monster.hp + ':' + cell.monster.maxHp + ':' + cell.monster.atk) : '';
+    const lootSig = cell.loot ? (cell.loot.name + ':' + (cell.loot.desc || '')) : '';
+    const deadSig = player.hp <= 0 ? 'dead' : '';
+    const signature = deadSig + '|' + monsterSig + '|' + lootSig;
+
+    if (signature === lastCellSignature) {
+      const btns = box.querySelectorAll('button');
+      btns.forEach(function (b) {
+        if (b.dataset.role === 'attack' || b.dataset.role === 'take') {
+          b.disabled = isBusy;
+        }
+      });
+      return;
+    }
+    lastCellSignature = signature;
+
+    box.innerHTML = '';
 
     if (player.hp <= 0) {
       const dead = document.createElement('div');
@@ -143,6 +162,7 @@
         ' (HP ' + m.hp + '/' + m.maxHp + ', урон ' + m.atk + ')</div>';
       const btnAtk = document.createElement('button');
       btnAtk.className = 'btn btn-danger';
+      btnAtk.dataset.role = 'attack';
       btnAtk.textContent = 'Атаковать';
       btnAtk.disabled = isBusy;
       btnAtk.onclick = attackCell;
@@ -158,11 +178,16 @@
         ' (' + nameSafe(l.desc || '') + ')</div>';
       const btnTake = document.createElement('button');
       btnTake.className = 'btn btn-loot';
+      btnTake.dataset.role = 'take';
       btnTake.textContent = 'В рюкзак';
       btnTake.disabled = isBusy;
       btnTake.onclick = takeLoot;
       div.appendChild(btnTake);
       box.appendChild(div);
+    }
+
+    if (!cell.monster && !cell.loot) {
+      lastCellSignature = deadSig + '|empty';
     }
   }
 
@@ -332,12 +357,13 @@
     const prevDrawn = getLastDrawn();
     const prevX = prevDrawn.x;
     const prevY = prevDrawn.y;
+    const posChanged = (prevX !== state.x || prevY !== state.y);
     setLastDrawn(state.x, state.y);
 
-    if (prevX !== null && prevY !== null &&
+    if (posChanged && prevX !== null && prevY !== null &&
         Math.abs(state.x - prevX) + Math.abs(state.y - prevY) === 1) {
       triggerRadarGlide(state.x - prevX, state.y - prevY);
-    } else if (!isRadarGliding()) {
+    } else if (!isRadarGliding() && (posChanged || prevX === null)) {
       drawRadarCanvas(0, 0);
     }
 
@@ -380,6 +406,7 @@
     render: render,
     renderRemotePlayers: renderRemotePlayers,
     buildCellContent: buildCellContent,
-    ensureCooldownWatcher: ensureCooldownWatcher
+    ensureCooldownWatcher: ensureCooldownWatcher,
+    resetCellSignature: function () { lastCellSignature = ''; }
   };
 })();
