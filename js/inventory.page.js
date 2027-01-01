@@ -325,7 +325,6 @@
         player.pendingMove = keepMove;
       }
       ctx.users = freshCtx.users;
-      ctx.isGuestFallback = freshCtx.isGuestFallback;
       ctx.currentUsername = freshCtx.currentUsername;
 
       const freshCells = KV7.readJson(KEYS.CELLS, {});
@@ -346,7 +345,19 @@
 
   function boot() {
     try {
+      if (!KV7.isOnline()) {
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.replace('auth.html?next=' + next + '&reason=offline');
+        return;
+      }
+
       ctx = safe();
+      if (!ctx.currentUsername) {
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.replace('auth.html?next=' + next);
+        return;
+      }
+
       player = ctx.player;
       cells = KV7.readJson(KEYS.CELLS, {});
       x = player.x;
@@ -409,7 +420,8 @@
             return;
           }
           if (me === undefined) {
-            console.warn('[inventory] offline mode');
+            const next = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.replace('auth.html?next=' + next + '&reason=offline');
             return;
           }
           if (me && me.displayName) {
@@ -430,7 +442,6 @@
               const fresh = safe();
               Object.assign(player, fresh.player);
               ctx.users = fresh.users;
-              ctx.isGuestFallback = fresh.isGuestFallback;
               ctx.currentUsername = fresh.currentUsername;
               if (!getActiveMove()) { x = player.x; y = player.y; }
               render();
