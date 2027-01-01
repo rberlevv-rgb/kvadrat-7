@@ -196,7 +196,10 @@
 
 /* ---------- БАЗА ---------- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: auto; }
+html { 
+  scroll-behavior: auto;
+  overscroll-behavior: none;
+}
 body {
   position: relative;
   background-color: var(--bg);
