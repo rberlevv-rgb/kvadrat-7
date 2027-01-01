@@ -4,6 +4,8 @@
 (function (global) {
   'use strict';
 
+  const KV7_VERSION = '2.1.0';
+
   const API_BASE = '';
 
   async function apiRegister(email, password, displayName) {
@@ -154,8 +156,12 @@
 
   function readJson(key, fallback) {
     if (!primaryStorage) return fallback;
-    try { const raw = primaryStorage.getItem(key); if (!raw) return fallback; const parsed = JSON.parse(raw); return parsed ?? fallback; }
-    catch (_) { storageAvailable = false; return fallback; }
+    try {
+      const raw = primaryStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed != null ? parsed : fallback;
+    } catch (_) { storageAvailable = false; return fallback; }
   }
   function writeJson(key, value) {
     if (!primaryStorage) return;
@@ -176,7 +182,7 @@
 
   function loadSettings() {
     const raw = readJson(KEYS.SETTINGS, null);
-    if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS };
+    if (!raw || typeof raw !== 'object') return Object.assign({}, DEFAULT_SETTINGS);
     return {
       sound: raw.sound !== false, vibration: raw.vibration !== false,
       dust: raw.dust !== false, showCoords: raw.showCoords !== false,
@@ -195,7 +201,9 @@
   }
 
   function escapeHtml(s) {
-    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   const nameSafe = escapeHtml;
 
@@ -214,7 +222,8 @@
     if (f === 'Тень') money = 100;
     return {
       username: username || 'Гость', faction: f,
-      hp: maxHp, maxHp, atk, bonusAtk: 0, money, x: 0, y: 0, bag: [],
+      hp: maxHp, maxHp: maxHp, atk: atk, bonusAtk: 0, money: money,
+      x: 0, y: 0, bag: [],
       equipment: { weapon: null, armor: null, device: null },
       skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
       talents: { pathfinder: false, scavenger: false, keenEye: false },
@@ -224,6 +233,7 @@
   }
 
   function recalcStatsFromEquipment(p) {
+    if (!p || typeof p !== 'object') return;
     let atk = BASE_ATK;
     let maxHp = BASE_MAX_HP;
     if (p.faction === 'Контур') maxHp += 20;
@@ -243,7 +253,7 @@
   }
 
   function normalizePlayer(player, username) {
-    const p = player && typeof player === 'object' ? player : createDefaultPlayer(username);
+    const p = (player && typeof player === 'object') ? player : createDefaultPlayer(username);
     p.username = p.username || username || 'Гость';
     p.faction = p.faction || 'Свободные';
     p.bag = Array.isArray(p.bag) ? p.bag.slice(0, CONST.BAG_CAPACITY) : [];
@@ -279,28 +289,54 @@
   }
 
   function loadPlayer() {
-    const currentUsername = readString(KEYS.CURRENT_USER);
-    const users = readJson(KEYS.USERS, {});
+    let currentUsername = null;
+    let users = {};
+    let raw = null;
+
+    try { currentUsername = readString(KEYS.CURRENT_USER); } catch (_) {}
+    try { users = readJson(KEYS.USERS, {}); } catch (_) { users = {}; }
+    if (!users || typeof users !== 'object') users = {};
+
     const hasRegisteredUser = Boolean(
       currentUsername && Object.prototype.hasOwnProperty.call(users, currentUsername) &&
       users[currentUsername] && typeof users[currentUsername] === 'object'
     );
     const isGuestFallback = !hasRegisteredUser;
-    const raw = hasRegisteredUser ? users[currentUsername] : readJson(KEYS.GUEST, null);
-    const cloned = (raw && typeof raw === 'object') ? JSON.parse(JSON.stringify(raw)) : raw;
+
+    try {
+      raw = hasRegisteredUser ? users[currentUsername] : readJson(KEYS.GUEST, null);
+    } catch (_) { raw = null; }
+
+    let cloned = null;
+    if (raw && typeof raw === 'object') {
+      try { cloned = JSON.parse(JSON.stringify(raw)); } catch (_) { cloned = null; }
+    }
+
     const player = normalizePlayer(cloned, currentUsername);
     if (isGuestFallback) {
       player.username = currentUsername || player.username || 'Гость';
       player.faction = player.faction || 'Свободные';
     }
-    return { player, users, currentUsername, isGuestFallback };
+    return { player: player, users: users, currentUsername: currentUsername, isGuestFallback: isGuestFallback };
+  }
+
+  function safeLoadPlayer() {
+    try {
+      return loadPlayer();
+    } catch (e) {
+      console.error('[KV7] safeLoadPlayer error:', e);
+      const p = createDefaultPlayer(null);
+      return { player: p, users: {}, currentUsername: null, isGuestFallback: true };
+    }
   }
 
   function savePlayer(ctx, extra) {
+    if (!ctx || typeof ctx !== 'object') return;
     const { player, users, currentUsername, isGuestFallback } = ctx;
+    if (!player || typeof player !== 'object') return;
     player.lastMsg = CONST.DEFAULT_CELL_MSG;
     player.savedAt = Date.now();
-    if (!isGuestFallback && currentUsername) {
+    if (!isGuestFallback && currentUsername && users && typeof users === 'object') {
       users[currentUsername] = player;
       writeJson(KEYS.USERS, users);
     } else {
@@ -310,6 +346,7 @@
   }
 
   function grantSkillXp(player, kind, amount) {
+    if (!player || !player.skills) return false;
     if (kind === 'search') {
       if (player.skills.search >= CONST.MAX_SKILL_LEVEL) return false;
       player.skills.searchXp += amount;
@@ -334,6 +371,7 @@
   }
 
   function getValidPendingMove(player, originX, originY) {
+    if (!player || !player.pendingMove) return null;
     const pm = player.pendingMove;
     if (!pm || typeof pm !== 'object') return null;
     const toX = Number(pm.toX); const toY = Number(pm.toY);
@@ -345,10 +383,11 @@
       endsAt - Date.now() > CONST.MAX_MOVE_DURATION_MS + 1000) return null;
     if (!isAdjacentOrSame(toX, toY, originX, originY)) return null;
     if (toX === originX && toY === originY) return null;
-    return { toX, toY, startedAt, endsAt };
+    return { toX: toX, toY: toY, startedAt: startedAt, endsAt: endsAt };
   }
 
   function getValidPendingSearch(player, curX, curY) {
+    if (!player || !player.pendingSearch) return null;
     const ps = player.pendingSearch;
     if (!ps || typeof ps !== 'object') return null;
     const sx = Number(ps.x); const sy = Number(ps.y);
@@ -357,17 +396,19 @@
       !Number.isFinite(startedAt) || !Number.isFinite(endsAt) ||
       endsAt <= startedAt || endsAt - startedAt > CONST.MAX_SEARCH_DURATION_MS + 1000 ||
       endsAt - Date.now() > CONST.MAX_SEARCH_DURATION_MS + 1000) return null;
-    return { x: sx, y: sy, startedAt, endsAt };
+    return { x: sx, y: sy, startedAt: startedAt, endsAt: endsAt };
   }
 
   function finalizeMoveIfDue(player, now) {
+    if (!player) return { moved: false, leveledOrient: false, x: 0, y: 0 };
     const pm = player.pendingMove;
     if (!pm || typeof pm !== 'object') return { moved: false, leveledOrient: false, x: player.x, y: player.y };
-    if ((now ?? Date.now()) < Number(pm.endsAt)) return { moved: false, leveledOrient: false, x: player.x, y: player.y };
+    const t = now == null ? Date.now() : now;
+    if (t < Number(pm.endsAt)) return { moved: false, leveledOrient: false, x: player.x, y: player.y };
     const toX = Number(pm.toX); const toY = Number(pm.toY);
     player.pendingMove = null; player.x = toX; player.y = toY;
     const leveledOrient = grantSkillXp(player, 'orient', 1);
-    return { moved: true, leveledOrient, x: toX, y: toY };
+    return { moved: true, leveledOrient: leveledOrient, x: toX, y: toY };
   }
 
   function buildSectorUrl(tx, ty) {
@@ -375,9 +416,9 @@
     try { const saved = sessionStorage.getItem(KEYS.SECTOR_PAGE); if (saved) base = saved; } catch (_) {}
     try {
       const url = new URL(base, window.location.href);
-      url.search = `?x=${tx}&y=${ty}`; url.hash = '';
+      url.search = '?x=' + tx + '&y=' + ty; url.hash = '';
       return url.toString();
-    } catch (_) { return `game.html?x=${tx}&y=${ty}`; }
+    } catch (_) { return 'game.html?x=' + tx + '&y=' + ty; }
   }
 
   function rememberSectorPage() {
@@ -410,7 +451,7 @@
     return null;
   }
 
-    function runWithStableScroll(fn, preferredAnchor) {
+  function runWithStableScroll(fn, preferredAnchor) {
     const startScrollY = window.scrollY;
     if (startScrollY <= 2) {
       fn();
@@ -423,7 +464,7 @@
     if (anchor && beforeTop !== null && document.contains(anchor)) {
       const delta = anchor.getBoundingClientRect().top - beforeTop;
       if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
-        } else {
+    } else {
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const target = Math.min(startScrollY, maxScroll);
       if (Math.abs(window.scrollY - target) >= 1) window.scrollTo(0, target);
@@ -431,11 +472,11 @@
     saveScrollPosition();
   }
 
-  function makeFlashId() { return `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }
+  function makeFlashId() { return Date.now() + '_' + Math.random().toString(36).slice(2, 8); }
 
   function setFlashMessage(text) {
     if (!text) return;
-    try { sessionStorage.setItem(KEYS.FLASH, JSON.stringify({ id: makeFlashId(), text })); } catch (_) {}
+    try { sessionStorage.setItem(KEYS.FLASH, JSON.stringify({ id: makeFlashId(), text: text })); } catch (_) {}
   }
   function consumeFlashMessage() {
     try {
@@ -454,7 +495,7 @@
     try { sessionStorage.removeItem(KEYS.FLASH); sessionStorage.removeItem(KEYS.FLASH_SEEN); } catch (_) {}
   }
 
-  const TAB_ID = `tab_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const TAB_ID = 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
   let currentSource = 'unknown';
   const channel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('kvadrat7_sync') : null;
   const stateListeners = new Set();
@@ -488,14 +529,14 @@
   }
 
   function onStateChange(handler) {
-    if (typeof handler !== 'function') return () => {};
+    if (typeof handler !== 'function') return function () {};
     stateListeners.add(handler);
-    return () => stateListeners.delete(handler);
+    return function () { stateListeners.delete(handler); };
   }
 
   function notifyStateListeners(payload) {
     if (payload && payload.type === 'logout') {
-      stateListeners.forEach((fn) => {
+      stateListeners.forEach(function (fn) {
         try { fn(payload); } catch (e) { console.error('[KV7 sync] listener error:', e); }
       });
       return;
@@ -503,13 +544,13 @@
     const sig = computeStateSignature();
     if (sig === lastStateSignature) return;
     lastStateSignature = sig;
-    stateListeners.forEach((fn) => {
+    stateListeners.forEach(function (fn) {
       try { fn(payload); } catch (e) { console.error('[KV7 sync] listener error:', e); }
     });
   }
 
   if (channel) {
-    channel.addEventListener('message', (e) => {
+    channel.addEventListener('message', function (e) {
       const data = e.data;
       if (!data) return;
       if (data.type === 'logout') {
@@ -524,7 +565,7 @@
     });
   }
 
-  window.addEventListener('storage', (e) => {
+  window.addEventListener('storage', function (e) {
     if (!e.key) return;
     if (e.key === 'kvadrat7_sync_ping' && e.newValue) {
       try {
@@ -544,24 +585,35 @@
     notifyStateListeners({ type: 'state-changed', source: 'storage', via: 'storage' });
   });
 
-    global.KV7 = {
-    KEYS, CONST, API_BASE,
-    apiRegister, apiLogin, apiLogout, apiMe,
-    apiGetPlayer, apiSavePlayerDebounced, flushPendingSave, apiGameTicket,
-    isStorageAvailable, isOnline,
-    readJson, writeJson, readString, writeString, removeKey,
-    DEFAULT_SETTINGS, loadSettings, saveSettings,
-    escapeHtml, nameSafe, isAdjacentOrSame,
-    createDefaultPlayer, normalizePlayer, recalcStatsFromEquipment,
-    loadPlayer, savePlayer,
-    grantSkillXp,
-    getValidPendingMove, getValidPendingSearch, finalizeMoveIfDue,
-    buildSectorUrl, rememberSectorPage,
-    saveScrollPosition, restoreScrollPosition, findVisibleAnchor, runWithStableScroll,
-    setFlashMessage, consumeFlashMessage, clearFlashMessage,
-    TAB_ID, broadcastStateChange, onStateChange, computeStateSignature,
-    getCurrentSource: () => currentSource
+  global.KV7 = {
+    VERSION: KV7_VERSION,
+    KEYS: KEYS, CONST: CONST, API_BASE: API_BASE,
+    apiRegister: apiRegister, apiLogin: apiLogin, apiLogout: apiLogout, apiMe: apiMe,
+    apiGetPlayer: apiGetPlayer, apiSavePlayerDebounced: apiSavePlayerDebounced,
+    flushPendingSave: flushPendingSave, apiGameTicket: apiGameTicket,
+    isStorageAvailable: isStorageAvailable, isOnline: isOnline,
+    readJson: readJson, writeJson: writeJson, readString: readString,
+    writeString: writeString, removeKey: removeKey,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS, loadSettings: loadSettings, saveSettings: saveSettings,
+    escapeHtml: escapeHtml, nameSafe: nameSafe, isAdjacentOrSame: isAdjacentOrSame,
+    createDefaultPlayer: createDefaultPlayer, normalizePlayer: normalizePlayer,
+    recalcStatsFromEquipment: recalcStatsFromEquipment,
+    loadPlayer: loadPlayer, safeLoadPlayer: safeLoadPlayer, savePlayer: savePlayer,
+    grantSkillXp: grantSkillXp,
+    getValidPendingMove: getValidPendingMove,
+    getValidPendingSearch: getValidPendingSearch,
+    finalizeMoveIfDue: finalizeMoveIfDue,
+    buildSectorUrl: buildSectorUrl, rememberSectorPage: rememberSectorPage,
+    saveScrollPosition: saveScrollPosition, restoreScrollPosition: restoreScrollPosition,
+    findVisibleAnchor: findVisibleAnchor, runWithStableScroll: runWithStableScroll,
+    setFlashMessage: setFlashMessage, consumeFlashMessage: consumeFlashMessage,
+    clearFlashMessage: clearFlashMessage,
+    TAB_ID: TAB_ID, broadcastStateChange: broadcastStateChange,
+    onStateChange: onStateChange, computeStateSignature: computeStateSignature,
+    getCurrentSource: function () { return currentSource; }
   };
+
+  console.log('[KV7] common.js v' + KV7_VERSION + ' loaded');
 
   /* ============================================================
      ПЕРЕХОД МЕЖДУ СТРАНИЦАМИ (fade)
@@ -569,7 +621,7 @@
   (function () {
     'use strict';
 
-    var DURATION = 280; // должно совпадать с transition в CSS
+    var DURATION = 280;
 
     function fadeIn() {
       document.body.classList.add('page-entering');
@@ -602,7 +654,9 @@
       if (e.button !== 0) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
-      var link = e.target.closest ? e.target.closest('a[href]') : null;
+      var target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+      var link = target.closest('a[href]');
       if (!link) return;
       if (link.target && link.target !== '_self') return;
       if (link.hasAttribute('download')) return;
