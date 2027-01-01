@@ -251,6 +251,9 @@
           if (KV7.game.logic.search.resetSearchUI) {
             KV7.game.logic.search.resetSearchUI();
           }
+          if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.resetCellSignature) {
+            KV7.game.ui.panels.resetCellSignature();
+          }
         }
         break;
       }
@@ -264,6 +267,9 @@
         targetCell.monster = msg.monster || null;
         if (cx === state.x && cy === state.y) {
           state.cell = targetCell;
+          if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.resetCellSignature) {
+            KV7.game.ui.panels.resetCellSignature();
+          }
           renderPanels();
         }
         break;
