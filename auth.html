@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)" />
   <meta name="description" content="Вход в КВАДРАТ-7 — Сектор · Пепел" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
   <title>КВАДРАТ-7 — Вход</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%97%88%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
@@ -45,7 +51,7 @@
 
     <div class="tabs-wrap" id="tabsWrap">
       <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
-      <div class="tabs" role="tablist" aria-label="Режим входа" id="tabs">
+      <div class="tabs" role="tablist" aria-orientation="horizontal" aria-label="Режим входа" id="tabs">
         <button type="button" class="tab active" id="tabLogin" data-tab="login" role="tab" aria-selected="true" aria-controls="formPanel" tabindex="0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
           Вход
@@ -65,7 +71,7 @@
             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
             </svg>
-            <input id="displayName" type="text" maxlength="32" minlength="2" autocomplete="username" spellcheck="false" autocorrect="off" enterkeyhint="next" placeholder="Например, Рейдер-7" />
+            <input id="displayName" type="text" maxlength="32" minlength="2" autocomplete="username" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="next" placeholder="Например, Рейдер-7" />
           </div>
           <div class="field-error" id="err-displayName" role="alert"></div>
         </div>
@@ -87,7 +93,7 @@
             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <input id="password" class="has-toggle" type="password" minlength="8" autocomplete="current-password" enterkeyhint="go" placeholder="Минимум 8 символов" aria-describedby="err-password" />
+            <input id="password" class="has-toggle" type="password" minlength="8" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Минимум 8 символов" aria-describedby="err-password" />
             <span class="capslock" id="capslock" aria-hidden="true">Caps</span>
             <span class="sr-only" id="capslockSr" role="status" aria-live="polite"></span>
             <button type="button" class="toggle-pass" id="togglePass" aria-label="Показать пароль" aria-pressed="false" aria-controls="password" title="Показать пароль">
@@ -130,7 +136,7 @@
           <span>Запомнить меня</span>
         </label>
 
-        <button class="submit" type="submit" id="submitBtn" disabled aria-describedby="msg">Войти в Сектор</button>
+        <button class="submit" type="submit" id="submitBtn" disabled>Войти в Сектор</button>
       </form>
 
       <div class="divider-or" id="dividerOr" role="separator" aria-label="или"><span aria-hidden="true">или</span></div>
@@ -162,7 +168,7 @@
         </div>
         <div class="field">
           <label for="twofaCode">Код (6 цифр)</label>
-          <input id="twofaCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" spellcheck="false" placeholder="000000" aria-describedby="err-twofa" />
+          <input id="twofaCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" spellcheck="false" enterkeyhint="go" placeholder="000000" aria-describedby="err-twofa" />
           <div class="field-error" id="err-twofa" role="alert"></div>
         </div>
         <button type="button" class="submit" id="twofaSubmit" disabled aria-busy="false">Подтвердить</button>
@@ -175,14 +181,20 @@
 
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
 
-      <div class="hint">
+      <p class="hint">
         Для игры нужен аккаунт. Гостевой режим отключён.<br />
         <a href="index.html"><span aria-hidden="true">←</span> На главную</a>
-      </div>
+      </p>
     </div>
   </div>
 
-  <script src="common.js"></script>
+  <noscript>
+    <div class="noscript-msg" role="alert">
+      Для работы сайта необходим JavaScript. Включите его в настройках браузера.
+    </div>
+  </noscript>
+
+  <script src="common.js" defer></script>
   <script src="auth.client.js" defer></script>
 </body>
 </html>

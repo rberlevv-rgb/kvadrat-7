@@ -2,32 +2,106 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)" />
+  <meta name="description" content="КВАДРАТ-7 — браузерная онлайн-игра. Сектор · Пепел." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'" />
   <title>КВАДРАТ-7 — Браузерная онлайн-игра</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%97%88%3C/text%3E%3C/svg%3E" />
   <style>
+    /* ============================================================
+       ТОКЕНЫ
+       ============================================================ */
     :root {
       --bg: #080808;
+      --card-bg: linear-gradient(180deg, rgba(30,28,24,.98) 0%, rgba(18,18,16,.96) 100%);
       --card: rgba(22, 22, 20, 0.84);
       --input-bg: rgba(28, 28, 26, 0.92);
       --border: #3a3a35;
       --text: #e6e6e0;
       --muted: #b5b5ad;
-      --gold: #d9b86c;
+      --gold: #e3c072;
+      --gold-hi: #f5dd96;
       --gold-btn: #dcb865;
       --gold-btn-hover: #e8c675;
       --dark-btn: rgba(34, 34, 30, 0.9);
       --dark-btn-hover: rgba(48, 48, 43, 0.96);
-      --err: #e06c65;
-      --ok: #7ec782;
+      --err: #e8958e;
+      --ok: #8fd697;
+      --warn: #e0b65a;
+
+      --logo-grad: linear-gradient(180deg, #fff4c8 0%, #f5dd96 20%, #c9a558 50%, #8a6a2e 70%, #f5dd96 90%);
+      --logo-stroke: rgba(0,0,0,.4);
+      --logo-text-shadow-2: rgba(120,90,40,.6);
+      --logo-text-shadow-3: rgba(0,0,0,.55);
+
+      --card-shadow-strong: rgba(0,0,0,.75);
+      --card-shadow-soft: rgba(0,0,0,.4);
+      --corner-glow: rgba(227,192,114,.5);
+      --corner-glow-hi: rgba(227,192,114,.8);
+      --card-glow: rgba(227,192,114,.22);
+      --card-glow-success: rgba(143,214,151,.6);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f2ea;
+        --card-bg: linear-gradient(180deg, rgba(255,252,245,.98) 0%, rgba(240,236,228,.96) 100%);
+        --card: rgba(255, 252, 245, 0.9);
+        --input-bg: rgba(255, 252, 245, 0.9);
+        --border: #d8d2c2;
+        --text: #1a1814;
+        --muted: #5c584e;
+        --gold: #a67c2e;
+        --gold-hi: #c9a558;
+        --gold-btn: #c9a558;
+        --gold-btn-hover: #d9b86c;
+        --dark-btn: rgba(230, 225, 215, 0.9);
+        --dark-btn-hover: rgba(220, 214, 202, 0.96);
+        --err: #c0392b;
+        --ok: #2e7d32;
+        --warn: #b8860b;
+
+        --logo-grad: linear-gradient(180deg, #6a4f1f 0%, #8a6a2e 30%, #a67c2e 50%, #c9a558 70%, #8a6a2e 90%);
+        --logo-stroke: rgba(0,0,0,.2);
+        --logo-text-shadow-2: rgba(255,255,255,.6);
+        --logo-text-shadow-3: rgba(0,0,0,.15);
+
+        --card-shadow-strong: rgba(60,50,30,.25);
+        --card-shadow-soft: rgba(60,50,30,.12);
+        --corner-glow: rgba(166,124,46,.35);
+        --corner-glow-hi: rgba(166,124,46,.6);
+        --card-glow: rgba(166,124,46,.15);
+        --card-glow-success: rgba(46,125,50,.5);
+      }
     }
 
+    /* ============================================================
+       ГЛОБАЛЬНЫЕ
+       ============================================================ */
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection {
+      background: rgba(227,192,114,.35);
+      color: var(--text);
+    }
+    @media (prefers-color-scheme: light) {
+      ::selection {
+        background: rgba(166,124,46,.3);
+        color: #1a1814;
+      }
+    }
 
     body {
       position: relative;
       background-color: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       font-size: 14px;
       line-height: 1.45;
       min-height: 100vh;
@@ -35,234 +109,655 @@
       justify-content: center;
       padding: 12px 10px 28px;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      text-rendering: optimizeLegibility;
     }
 
+    body::after {
+      content: "";
+      position: fixed; inset: 0; z-index: 3; pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 55%, var(--card-shadow-strong) 100%);
+    }
+
+    /* ============================================================
+       ФОНОВЫЕ СЛОИ
+       ============================================================ */
     .bg-scene {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(circle at 18% 12%, rgba(217, 184, 108, 0.14) 0%, transparent 42%),
-        radial-gradient(circle at 82% 85%, rgba(92, 114, 72, 0.16) 0%, transparent 46%),
-        radial-gradient(circle at 50% 48%, rgba(40, 44, 36, 0.45) 0%, #070706 75%);
+        radial-gradient(circle at 18% 12%, rgba(227,192,114,.2) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(92,114,72,.22) 0%, transparent 46%),
+        radial-gradient(circle at 50% 48%, rgba(40,44,36,.45) 0%, #070706 75%),
+        radial-gradient(circle at 92% 8%, rgba(227,192,114,.16) 0%, transparent 30%),
+        radial-gradient(circle at 8% 92%, rgba(227,192,114,.12) 0%, transparent 30%);
+      animation: bgBreath 20s ease-in-out infinite;
+    }
+    @keyframes bgBreath { 0%,100%{opacity:1;} 50%{opacity:.9;} }
+    @media (prefers-color-scheme: light) {
+      .bg-scene {
+        background:
+          radial-gradient(circle at 18% 12%, rgba(166,124,46,.12) 0%, transparent 42%),
+          radial-gradient(circle at 82% 85%, rgba(92,114,72,.1) 0%, transparent 46%),
+          radial-gradient(circle at 50% 48%, rgba(200,195,185,.5) 0%, #ece7dc 75%),
+          radial-gradient(circle at 92% 8%, rgba(166,124,46,.08) 0%, transparent 30%),
+          radial-gradient(circle at 8% 92%, rgba(166,124,46,.06) 0%, transparent 30%);
+      }
     }
 
     .bg-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background-image:
-        linear-gradient(rgba(217, 184, 108, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(217, 184, 108, 0.045) 1px, transparent 1px);
+        linear-gradient(rgba(227,192,114,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(227,192,114,.055) 1px, transparent 1px);
       background-size: 36px 36px;
-      mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
-      -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.9) 10%, transparent 82%);
+      mask-image: radial-gradient(circle at 50% 40%, rgba(0,0,0,.9) 10%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 40%, rgba(0,0,0,.9) 10%, transparent 82%);
     }
 
     .bg-dust {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background-image:
-        radial-gradient(1.5px 1.5px at 15% 25%, rgba(217, 184, 108, 0.45), transparent),
-        radial-gradient(1px 1px at 72% 18%, rgba(255, 255, 255, 0.25), transparent),
-        radial-gradient(2px 2px at 42% 68%, rgba(217, 184, 108, 0.35), transparent),
-        radial-gradient(1.2px 1.2px at 84% 72%, rgba(217, 184, 108, 0.3), transparent),
-        radial-gradient(1px 1px at 28% 82%, rgba(255, 255, 255, 0.2), transparent),
-        radial-gradient(1.5px 1.5px at 60% 40%, rgba(217, 184, 108, 0.28), transparent);
+        radial-gradient(1.5px 1.5px at 15% 25%, rgba(227,192,114,.45), transparent),
+        radial-gradient(1px 1px at 72% 18%, rgba(255,255,255,.25), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(227,192,114,.35), transparent),
+        radial-gradient(1.2px 1.2px at 84% 72%, rgba(227,192,114,.3), transparent),
+        radial-gradient(1px 1px at 28% 82%, rgba(255,255,255,.2), transparent),
+        radial-gradient(1.5px 1.5px at 60% 40%, rgba(227,192,114,.28), transparent);
       animation: driftDust 18s linear infinite alternate;
     }
-
     @keyframes driftDust {
-      0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
+      0% { transform: translateY(0) translateX(0); opacity: .7; }
       100% { transform: translateY(-22px) translateX(10px); opacity: 1; }
     }
-
-    .wrap {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      max-width: 420px;
+    @media (prefers-color-scheme: light) {
+      .bg-dust {
+        background-image:
+          radial-gradient(1.5px 1.5px at 15% 25%, rgba(166,124,46,.35), transparent),
+          radial-gradient(1px 1px at 72% 18%, rgba(0,0,0,.15), transparent),
+          radial-gradient(2px 2px at 42% 68%, rgba(166,124,46,.28), transparent),
+          radial-gradient(1.2px 1.2px at 84% 72%, rgba(166,124,46,.24), transparent),
+          radial-gradient(1px 1px at 28% 82%, rgba(0,0,0,.12), transparent),
+          radial-gradient(1.5px 1.5px at 60% 40%, rgba(166,124,46,.22), transparent);
+      }
     }
 
+    /* ============================================================
+       КОНТЕЙНЕР
+       ============================================================ */
+    .wrap {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 420px;
+      animation: wrapIn .6s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes wrapIn {
+      0% { opacity: 0; transform: translateY(18px) scale(.96); }
+      60% { opacity: 1; transform: translateY(10px) scale(.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ============================================================
+       ВЕРХНЯЯ НАВИГАЦИЯ
+       ============================================================ */
     .top-nav {
       text-align: center;
       margin-bottom: 12px;
       font-size: 14px;
     }
-
     .top-nav a {
       color: var(--gold);
       text-decoration: underline;
       text-underline-offset: 2px;
+      text-decoration-thickness: 1px;
+      text-decoration-color: rgba(227,192,114,.55);
       margin: 0 3px;
       cursor: pointer;
+      transition: color .18s ease, text-decoration-thickness .18s ease, transform .15s ease;
+      display: inline-block;
+    }
+    .top-nav a:hover {
+      color: var(--gold-hi);
+      text-decoration-thickness: 2px;
+      transform: translateY(-1px);
+    }
+    .top-nav .dot { color: var(--muted); }
+    @media (prefers-color-scheme: light) {
+      .top-nav a {
+        text-decoration-color: rgba(166,124,46,.55);
+      }
     }
 
-    .top-nav .dot { color: var(--muted); }
-
+    /* ============================================================
+       БАННЕР
+       ============================================================ */
     .banner {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      border-radius: 6px;
+      border-radius: 8px;
       overflow: hidden;
       margin-bottom: 16px;
+      border: 1px solid rgba(227,192,114,.24);
+      box-shadow: 0 8px 24px rgba(0,0,0,.55), 0 0 40px rgba(227,192,114,.08);
       background-color: #161614;
       background-image:
-        linear-gradient(180deg, rgba(8, 8, 8, 0.05) 55%, rgba(8, 8, 8, 0.45) 100%),
-        url("cover.jpg");
+        radial-gradient(circle at 30% 30%, rgba(227,192,114,.18), transparent 60%),
+        radial-gradient(circle at 70% 70%, rgba(92,114,72,.2), transparent 60%),
+        linear-gradient(180deg, rgba(8,8,8,.05) 55%, rgba(8,8,8,.45) 100%);
       background-size: cover;
       background-position: center;
-      border: 1px solid rgba(217, 184, 108, 0.24);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    @media (prefers-color-scheme: light) {
+      .banner {
+        background-color: #ece7dc;
+        border-color: rgba(166,124,46,.3);
+        box-shadow: 0 8px 24px rgba(60,50,30,.15), 0 0 40px rgba(166,124,46,.08);
+        background-image:
+          radial-gradient(circle at 30% 30%, rgba(166,124,46,.15), transparent 60%),
+          radial-gradient(circle at 70% 70%, rgba(92,114,72,.15), transparent 60%),
+          linear-gradient(180deg, rgba(255,255,255,.05) 55%, rgba(0,0,0,.15) 100%);
+      }
+    }
+    .banner-img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .banner::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.35) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .banner::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 55%, rgba(8,8,8,.45) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    @media (prefers-color-scheme: light) {
+      .banner::before {
+        background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.2) 100%);
+      }
+      .banner::after {
+        background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,.25) 100%);
+      }
     }
 
+    /* ============================================================
+       ЗАГОЛОВОК
+       ============================================================ */
     .title {
+      position: relative;
       text-align: center;
-      font-size: 23px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: var(--gold);
-      text-shadow: 0 0 18px rgba(217, 184, 108, 0.22);
-      margin-bottom: 10px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      line-height: 1.15;
+      background: var(--logo-grad);
+      background-size: 100% 200%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow:
+        0 0 30px rgba(227,192,114,.45),
+        0 2px 0 var(--logo-text-shadow-2),
+        0 4px 8px var(--logo-text-shadow-3);
+      margin-bottom: 8px;
+      animation: logoShift 8s ease-in-out infinite;
+    }
+    .title::before {
+      content: "";
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 200px; height: 80px;
+      transform: translate(-50%,-50%);
+      background: linear-gradient(135deg, rgba(227,192,114,.4) 0%, rgba(227,192,114,.1) 50%, rgba(227,192,114,.4) 100%);
+      background-size: 200% 200%;
+      filter: blur(22px);
+      opacity: .6;
+      pointer-events: none;
+      z-index: -1;
+      animation: logoGlowShift 8s ease-in-out infinite;
+    }
+    @keyframes logoGlowShift { 0%,100%{background-position:0 50%;} 50%{background-position:100% 50%;} }
+    .title-stroke {
+      position: absolute; inset: 0;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--logo-stroke);
+      transform: translateY(1px);
+      pointer-events: none;
+      z-index: -1;
+      user-select: none;
+    }
+    @keyframes logoShift { 0%,100%{background-position:0 50%;} 50%{background-position:100% 50%;} }
+    @media (prefers-color-scheme: light) {
+      .title {
+        text-shadow:
+          0 0 30px rgba(166,124,46,.3),
+          0 2px 0 var(--logo-text-shadow-2),
+          0 4px 8px var(--logo-text-shadow-3);
+      }
+      .title::before {
+        background: linear-gradient(135deg, rgba(166,124,46,.3) 0%, rgba(166,124,46,.08) 50%, rgba(166,124,46,.3) 100%);
+      }
+    }
+
+    .title-divider {
+      position: relative;
+      height: 1px;
+      margin: 6px 15% 14px;
+      background: linear-gradient(90deg, transparent, rgba(227,192,114,.6), transparent);
+      background-size: 200% 100%;
+      animation: dividerShift 6s ease-in-out infinite;
+    }
+    .title-divider::after {
+      content: "";
+      position: absolute; top: 0; left: -40%;
+      width: 40%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(227,192,114,.8), transparent);
+      animation: dividerShine 6s ease-in-out infinite;
+      border-radius: 1px;
+    }
+    @keyframes dividerShift { 0%,100%{background-position:0 50%;} 50%{background-position:100% 50%;} }
+    @keyframes dividerShine { 0%{left:-40%;} 50%,100%{left:120%;} }
+    @media (prefers-color-scheme: light) {
+      .title-divider {
+        background: linear-gradient(90deg, transparent, rgba(166,124,46,.6), transparent);
+      }
+      .title-divider::after {
+        background: linear-gradient(90deg, transparent, rgba(166,124,46,.8), transparent);
+      }
+    }
+
+    .title-diamond {
+      position: absolute; left: 50%; top: 50%;
+      width: 8px; height: 8px;
+      background: var(--gold);
+      transform: translate(-50%,-50%) rotate(45deg);
+      box-shadow: 0 0 12px rgba(227,192,114,.8), 0 0 24px rgba(227,192,114,.4);
+      border-radius: 1px;
+      animation: diamondPulse 3s ease-in-out infinite;
+      z-index: 1;
+    }
+    @keyframes diamondPulse {
+      0%,100% { box-shadow: 0 0 12px rgba(227,192,114,.8), 0 0 24px rgba(227,192,114,.4); }
+      50% { box-shadow: 0 0 16px var(--gold), 0 0 32px rgba(227,192,114,.6); }
+    }
+    @media (prefers-color-scheme: light) {
+      .title-diamond {
+        box-shadow: 0 0 12px rgba(166,124,46,.6), 0 0 24px rgba(166,124,46,.3);
+      }
+      @keyframes diamondPulse {
+        0%,100% { box-shadow: 0 0 12px rgba(166,124,46,.6), 0 0 24px rgba(166,124,46,.3); }
+        50% { box-shadow: 0 0 16px var(--gold), 0 0 32px rgba(166,124,46,.5); }
+      }
     }
 
     .desc {
       text-align: center;
       font-size: 13.5px;
-      color: #c6c6be;
-      line-height: 1.48;
+      color: var(--text);
+      opacity: .85;
+      line-height: 1.55;
       margin-bottom: 18px;
       padding: 0 6px;
+      letter-spacing: .2px;
+      text-shadow: 0 1px 2px var(--card-shadow-soft);
     }
 
-    fieldset.auth-box {
-      background: var(--card);
+    /* ============================================================
+       КАРТОЧКА
+       ============================================================ */
+    .glass-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid rgba(227,192,114,.24);
+      border-radius: 12px;
+      padding: 18px 16px 20px;
+      margin-bottom: 14px;
+      box-shadow:
+        0 10px 30px var(--card-shadow-strong),
+        0 0 40px rgba(227,192,114,.06),
+        inset 0 1px 0 rgba(227,192,114,.18),
+        inset 0 -1px 0 var(--card-shadow-soft);
+      overflow: hidden;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(217, 184, 108, 0.24);
-      border-radius: 8px;
-      padding: 16px 14px 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      transition: transform .15s ease-out, background .3s ease, border-color .3s ease;
+    }
+    @media (prefers-color-scheme: light) {
+      .glass-card {
+        border-color: rgba(166,124,46,.3);
+        box-shadow:
+          0 10px 30px var(--card-shadow-strong),
+          0 0 40px rgba(166,124,46,.06),
+          inset 0 1px 0 rgba(255,255,255,.35),
+          inset 0 -1px 0 var(--card-shadow-soft);
+      }
+    }
+    .glass-perimeter {
+      position: absolute; inset: -2px;
+      border-radius: 14px;
+      pointer-events: none;
+      z-index: 1;
+      background: conic-gradient(from 0deg,
+        transparent 0deg,
+        rgba(227,192,114,.8) 18deg,
+        transparent 40deg,
+        transparent 180deg,
+        rgba(227,192,114,.5) 200deg,
+        transparent 220deg,
+        transparent 360deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 2px;
+      animation: perimeterSpin 8s linear infinite;
+      opacity: .75;
+    }
+    @keyframes perimeterSpin { 0%{transform:rotate(0);} 100%{transform:rotate(360deg);} }
+    @supports not (mask-composite: exclude) {
+      .glass-perimeter { display: none; }
+    }
+    @media (prefers-color-scheme: light) {
+      .glass-perimeter {
+        background: conic-gradient(from 0deg,
+          transparent 0deg,
+          rgba(166,124,46,.7) 18deg,
+          transparent 40deg,
+          transparent 180deg,
+          rgba(166,124,46,.4) 200deg,
+          transparent 220deg,
+          transparent 360deg);
+      }
+    }
+    .glass-card::before {
+      content: "";
+      position: absolute; inset: -1px;
+      border-radius: 12px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(227,192,114,.6) 0%, rgba(227,192,114,.1) 25%, rgba(227,192,114,.05) 50%, rgba(227,192,114,.1) 75%, rgba(227,192,114,.6) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @supports not (mask-composite: exclude) {
+      .glass-card::before { display: none; }
+    }
+    @media (prefers-color-scheme: light) {
+      .glass-card::before {
+        background: linear-gradient(135deg, rgba(166,124,46,.5) 0%, rgba(166,124,46,.1) 25%, rgba(166,124,46,.05) 50%, rgba(166,124,46,.1) 75%, rgba(166,124,46,.5) 100%);
+      }
+    }
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      left: 15%; right: 15%; top: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-hi), transparent);
+      border-radius: 2px;
+      opacity: .9;
+      transform-origin: center;
+      animation: lineIn .8s ease-out;
+      z-index: 3;
+    }
+    @keyframes lineIn { from{transform:scaleX(0);opacity:0;} to{transform:scaleX(1);opacity:.9;} }
+
+    .glass-glow {
+      position: absolute;
+      inset: -20px;
+      border-radius: 30px;
+      background: radial-gradient(circle, var(--card-glow), transparent 60%);
+      filter: blur(20px);
+      opacity: .6;
+      animation: glowBreath 8s ease-in-out infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+    @keyframes glowBreath { 0%,100%{opacity:.6;} 50%{opacity:.9;} }
+
+    .glass-noise {
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: .035;
+      background-image:
+        radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+        radial-gradient(1px 1px at 70% 60%, #fff, transparent),
+        radial-gradient(1px 1px at 40% 80%, #000, transparent),
+        radial-gradient(1px 1px at 85% 15%, #000, transparent);
+      background-size: 90px 90px, 70px 70px, 110px 110px, 50px 50px;
+      z-index: 1;
+    }
+    @media (prefers-color-scheme: light) {
+      .glass-noise {
+        opacity: .02;
+        background-image:
+          radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+          radial-gradient(1px 1px at 70% 60%, #fff, transparent);
+        background-size: 90px 90px, 70px 70px;
+      }
     }
 
-    fieldset.auth-box legend {
+    .glass-scan {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(227,192,114,.5), transparent);
+      pointer-events: none;
+      z-index: 2;
+      animation: scanMove 6s linear infinite;
+      opacity: .6;
+    }
+    @keyframes scanMove {
+      0% { transform: translateY(-2px); opacity: 0; }
+      10% { opacity: .6; }
+      90% { opacity: .6; }
+      100% { transform: translateY(400%); opacity: 0; }
+    }
+    @media (prefers-color-scheme: light) {
+      .glass-scan {
+        background: linear-gradient(90deg, transparent, rgba(166,124,46,.5), transparent);
+      }
+    }
+
+    .corner {
+      position: absolute;
+      width: 14px; height: 14px;
+      border-color: var(--gold);
+      border-style: solid;
+      opacity: .75;
+      filter: drop-shadow(0 0 6px var(--corner-glow));
+      pointer-events: none;
+      animation: cornerIn .6s ease-out .25s both, cornerPulse 4s ease-in-out 1s infinite;
+      z-index: 3;
+      transition: opacity .3s ease, filter .3s ease;
+    }
+    .glass-card:hover .corner,
+    .modal-card:hover .corner {
+      opacity: 1;
+      filter: drop-shadow(0 0 10px var(--corner-glow-hi));
+    }
+    @keyframes cornerIn { from{opacity:0;transform:scale(.4);} to{opacity:.75;transform:scale(1);} }
+    @keyframes cornerPulse { 0%,100%{opacity:.75;} 50%{opacity:.95;} }
+    .corner.tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; border-top-left-radius: 4px; }
+    .corner.tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; border-top-right-radius: 4px; }
+    .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; border-bottom-left-radius: 4px; }
+    .corner.br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; border-bottom-right-radius: 4px; }
+
+    .glass-card h2.legend {
       color: var(--gold);
       font-size: 15px;
-      font-weight: 500;
-      padding: 0 6px;
-      margin-left: 2px;
+      font-weight: 600;
+      margin: 0 0 12px;
+      letter-spacing: .5px;
+      position: relative;
+      z-index: 4;
     }
 
+    /* ============================================================
+       КНОПКИ
+       ============================================================ */
     .btn {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      height: 46px;
-      border-radius: 6px;
+      height: 48px;
+      border-radius: 10px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: .5px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1px solid transparent;
       margin-bottom: 10px;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background-position .7s ease, transform .08s ease, box-shadow .2s ease, opacity .2s ease, border-color .18s ease, color .18s ease;
       text-decoration: none;
+      font-family: inherit;
+      z-index: 4;
+      touch-action: manipulation;
     }
-
     .btn:last-child { margin-bottom: 0; }
-    .btn:active { transform: scale(0.99); }
+    .btn:active { transform: scale(.98); }
 
     .btn-gold {
-      background: var(--gold-btn);
+      background: linear-gradient(180deg, #f5dd96 0%, #c9a558 50%, #f5dd96 100%);
+      background-size: 200% 100%;
       color: #141410;
-      box-shadow: 0 4px 16px rgba(217, 184, 108, 0.18);
+      border-color: #edd087;
+      box-shadow:
+        0 8px 24px rgba(227,192,114,.32),
+        0 0 40px rgba(227,192,114,.24),
+        inset 0 1px 0 rgba(227,192,114,.35);
     }
-    .btn-gold:hover { background: var(--gold-btn-hover); }
+    @media (prefers-color-scheme: light) {
+      .btn-gold {
+        background: linear-gradient(180deg, #c9a558 0%, #a67c2e 50%, #c9a558 100%);
+        background-size: 200% 100%;
+        color: #fffaf0;
+        border-color: #a67c2e;
+        box-shadow:
+          0 8px 24px rgba(166,124,46,.25),
+          0 0 40px rgba(166,124,46,.18),
+          inset 0 1px 0 rgba(255,255,255,.35);
+      }
+    }
+    .btn-gold::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 50%);
+      opacity: 0;
+      transition: opacity .3s ease;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    .btn-gold::after {
+      content: "";
+      position: absolute; top: 0; left: -60%;
+      width: 50%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(227,192,114,.5), transparent);
+      transform: skewX(-20deg);
+      transition: left .6s ease .1s;
+      pointer-events: none;
+    }
+    @media (prefers-color-scheme: light) {
+      .btn-gold::after {
+        background: linear-gradient(120deg, transparent, rgba(255,255,255,.5), transparent);
+      }
+    }
+    .btn-gold:hover:not(:disabled) {
+      background-position: 100% 0;
+      box-shadow:
+        0 10px 28px rgba(227,192,114,.4),
+        0 0 48px rgba(227,192,114,.3),
+        inset 0 1px 0 rgba(227,192,114,.4);
+      animation: btnGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes btnGlow {
+      0%,100% { box-shadow: 0 10px 28px rgba(227,192,114,.4), 0 0 48px rgba(227,192,114,.3), inset 0 1px 0 rgba(227,192,114,.4); }
+      50% { box-shadow: 0 10px 28px rgba(227,192,114,.5), 0 0 60px rgba(227,192,114,.38), inset 0 1px 0 rgba(227,192,114,.45); }
+    }
+    @media (prefers-color-scheme: light) {
+      .btn-gold:hover:not(:disabled) {
+        box-shadow:
+          0 10px 28px rgba(166,124,46,.3),
+          0 0 48px rgba(166,124,46,.2),
+          inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      @keyframes btnGlow {
+        0%,100% { box-shadow: 0 10px 28px rgba(166,124,46,.3), 0 0 48px rgba(166,124,46,.2), inset 0 1px 0 rgba(255,255,255,.35); }
+        50% { box-shadow: 0 10px 28px rgba(166,124,46,.4), 0 0 60px rgba(166,124,46,.28), inset 0 1px 0 rgba(255,255,255,.4); }
+      }
+    }
+    .btn-gold:hover:not(:disabled)::before { opacity: 1; }
+    .btn-gold:hover:not(:disabled)::after { animation: submitAutoShine 2s ease-in-out infinite; }
+    @keyframes submitAutoShine { 0%{left:-60%;} 60%,100%{left:120%;} }
 
     .btn-dark {
       background: var(--dark-btn);
-      border-color: rgba(217, 184, 108, 0.45);
+      border-color: rgba(227,192,114,.45);
       color: var(--gold);
     }
-    .btn-dark:hover { background: var(--dark-btn-hover); }
+    .btn-dark:hover {
+      background: var(--dark-btn-hover);
+      border-color: var(--gold);
+      color: var(--gold-hi);
+      box-shadow: 0 6px 18px rgba(227,192,114,.14);
+      transform: translateY(-1px);
+    }
+    @media (prefers-color-scheme: light) {
+      .btn-dark {
+        border-color: rgba(166,124,46,.45);
+      }
+      .btn-dark:hover {
+        box-shadow: 0 6px 18px rgba(166,124,46,.14);
+      }
+    }
+    .btn-dark:active { transform: scale(.98); }
+    .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
+    /* ============================================================
+       НИЖНИЕ ССЫЛКИ / ПОДСКАЗКИ
+       ============================================================ */
     .bottom-link {
       text-align: center;
       margin-top: 6px;
       font-size: 13px;
+      position: relative;
+      z-index: 4;
     }
     .bottom-link a {
       color: var(--gold);
       text-decoration: underline;
       text-underline-offset: 2px;
       cursor: pointer;
+      transition: color .18s ease, transform .15s ease;
+      display: inline-block;
     }
+    .bottom-link a:hover { color: var(--gold-hi); transform: translateY(-1px); }
 
     .msg {
       text-align: center;
       font-size: 13px;
       min-height: 18px;
       margin-bottom: 8px;
+      font-weight: 600;
+      letter-spacing: .3px;
+      position: relative;
+      z-index: 4;
     }
     .msg.err { color: var(--err); }
     .msg.ok { color: var(--ok); }
-
-    .profile-info {
-      font-size: 14px;
-      line-height: 1.7;
-      color: var(--text);
-      margin-bottom: 14px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 100;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      max-height: 85vh;
-      overflow-y: auto;
-      background: #161614;
-      border: 1px solid rgba(217, 184, 108, 0.28);
-      border-radius: 6px;
-      padding: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
-
-    .modal-body {
-      font-size: 13px;
-      color: #d0d0c8;
-      line-height: 1.55;
-      margin-bottom: 14px;
-    }
-
-    .modal-body p { margin-bottom: 8px; }
-    .modal-body ul { padding-left: 18px; margin-bottom: 8px; }
-    .modal-body li { margin-bottom: 4px; }
-
-    .hidden { display: none; }
 
     .hint {
       font-size: 13px;
@@ -270,24 +765,240 @@
       text-align: center;
       margin-bottom: 14px;
       line-height: 1.5;
+      position: relative;
+      z-index: 4;
+    }
+
+    /* ============================================================
+       ПРОФИЛЬ
+       ============================================================ */
+    .profile-info {
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: var(--text);
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 4;
+    }
+    .profile-info > div {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(227,192,114,.15);
+    }
+    @media (prefers-color-scheme: light) {
+      .profile-info > div {
+        border-bottom-color: rgba(166,124,46,.2);
+      }
+    }
+    .profile-info > div:last-child { border-bottom: none; }
+    .profile-info b { color: var(--gold); font-weight: 600; margin-right: 4px; }
+    .profile-info .pi-name { color: var(--text); font-weight: 600; }
+    .profile-info .pi-hp { color: var(--ok); font-weight: 600; }
+    .profile-info .pi-atk { color: var(--err); font-weight: 600; }
+    .profile-info .pi-money { color: var(--gold-hi); font-weight: 600; }
+
+    /* ============================================================
+       МОДАЛКА
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+      animation: backdropIn .25s ease-out;
+    }
+    @keyframes backdropIn { from{opacity:0;} to{opacity:1;} }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--card-bg);
+      border: 1px solid rgba(227,192,114,.28);
+      border-radius: 10px;
+      padding: 18px 16px 16px;
+      box-shadow:
+        0 12px 32px rgba(0,0,0,.7),
+        0 0 40px rgba(227,192,114,.08),
+        inset 0 1px 0 rgba(227,192,114,.18);
+      animation: modalIn .3s cubic-bezier(.34,1.56,.64,1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    @keyframes modalIn {
+      0% { opacity: 0; transform: translateY(10px) scale(.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-color-scheme: light) {
+      .modal-card {
+        border-color: rgba(166,124,46,.3);
+        box-shadow:
+          0 12px 32px rgba(60,50,30,.25),
+          0 0 40px rgba(166,124,46,.08),
+          inset 0 1px 0 rgba(255,255,255,.35);
+      }
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+      text-shadow: 0 0 12px rgba(227,192,114,.2);
+      position: relative;
+      z-index: 4;
+    }
+    @media (prefers-color-scheme: light) {
+      .modal-title {
+        text-shadow: 0 0 12px rgba(166,124,46,.3);
+      }
+    }
+
+    .modal-body {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 4;
+    }
+    .modal-body p { margin-bottom: 8px; }
+    .modal-body ul { padding-left: 18px; margin-bottom: 8px; }
+    .modal-body li { margin-bottom: 4px; }
+    .modal-body b { color: var(--gold); }
+
+    .hidden { display: none !important; }
+
+    /* ============================================================
+       ФАТАЛЬНАЯ ОШИБКА
+       ============================================================ */
+    .fatal {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg); color: var(--err);
+      font-family: system-ui, sans-serif;
+      padding: 20px; text-align: center; font-size: 14px;
+    }
+
+    /* ============================================================
+       NOSCRIPT
+       ============================================================ */
+    .noscript-msg {
+      position: fixed; inset: 0; z-index: 300;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      background: var(--bg); color: var(--err);
+      font-family: system-ui, sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+
+    /* ============================================================
+       МЕДИА-ЗАПРОСЫ
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+      .wrap, .glass-card, .btn-gold, .banner, .title::before, .title-diamond { animation: none !important; }
+      .glass-glow, .glass-noise, .glass-scan, .glass-perimeter,
+      .glass-card::before, .glass-card::after,
+      .btn-gold::after, .btn-gold::before,
+      .banner::before, .banner::after { display: none !important; }
+    }
+
+    @media (prefers-contrast: more) {
+      :root {
+        --border: #6a6a60;
+        --muted: #d4d4cc;
+        --text: #ffffff;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --border: #6a6a60;
+          --muted: #3a3830;
+          --text: #000000;
+        }
+      }
+      .glass-card { border-width: 2px; }
+      .btn { border-width: 2px; }
+      .btn:focus-visible { outline-width: 3px; outline-offset: 3px; }
+      .top-nav a { text-decoration-thickness: 2px; }
+    }
+
+    @media (forced-colors: active) {
+      body { background: Canvas; color: CanvasText; }
+      body::after { display: none; }
+      .bg-scene, .bg-grid, .bg-dust { display: none; }
+      .glass-glow, .glass-noise, .glass-scan, .glass-perimeter, .corner { display: none; }
+      .glass-card { border: 2px solid CanvasText; background: Canvas; box-shadow: none; }
+      .glass-card::before, .glass-card::after { display: none; }
+      .glass-card h2.legend { color: CanvasText; }
+      .title {
+        color: CanvasText;
+        -webkit-text-fill-color: CanvasText;
+        background: none;
+        text-shadow: none;
+      }
+      .title::before { display: none; }
+      .title-stroke { display: none; }
+      .title-diamond { background: CanvasText; box-shadow: none; animation: none; }
+      .title-divider { background: CanvasText; }
+      .title-divider::after { display: none; }
+      .btn-gold { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; box-shadow: none; }
+      .btn-gold::before, .btn-gold::after { display: none; }
+      .btn-dark { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; }
+      .top-nav a, .bottom-link a { color: LinkText; }
+      .modal-backdrop { background: rgba(0,0,0,.6); }
+      .modal-card { background: Canvas; border: 2px solid CanvasText; }
+      .modal-title { color: CanvasText; }
+      .modal-body { color: CanvasText; }
+      .profile-info b { color: CanvasText; }
+      .banner::before, .banner::after { display: none; }
+    }
+
+    @media (max-width: 360px) {
+      .title { font-size: 22px; letter-spacing: 3px; }
+      .glass-card { padding: 16px 14px 18px; }
+      .btn { height: 46px; font-size: 14px; }
+      .corner { width: 12px; height: 12px; }
+    }
+
+    @media (pointer: coarse) {
+      .btn { height: 52px; }
+      .top-nav a { padding: 6px 4px; }
     }
   </style>
 </head>
 <body>
-  <div class="bg-scene"></div>
-  <div class="bg-grid"></div>
-  <div class="bg-dust"></div>
+  <div class="bg-scene" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-dust" aria-hidden="true"></div>
 
   <div class="wrap">
-    <nav class="top-nav">
-      <a data-doc="lore">Лор</a><span class="dot"> · </span>
-      <a data-doc="terms">Соглашение</a><span class="dot"> · </span>
+    <nav class="top-nav" aria-label="Разделы информации">
+      <a data-doc="lore">Лор</a><span class="dot" aria-hidden="true"> · </span>
+      <a data-doc="terms">Соглашение</a><span class="dot" aria-hidden="true"> · </span>
       <a data-doc="rules">Правила игры</a>
     </nav>
 
-    <div class="banner" role="img" aria-label="КВАДРАТ-7 — Сектор: Пепел"></div>
+    <div class="banner" role="img" aria-label="КВАДРАТ-7 — Сектор: Пепел">
+      <img class="banner-img" src="cover.jpg" alt="" width="1280" height="720" loading="eager" decoding="async" onerror="this.style.display='none'" />
+    </div>
 
-    <h1 class="title">КВАДРАТ-7</h1>
+    <h1 class="title">
+      <span class="title-stroke" aria-hidden="true">КВАДРАТ-7</span>
+      КВАДРАТ-7
+    </h1>
+    <div class="title-divider" aria-hidden="true"><span class="title-diamond" aria-hidden="true"></span></div>
+
     <p class="desc">
       После Сдвига на старой геотермальной станции периметр накрыл серый туман.
       Внутри рождаются Осколки — кристаллы, меняющие физику и приносящие состояние.<br />
@@ -296,180 +1007,222 @@
 
     <!-- ⚠️ Локальная форма входа убрана. Вход — через auth.html (серверная аутентификация). -->
     <div id="auth-view">
-      <fieldset class="auth-box">
-        <legend>Вход в Сектор</legend>
+      <div class="glass-card">
+        <span class="glass-perimeter" aria-hidden="true"></span>
+        <span class="glass-glow" aria-hidden="true"></span>
+        <span class="glass-noise" aria-hidden="true"></span>
+        <span class="glass-scan" aria-hidden="true"></span>
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+
+        <h2 class="legend">Вход в Сектор</h2>
         <p class="hint">
           Для игры нужен аккаунт. Нажмите «Войти» — откроется форма входа / регистрации.
         </p>
         <a href="auth.html" class="btn btn-gold">Войти в Сектор</a>
-      </fieldset>
+      </div>
       <div class="bottom-link">
         <a data-doc="radio">Радиоканал периметра: КВАДРАТ-7</a>
       </div>
     </div>
 
     <div id="profile-view" class="hidden">
-      <fieldset class="auth-box">
-        <legend>Личное дело рейдера</legend>
+      <div class="glass-card">
+        <span class="glass-perimeter" aria-hidden="true"></span>
+        <span class="glass-glow" aria-hidden="true"></span>
+        <span class="glass-noise" aria-hidden="true"></span>
+        <span class="glass-scan" aria-hidden="true"></span>
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+
+        <h2 class="legend">Личное дело рейдера</h2>
         <div class="profile-info" id="profile-info"></div>
         <button type="button" class="btn btn-gold" id="btn-enter-game">Войти в Сектор</button>
         <button type="button" class="btn btn-dark" id="btn-logout">Сменить аккаунт</button>
-      </fieldset>
+      </div>
     </div>
   </div>
 
-  <div class="modal-backdrop hidden" id="doc-modal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop hidden" id="doc-modal" role="dialog" aria-modal="true" aria-labelledby="doc-title">
     <div class="modal-card">
+      <span class="corner tl" aria-hidden="true"></span>
+      <span class="corner tr" aria-hidden="true"></span>
+      <span class="corner bl" aria-hidden="true"></span>
+      <span class="corner br" aria-hidden="true"></span>
       <div class="modal-title" id="doc-title"></div>
       <div class="modal-body" id="doc-body"></div>
       <button type="button" class="btn btn-dark" id="btn-close-doc">Закрыть</button>
     </div>
   </div>
 
-  <script src="common.js"></script>
-  <script>
-    if (typeof KV7 === 'undefined') {
-      document.body.innerHTML = '<p style="padding:20px;color:#f3a6a2;font-family:sans-serif;">Ошибка: common.js не загружен.</p>';
-      throw new Error('KV7 missing');
-    }
+  <noscript>
+    <div class="noscript-msg" role="alert">
+      Для работы сайта необходим JavaScript. Включите его в настройках браузера.
+    </div>
+  </noscript>
 
-    const CURRENT_USER_KEY = KV7.KEYS.CURRENT_USER;
-    const nameSafe = KV7.escapeHtml;
+  <script src="common.js" defer></script>
+  <script defer>
+    (function () {
+      'use strict';
 
-    const DOCS = {
-      lore: {
-        title: 'Лор — КВАДРАТ-7',
-        html: `
-          <p>В 2029 году на границе старого промышленного района после сбоя на геотермальной станции произошёл <b>Сдвиг</b>. Периметр накрыл серый туман, а внутри появились <b>Осколки</b> — аномальные кристаллы с высокой ценностью.</p>
-          <p><b>Фракции сектора:</b></p>
-          <ul>
-            <li><b>Свободные</b> — нейтральные рейдеры, выше шанс редкой добычи.</li>
-            <li><b>Контур</b> — бывшая охрана периметра (+20 к максимуму HP).</li>
-            <li><b>Искры</b> — исследователи аномалий (+3 к базовому урону).</li>
-            <li><b>Тень</b> — контрабандисты и мародёры (+100 ◈ на старте).</li>
-          </ul>
-        `
-      },
-      radio: {
-        title: 'Радиоканал периметра — КВАДРАТ-7',
-        html: `
-          <p><b>Частота 141.8 МГц:</b> «Пост-3 на связи. После Сдвига у геотермальной станции снова фиксируем активность Осколков.»</p>
-          <p><b>Сводка:</b> рейдеры сообщают о появлении мутантов и редких контейнеров на клетках с истёкшим таймером.</p>
-          <p><b>Напоминание:</b> перед выходом в сектор проверь запас HP и свободные слоты рюкзака.</p>
-        `
-      },
-      terms: {
-        title: 'Соглашение',
-        html: `
-          <p>Прототип <b>КВАДРАТ-7</b> работает в браузере. Учётные записи и прогресс хранятся на сервере сектора (Turso) и синхронизируются между устройствами.</p>
-          <p>При игре без аккаунта прогресс сохраняется только локально в вашем браузере.</p>
-        `
-      },
-      rules: {
-        title: 'Правила игры',
-        html: `
-          <ul>
-            <li>Перемещение по клеткам обновляет состояние сектора и проверяет таймер спавна.</li>
-            <li>Лут и мутанты появляются с интервалом — кто первый забрал или зачистил клетку, того трофеи.</li>
-            <li>Запрещены автоматические кликеры и подмена локальных данных в общих рейтингах.</li>
-            <li>Берегите HP и следите за вместимостью рюкзака.</li>
-          </ul>
-        `
+      if (typeof KV7 === 'undefined') {
+        const fatal = document.createElement('div');
+        fatal.className = 'fatal';
+        fatal.setAttribute('role', 'alert');
+        fatal.textContent = 'Ошибка: common.js не загружен. Обновите страницу.';
+        document.body.appendChild(fatal);
+        return;
       }
-    };
 
-    const docModal = document.getElementById('doc-modal');
-    const docTitle = document.getElementById('doc-title');
-    const docBody = document.getElementById('doc-body');
+      const CURRENT_USER_KEY = KV7.KEYS.CURRENT_USER;
+      const nameSafe = KV7.escapeHtml;
 
-    function openDoc(key) {
-      const doc = DOCS[key];
-      if (!doc) return;
-      docTitle.textContent = doc.title;
-      docBody.innerHTML = doc.html;
-      docModal.classList.remove('hidden');
-    }
+      const DOCS = {
+        lore: {
+          title: 'Лор — КВАДРАТ-7',
+          html: `
+            <p>В 2029 году на границе старого промышленного района после сбоя на геотермальной станции произошёл <b>Сдвиг</b>. Периметр накрыл серый туман, а внутри появились <b>Осколки</b> — аномальные кристаллы с высокой ценностью.</p>
+            <p><b>Фракции сектора:</b></p>
+            <ul>
+              <li><b>Свободные</b> — нейтральные рейдеры, выше шанс редкой добычи.</li>
+              <li><b>Контур</b> — бывшая охрана периметра (+20 к максимуму HP).</li>
+              <li><b>Искры</b> — исследователи аномалий (+3 к базовому урону).</li>
+              <li><b>Тень</b> — контрабандисты и мародёры (+100 ◈ на старте).</li>
+            </ul>
+          `
+        },
+        radio: {
+          title: 'Радиоканал периметра — КВАДРАТ-7',
+          html: `
+            <p><b>Частота 141.8 МГц:</b> «Пост-3 на связи. После Сдвига у геотермальной станции снова фиксируем активность Осколков.»</p>
+            <p><b>Сводка:</b> рейдеры сообщают о появлении мутантов и редких контейнеров на клетках с истёкшим таймером.</p>
+            <p><b>Напоминание:</b> перед выходом в сектор проверь запас HP и свободные слоты рюкзака.</p>
+          `
+        },
+        terms: {
+          title: 'Соглашение',
+          html: `
+            <p>Прототип <b>КВАДРАТ-7</b> работает в браузере. Учётные записи и прогресс хранятся на сервере сектора (Turso) и синхронизируются между устройствами.</p>
+            <p>При игре без аккаунта прогресс сохраняется только локально в вашем браузере.</p>
+          `
+        },
+        rules: {
+          title: 'Правила игры',
+          html: `
+            <ul>
+              <li>Перемещение по клеткам обновляет состояние сектора и проверяет таймер спавна.</li>
+              <li>Лут и мутанты появляются с интервалом — кто первый забрал или зачистил клетку, того трофеи.</li>
+              <li>Запрещены автоматические кликеры и подмена локальных данных в общих рейтингах.</li>
+              <li>Берегите HP и следите за вместимостью рюкзака.</li>
+            </ul>
+          `
+        }
+      };
 
-    document.querySelectorAll('[data-doc]').forEach((el) => {
-      el.addEventListener('click', (e) => {
-        e.preventDefault();
-        openDoc(el.dataset.doc);
+      const docModal = document.getElementById('doc-modal');
+      const docTitle = document.getElementById('doc-title');
+      const docBody = document.getElementById('doc-body');
+
+      function openDoc(key) {
+        const doc = DOCS[key];
+        if (!doc) return;
+        docTitle.textContent = doc.title;
+        docBody.innerHTML = doc.html;
+        docModal.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('[data-doc]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          openDoc(el.dataset.doc);
+        });
       });
-    });
 
-    document.getElementById('btn-close-doc').addEventListener('click', () => {
-      docModal.classList.add('hidden');
-    });
+      document.getElementById('btn-close-doc').addEventListener('click', () => {
+        docModal.classList.add('hidden');
+      });
 
-    docModal.addEventListener('click', (e) => {
-      if (e.target === docModal) docModal.classList.add('hidden');
-    });
+      docModal.addEventListener('click', (e) => {
+        if (e.target === docModal) docModal.classList.add('hidden');
+      });
 
-    const authView = document.getElementById('auth-view');
-    const profileView = document.getElementById('profile-view');
-    const profileInfo = document.getElementById('profile-info');
-    const btnEnterGame = document.getElementById('btn-enter-game');
-    const btnLogout = document.getElementById('btn-logout');
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !docModal.classList.contains('hidden')) {
+          docModal.classList.add('hidden');
+        }
+      });
 
-    let isNavigating = false;
+      const authView = document.getElementById('auth-view');
+      const profileView = document.getElementById('profile-view');
+      const profileInfo = document.getElementById('profile-info');
+      const btnEnterGame = document.getElementById('btn-enter-game');
+      const btnLogout = document.getElementById('btn-logout');
 
-    // ⚠️ Профиль читается с сервера (apiMe + apiGetPlayer), а не из localStorage
-    async function renderProfile() {
-      const me = await KV7.apiMe();
+      let isNavigating = false;
 
-      // 401/403 — точно не залогинен → показываем лендинг с кнопкой «Войти»
-      if (me === null) {
+      // ⚠️ Профиль читается с сервера (apiMe + apiGetPlayer), а не из localStorage
+      async function renderProfile() {
+        const me = await KV7.apiMe();
+
+        // 401/403 — точно не залогинен → показываем лендинг с кнопкой «Войти»
+        if (me === null) {
+          authView.classList.remove('hidden');
+          profileView.classList.add('hidden');
+          return;
+        }
+        // Сетевая ошибка — не показываем форму, но и не редиректим
+        if (me === undefined) {
+          authView.classList.remove('hidden');
+          profileView.classList.add('hidden');
+          return;
+        }
+
+        // Залогинен — показываем профиль
+        authView.classList.add('hidden');
+        profileView.classList.remove('hidden');
+
+        const serverPlayer = await KV7.apiGetPlayer();
+        if (serverPlayer && typeof serverPlayer === 'object') {
+          profileInfo.innerHTML =
+            `<div><b>Позывной:</b> <span class="pi-name">${nameSafe(me.displayName)}</span></div>` +
+            `<div><b>Фракция:</b> ${nameSafe(serverPlayer.faction || 'Свободные')}</div>` +
+            `<div><b>HP:</b> <span class="pi-hp">${Number(serverPlayer.hp) || 0}/${Number(serverPlayer.maxHp) || 0}</span> | <b>Урон:</b> <span class="pi-atk">${Number(serverPlayer.atk) || 0}</span> | <b>Осколки:</b> <span class="pi-money">${Number(serverPlayer.money) || 0} ◈</span></div>`;
+        } else {
+          profileInfo.innerHTML =
+            `<div><b>Позывной:</b> <span class="pi-name">${nameSafe(me.displayName)}</span></div>` +
+            `<div>Прогресс ещё не создан — войдите в игру.</div>`;
+        }
+      }
+
+      btnEnterGame.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (isNavigating) return;
+        isNavigating = true;
+        // ⚠️ Не передаём x, y — game.html сам восстановит позицию с сервера
+        setTimeout(() => { isNavigating = false; }, 1500);
+        window.location.assign('game.html');
+      });
+
+      btnLogout.addEventListener('click', async () => {
+        await KV7.apiLogout();
+        KV7.removeKey(CURRENT_USER_KEY);
         authView.classList.remove('hidden');
         profileView.classList.add('hidden');
-        return;
-      }
-      // Сетевая ошибка — не показываем форму, но и не редиректим
-      if (me === undefined) {
-        authView.classList.remove('hidden');
-        profileView.classList.add('hidden');
-        return;
-      }
+      });
 
-      // Залогинен — показываем профиль
-      authView.classList.add('hidden');
-      profileView.classList.remove('hidden');
+      // Синхронизация с другими вкладками
+      KV7.onStateChange(() => {
+        try { renderProfile(); } catch (_) {}
+      });
 
-      const serverPlayer = await KV7.apiGetPlayer();
-      if (serverPlayer && typeof serverPlayer === 'object') {
-        profileInfo.innerHTML =
-          `<div><b>Позывной:</b> ${nameSafe(me.displayName)}</div>` +
-          `<div><b>Фракция:</b> ${nameSafe(serverPlayer.faction || 'Свободные')}</div>` +
-          `<div><b>HP:</b> ${Number(serverPlayer.hp) || 0}/${Number(serverPlayer.maxHp) || 0} | <b>Урон:</b> ${Number(serverPlayer.atk) || 0} | <b>Осколки:</b> ${Number(serverPlayer.money) || 0} ◈</div>`;
-      } else {
-        profileInfo.innerHTML =
-          `<div><b>Позывной:</b> ${nameSafe(me.displayName)}</div>` +
-          `<div>Прогресс ещё не создан — войдите в игру.</div>`;
-      }
-    }
-
-    btnEnterGame.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (isNavigating) return;
-      isNavigating = true;
-      // ⚠️ Не передаём x, y — game.html сам восстановит позицию с сервера
-      setTimeout(() => { isNavigating = false; }, 1500);
-      window.location.assign('game.html');
-    });
-
-    btnLogout.addEventListener('click', async () => {
-      await KV7.apiLogout();
-      KV7.removeKey(CURRENT_USER_KEY);
-      authView.classList.remove('hidden');
-      profileView.classList.add('hidden');
-    });
-
-    // Синхронизация с другими вкладками
-    KV7.onStateChange(() => {
-      try { renderProfile(); } catch (_) {}
-    });
-
-    // Если уже залогинен на сервере — сразу показываем профиль
-    renderProfile();
+      // Если уже залогинен на сервере — сразу показываем профиль
+      renderProfile();
+    })();
   </script>
 </body>
 </html>

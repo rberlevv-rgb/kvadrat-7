@@ -888,10 +888,14 @@ body::after {
 .checking {
   position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
   background: var(--checking-bg); color: var(--muted); font-size: 13px;
-  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .2s ease, visibility 0s .2s;
   will-change: opacity;
 }
-.checking.show { opacity: 1; pointer-events: auto; }
+.checking.show {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity .2s ease, visibility 0s 0s;
+}
 .spinner {
   width: 28px; height: 28px; margin-right: 10px;
   border: 2px solid var(--gold-24); border-top-color: var(--gold); border-right-color: var(--gold-40);
@@ -937,6 +941,94 @@ body::after {
   .toggle-pass:hover, .toggle-pass:active { transform: translateY(-50%); }
   .submit:hover:not(:disabled)::after { animation: none; }
 }
+
+/* ============================================================
+   ПОВЫШЕННЫЙ КОНТРАСТ
+   Для пользователей с prefers-contrast: more.
+   Усиливаем границы, тексты, фокус. Декоративные тени не трогаем.
+   ============================================================ */
+@media (prefers-contrast: more) {
+  :root {
+    --border: #6a6a60;
+    --muted: #d4d4cc;
+    --hint: #c0c0b8;
+    --placeholder: #a0a098;
+    --text: #ffffff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --border: #6a6a60;
+      --muted: #3a3830;
+      --hint: #4a4840;
+      --placeholder: #6a6860;
+      --text: #000000;
+    }
+  }
+  .field input { border-width: 2px; }
+  .field input:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .tab { opacity: 1; }
+  .tab.active { text-shadow: none; }
+  .tab:focus-visible { outline-width: 3px; }
+  .submit { border-width: 2px; }
+  .submit:focus-visible { outline-width: 3px; outline-offset: 3px; }
+  .oauth-btn { border-width: 2px; }
+  .captcha-q { border-width: 2px; }
+  .captcha input { border-width: 2px; }
+  .toggle-pass:focus-visible { outline-width: 3px; }
+  .forgot:focus-visible { outline-width: 3px; }
+  .remember input[type="checkbox"] { border-width: 2px; }
+  .remember input[type="checkbox"]:focus-visible { outline-width: 3px; }
+  .twofa-shield::after { opacity: 1; }
+  .field-error { font-size: 12.5px; }
+  .msg.err, .msg.ok, .msg.info { border-left-width: 4px; }
+  .divider-or::before, .divider-or::after { background: var(--divider-color); opacity: 1; }
+}
+
+/* ============================================================
+   FORCED COLORS (Windows High Contrast)
+   Убираем фоновые картинки и декоративные тени, оставляем системные цвета.
+   ============================================================ */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  body::after { display: none; }
+  .bg-scene, .bg-grid, .bg-dust, .bg-dust-2, .bg-dust-3, .bg-ash { display: none; }
+  .card-glow, .card-scan, .card-noise, .shine, .corner { display: none; }
+  .card { border: 2px solid CanvasText; background: Canvas; box-shadow: none; }
+  .card::before, .card::after, .card-perimeter { display: none; }
+  .logo-title { color: CanvasText; -webkit-text-fill-color: CanvasText; background: none; text-shadow: none; }
+  .logo-stroke { display: none; }
+  .logo-diamond { background: CanvasText; box-shadow: none; animation: none; }
+  .tab-indicator { background: Highlight; box-shadow: none; }
+  .tab.active { color: HighlightText; background: Highlight; text-shadow: none; }
+  .tab.active::after { display: none; }
+  .tabs-wrap { background: Canvas; border: 2px solid CanvasText; box-shadow: none; }
+  .tabs { background: Canvas; }
+  .field input { background: Field; color: FieldText; border: 2px solid CanvasText; box-shadow: none; }
+  .field input:focus { outline: 3px solid Highlight; outline-offset: 2px; }
+  .toggle-pass { color: ButtonText; }
+  .submit { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; box-shadow: none; }
+  .submit[aria-busy="true"]::before { border-color: ButtonText; border-top-color: Highlight; }
+  .oauth-btn { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; }
+  .captcha-q { background: Field; color: FieldText; border: 2px solid CanvasText; box-shadow: none; }
+  .captcha input { background: Field; color: FieldText; border: 2px solid CanvasText; }
+  .msg.err { color: Mark; border-left-color: Mark; }
+  .msg.ok { color: FieldText; border-left-color: FieldText; }
+  .msg.info { color: Highlight; border-left-color: Highlight; }
+  .remember input[type="checkbox"] { background: Field; border: 2px solid CanvasText; }
+  .remember input[type="checkbox"]:checked { background: Highlight; border-color: Highlight; }
+  .remember input[type="checkbox"]:checked::after { border-color: HighlightText; }
+  .spinner { border-color: CanvasText; border-top-color: Highlight; }
+  .checking { background: Canvas; color: CanvasText; }
+  .resend-progress { background: Canvas; border: 1px solid CanvasText; }
+  .resend-progress span { background: Highlight; }
+  .twofa-shield::before { background: CanvasText; }
+  .twofa-shield::after { filter: none; }
+  .divider-or::before, .divider-or::after { background: CanvasText; }
+  .hint a { color: LinkText; }
+  .forgot { color: LinkText; }
+  .twofa-back, .twofa-resend { color: LinkText; }
+}
+
 @media (max-width: 360px) {
   .card { padding: 24px 18px 22px; }
   .logo-title { font-size: 22px; }
@@ -949,4 +1041,14 @@ body::after {
   .toggle-pass { width: 44px; height: 44px; }
   .tab { padding: 13px 8px; }
   .submit { height: 52px; }
+}
+/* ============================================================
+   СООБЩЕНИЕ ДЛЯ ПОЛЬЗОВАТЕЛЕЙ БЕЗ JS
+   ============================================================ */
+.noscript-msg {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; text-align: center;
+  background: var(--bg); color: var(--err);
+  font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.5;
 }

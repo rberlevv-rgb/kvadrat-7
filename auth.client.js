@@ -45,6 +45,13 @@
   };
   const REMEMBER_KEY = 'kv7_remember_email';
 
+  // SVG-иконки для сообщений — вынесены наружу, чтобы не пересоздавать
+  const MSG_ICONS = {
+    err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+  };
+
   /* ============================================================
      УТИЛИТЫ
      ============================================================ */
@@ -67,6 +74,7 @@
     return Math.floor(Math.random() * max);
   }
   function restartAnim(el, cls) {
+    if (!el) return;
     el.classList.remove(cls);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => el.classList.add(cls));
@@ -95,8 +103,8 @@
     lastStrength: '',
     lastCaps: false,
     cardInFallbackTimer: null,
-    initialCheckDone: false,
-    rememberTouched: false
+    rememberTouched: false,
+    autoSubmitTimer: null
   };
 
   /* ============================================================
@@ -135,14 +143,16 @@
      чтобы клики работали даже если что-то ниже упадёт.
      ============================================================ */
   tabButtons.forEach((t) => t.addEventListener('click', () => switchMode(t.dataset.tab)));
-  tabsWrapEl.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const idx = tabButtons.indexOf(document.activeElement);
-    if (idx === -1) return;
-    e.preventDefault();
-    const next = e.key === 'ArrowRight' ? tabButtons[(idx + 1) % tabButtons.length] : tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length];
-    next.focus(); next.click();
-  });
+  if (tabsWrapEl) {
+    tabsWrapEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const idx = tabButtons.indexOf(document.activeElement);
+      if (idx === -1) return;
+      e.preventDefault();
+      const next = e.key === 'ArrowRight' ? tabButtons[(idx + 1) % tabButtons.length] : tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length];
+      next.focus(); next.click();
+    });
+  }
 
   /* ============================================================
      RETURN_TO — безопасный редирект только на свой origin
@@ -193,10 +203,10 @@
     (async function autoRedirect() {
       try {
         if (!KV7 || typeof KV7.apiMe !== 'function') {
-          checking.classList.remove('show');
+          if (checking) checking.classList.remove('show');
           return;
         }
-        checking.classList.add('show');
+        if (checking) checking.classList.add('show');
         const me = await Promise.race([
           KV7.apiMe(),
           new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), TIMEOUTS.me))
@@ -206,8 +216,7 @@
           return;
         }
       } catch (_) {}
-      checking.classList.remove('show');
-      state.initialCheckDone = true;
+      if (checking) checking.classList.remove('show');
     })();
   })();
 
@@ -216,23 +225,26 @@
      ============================================================ */
   function finishCardIn() {
     clearTimeout(state.cardInFallbackTimer); state.cardInFallbackTimer = null;
+    if (!card) return;
     card.style.animation = 'none';
     card.classList.add('card-animated-done');
     card.removeEventListener('animationend', onCardInEnd);
   }
   function onCardInEnd(e) { if (e.animationName === 'cardIn') finishCardIn(); }
-  if (reduceMotion) {
-    card.style.animation = 'none';
-    card.classList.add('card-animated-done');
-  } else {
-    state.cardInFallbackTimer = setTimeout(finishCardIn, TIMEOUTS.cardInFallback);
-    card.addEventListener('animationend', onCardInEnd);
+  if (card) {
+    if (reduceMotion) {
+      card.style.animation = 'none';
+      card.classList.add('card-animated-done');
+    } else {
+      state.cardInFallbackTimer = setTimeout(finishCardIn, TIMEOUTS.cardInFallback);
+      card.addEventListener('animationend', onCardInEnd);
+    }
   }
 
   /* ============================================================
      TILT-ЭФФЕКТ (только после завершения cardIn)
      ============================================================ */
-  if (!reduceMotion && canHover) {
+  if (card && !reduceMotion && canHover) {
     let cardRect = null, rafId = null;
     card.addEventListener('mouseenter', () => {
       if (!card.classList.contains('card-animated-done')) return;
@@ -274,7 +286,7 @@
   /* ============================================================
      TOUCH + GYRO (мобильные)
      ============================================================ */
-  if (!reduceMotion && !canHover) {
+  if (card && !reduceMotion && !canHover) {
     let touchRect = null, gyroEnabled = false, gyroAttempts = 0, gyroFallbackTimer = null, gyroRetryTimer = null, gyroRaf = null, lastGyroAt = 0, onOrientation = null;
     const MAX_GYRO_ATTEMPTS = 3;
     const isInteractive = (target) => target && typeof target.closest === 'function' && target.closest('button, input, a, label, select, textarea');
@@ -366,23 +378,28 @@
     const on = e.getModifierState('CapsLock');
     if (on === state.lastCaps) return;
     state.lastCaps = on;
-    capslock.classList.toggle('show', on);
+    if (capslock) capslock.classList.toggle('show', on);
     if (capslockSr) capslockSr.textContent = on ? 'Caps Lock включён' : 'Caps Lock выключен';
   }
   function resetCaps() {
     if (!state.lastCaps) return;
-    state.lastCaps = false; capslock.classList.remove('show');
+    state.lastCaps = false;
+    if (capslock) capslock.classList.remove('show');
   }
-  passwordInput.addEventListener('keydown', updateCaps);
-  passwordInput.addEventListener('keyup', updateCaps);
-  passwordInput.addEventListener('blur', resetCaps);
+  if (passwordInput) {
+    passwordInput.addEventListener('keydown', updateCaps);
+    passwordInput.addEventListener('keyup', updateCaps);
+    passwordInput.addEventListener('blur', resetCaps);
+  }
 
   function resetPasswordView() {
-    if (passwordInput.type === 'text') {
+    if (passwordInput && passwordInput.type === 'text') {
       passwordInput.type = 'password';
-      togglePass.setAttribute('aria-pressed', 'false');
-      togglePass.setAttribute('aria-label', 'Показать пароль');
-      togglePass.title = 'Показать пароль';
+      if (togglePass) {
+        togglePass.setAttribute('aria-pressed', 'false');
+        togglePass.setAttribute('aria-label', 'Показать пароль');
+        togglePass.title = 'Показать пароль';
+      }
     }
     resetCaps();
   }
@@ -401,7 +418,7 @@
       }, 3000);
     } else {
       clearTimeout(_hiddenTimer);
-      if (!twofaPanel.classList.contains('hidden')) twofaCode.focus();
+      if (twofaPanel && !twofaPanel.classList.contains('hidden') && twofaCode) twofaCode.focus();
     }
   });
 
@@ -409,26 +426,31 @@
      ВОССТАНОВЛЕНИЕ СОХРАНЁННОГО EMAIL
      ============================================================ */
   (function restoreRememberedEmail() {
+    if (!emailInput || !rememberMe) return;
     const saved = storage.get(REMEMBER_KEY);
     if (saved) { emailInput.value = saved; rememberMe.checked = true; }
   })();
-  rememberMe.addEventListener('change', () => { state.rememberTouched = true; });
-  emailInput.addEventListener('input', () => {
-    if (state.mode !== 'login' || state.rememberTouched) return;
-    const saved = storage.get(REMEMBER_KEY);
-    if (!saved) return;
-    rememberMe.checked = emailInput.value.trim() === saved;
-  });
+  if (rememberMe) rememberMe.addEventListener('change', () => { state.rememberTouched = true; });
+  if (emailInput) {
+    emailInput.addEventListener('input', () => {
+      if (state.mode !== 'login' || state.rememberTouched) return;
+      const saved = storage.get(REMEMBER_KEY);
+      if (!saved) return;
+      if (rememberMe) rememberMe.checked = emailInput.value.trim() === saved;
+    });
+  }
 
   /* ============================================================
      КАПЧА
      ============================================================ */
   function setCaptchaQuestion(text, ariaText) {
+    if (!captchaQText || !captchaQ) return;
     captchaQText.textContent = text;
     captchaQ.setAttribute('aria-label', ariaText);
     captchaQ.title = ariaText;
   }
   function generateLocalCaptcha() {
+    if (!captchaInput) return;
     let a, b, op, q, ans;
     do {
       a = randomInt(9) + 1; b = randomInt(9) + 1;
@@ -447,6 +469,7 @@
     restartAnim(captchaQ, 'flash');
   }
   async function loadCaptcha(showInfoAfter) {
+    if (!captchaQ || !captchaInput) return;
     if (state.captchaLoading) return;
     state.captchaLoading = true; captchaQ.disabled = true;
     captchaQ.setAttribute('aria-busy', 'true');
@@ -470,17 +493,20 @@
     } finally {
       clearTimeout(timer); state.captchaLoading = false;
       if (state.captchaCtrl === ctrl) state.captchaCtrl = null;
-      captchaQ.disabled = false;
-      captchaQ.removeAttribute('aria-busy');
+      if (captchaQ) {
+        captchaQ.disabled = false;
+        captchaQ.removeAttribute('aria-busy');
+      }
       updateSubmitState();
     }
   }
-  captchaQ.addEventListener('click', () => loadCaptcha(true));
+  if (captchaQ) captchaQ.addEventListener('click', () => loadCaptcha(true));
 
   /* ============================================================
      ВАЛИДАЦИЯ / СОСТОЯНИЕ КНОПКИ
      ============================================================ */
   function updateSubmitState() {
+    if (!btn || !emailInput || !passwordInput || !displayNameInput || !captchaInput) return;
     const emailOk = emailInput.value.trim().length > 0 && emailInput.checkValidity();
     const passOk = passwordInput.value.length > 0 && passwordInput.checkValidity();
     const nameOk = state.mode !== 'register' || (displayNameInput.value.trim().length > 0 && displayNameInput.checkValidity());
@@ -497,9 +523,11 @@
     else requestAnimationFrame(run);
   }
   function updateSubmitButtonText() {
+    if (!btn) return;
     btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
   }
   function updateTwofaSubmitState() {
+    if (!twofaSubmit || !twofaCode) return;
     const busy = twofaSubmit.getAttribute('aria-busy') === 'true';
     twofaSubmit.disabled = twofaCode.value.length !== 6 || busy;
   }
@@ -507,22 +535,25 @@
   /* ============================================================
      ПОКАЗ ПАРОЛЯ
      ============================================================ */
-  togglePass.addEventListener('click', () => {
-    const shown = passwordInput.type === 'text';
-    const start = passwordInput.selectionStart, end = passwordInput.selectionEnd;
-    passwordInput.type = shown ? 'password' : 'text';
-    togglePass.setAttribute('aria-pressed', String(!shown));
-    const label = shown ? 'Показать пароль' : 'Скрыть пароль';
-    togglePass.setAttribute('aria-label', label);
-    togglePass.title = label;
-    passwordInput.focus();
-    try { passwordInput.setSelectionRange(start, end); } catch (_) {}
-  });
+  if (togglePass && passwordInput) {
+    togglePass.addEventListener('click', () => {
+      const shown = passwordInput.type === 'text';
+      const start = passwordInput.selectionStart, end = passwordInput.selectionEnd;
+      passwordInput.type = shown ? 'password' : 'text';
+      togglePass.setAttribute('aria-pressed', String(!shown));
+      const label = shown ? 'Показать пароль' : 'Скрыть пароль';
+      togglePass.setAttribute('aria-label', label);
+      togglePass.title = label;
+      passwordInput.focus();
+      try { passwordInput.setSelectionRange(start, end); } catch (_) {}
+    });
+  }
 
   /* ============================================================
      СООБЩЕНИЯ И ОШИБКИ ПОЛЕЙ
      ============================================================ */
   function setMsg(text, kind) {
+    if (!msg) return;
     if (!text) {
       msg.replaceChildren(); msg.className = 'msg';
       msg.setAttribute('role', 'status');
@@ -532,12 +563,6 @@
     msg.className = 'msg ' + k;
     msg.setAttribute('role', k === 'err' ? 'alert' : 'status');
 
-    const ICONS = {
-      err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
-      info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
-      ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
-    };
-
     msg.replaceChildren();
     const wrap = document.createElement('span');
     wrap.style.display = 'inline-flex';
@@ -545,7 +570,7 @@
     wrap.style.gap = '8px';
 
     const tpl = document.createElement('template');
-    tpl.innerHTML = ICONS[k];
+    tpl.innerHTML = MSG_ICONS[k];
     wrap.appendChild(tpl.content.firstChild);
 
     const span = document.createElement('span');
@@ -579,6 +604,7 @@
      ИНДИКАТОР НАДЁЖНОСТИ ПАРОЛЯ
      ============================================================ */
   function updateStrength() {
+    if (!strength || !strengthLabel || !passwordInput) return;
     const val = passwordInput.value;
     if (state.mode !== 'register' || !val) {
       strength.classList.remove('show', 'weak', 'medium', 'strong');
@@ -607,6 +633,7 @@
      ОБРАБОТЧИКИ ПОЛЕЙ
      ============================================================ */
   [emailInput, passwordInput, displayNameInput].forEach((el) => {
+    if (!el) return;
     el.addEventListener('input', () => {
       markInvalid(el, false);
       if (el === emailInput) clearFieldError(fieldErrors.email);
@@ -620,13 +647,15 @@
       scheduleSubmitState();
     }, 0));
   });
-  captchaInput.addEventListener('input', () => {
-    const pos = captchaInput.selectionStart;
-    captchaInput.value = captchaInput.value.replace(/\D/g, '');
-    const p = Math.min(pos, captchaInput.value.length);
-    try { captchaInput.setSelectionRange(p, p); } catch (_) {}
-    markInvalid(captchaInput, false); clearFieldError(fieldErrors.captcha); scheduleSubmitState();
-  });
+  if (captchaInput) {
+    captchaInput.addEventListener('input', () => {
+      const pos = captchaInput.selectionStart;
+      captchaInput.value = captchaInput.value.replace(/\D/g, '');
+      const p = Math.min(pos, captchaInput.value.length);
+      try { captchaInput.setSelectionRange(p, p); } catch (_) {}
+      markInvalid(captchaInput, false); clearFieldError(fieldErrors.captcha); scheduleSubmitState();
+    });
+  }
 
   /* ============================================================
      ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК — функции (обработчики уже повешены выше)
@@ -651,21 +680,22 @@
       if (active) activeTabId = x.id;
     });
     updateTabIndexes();
-    if (activeTabId) formPanel.setAttribute('aria-labelledby', activeTabId);
+    if (activeTabId && formPanel) formPanel.setAttribute('aria-labelledby', activeTabId);
     moveTabIndicator();
   }
   function applyModeToFields() {
-    regNameField.classList.toggle('hidden', state.mode !== 'register');
-    captchaField.classList.toggle('hidden', state.mode !== 'register');
-    forgotLink.classList.toggle('hidden', state.mode !== 'login');
-    rememberWrap.classList.toggle('hidden', state.mode !== 'login');
-    passwordInput.autocomplete = state.mode === 'register' ? 'new-password' : 'current-password';
+    if (regNameField) regNameField.classList.toggle('hidden', state.mode !== 'register');
+    if (captchaField) captchaField.classList.toggle('hidden', state.mode !== 'register');
+    if (forgotLink) forgotLink.classList.toggle('hidden', state.mode !== 'login');
+    if (rememberWrap) rememberWrap.classList.toggle('hidden', state.mode !== 'login');
+    if (passwordInput) passwordInput.autocomplete = state.mode === 'register' ? 'new-password' : 'current-password';
   }
   function applyModeToAria() {
     setAriaDescribedBy(displayNameInput, 'err-displayName', state.mode === 'register');
     setAriaDescribedBy(captchaInput, 'err-captcha', state.mode === 'register');
   }
   function applyModeToRemember() {
+    if (!rememberMe || !emailInput) return;
     if (state.mode === 'login') {
       const saved = storage.get(REMEMBER_KEY);
       if (!state.rememberTouched) rememberMe.checked = Boolean(saved && saved === emailInput.value);
@@ -676,10 +706,10 @@
   function resetFormState() {
     state.submitting = false;
     updateSubmitButtonText();
-    passwordInput.value = '';
+    if (passwordInput) passwordInput.value = '';
     resetPasswordView();
-    captchaInput.value = '';
-    if (state.mode === 'login') displayNameInput.value = '';
+    if (captchaInput) captchaInput.value = '';
+    if (state.mode === 'login' && displayNameInput) displayNameInput.value = '';
     markInvalid(emailInput, false); markInvalid(passwordInput, false);
     markInvalid(displayNameInput, false); markInvalid(captchaInput, false);
     clearFieldError(fieldErrors.email); clearFieldError(fieldErrors.password);
@@ -691,9 +721,8 @@
     if (newMode === state.mode) return;
     clearTimeout(state.redirectTimer); state.redirectTimer = null;
     clearTimeout(state.redirectFallbackTimer); state.redirectFallbackTimer = null;
-    state.redirecting = false;
-    if (!twofaPanel.classList.contains('hidden')) reset2faState();
-    card.classList.remove('success');
+    if (twofaPanel && !twofaPanel.classList.contains('hidden')) reset2faState();
+    if (card) card.classList.remove('success');
     abortPending(true);
     if (state.mode === 'register') { state.captchaId = null; state.captchaAnswer = null; }
     state.mode = newMode;
@@ -705,14 +734,17 @@
     resetFormState();
     if (state.mode === 'register' && !state.captchaLoading) loadCaptcha();
     updateSubmitState();
-    if (state.mode === 'register') displayNameInput.focus(); else emailInput.focus();
+    if (state.mode === 'register') { if (displayNameInput) displayNameInput.focus(); }
+    else { if (emailInput) emailInput.focus(); }
   }
-  forgotLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (forgotLink.getAttribute('aria-disabled') === 'true') {
-      setMsg('Восстановление пароля пока недоступно.', 'err');
-    }
-  });
+  if (forgotLink) {
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (forgotLink.getAttribute('aria-disabled') === 'true') {
+        setMsg('Восстановление пароля пока недоступно.', 'err');
+      }
+    });
+  }
 
   /* ============================================================
      OAUTH
@@ -728,13 +760,14 @@
       setMsg('Не удалось перенаправить. Попробуйте снова.', 'err');
     }
   }
-  oauthGoogle.addEventListener('click', () => goOAuth('google', oauthGoogle));
-  oauthGithub.addEventListener('click', () => goOAuth('github', oauthGithub));
+  if (oauthGoogle) oauthGoogle.addEventListener('click', () => goOAuth('google', oauthGoogle));
+  if (oauthGithub) oauthGithub.addEventListener('click', () => goOAuth('github', oauthGithub));
 
   /* ============================================================
      2FA
      ============================================================ */
   function resetResendButton() {
+    if (!twofaResend) return;
     clearInterval(state.resendTimer); state.resendTimer = null;
     const busy = twofaResend.getAttribute('aria-busy') === 'true';
     if (!busy) {
@@ -751,6 +784,7 @@
     }
   }
   function startResendCooldown(seconds) {
+    if (!twofaResend) return;
     clearInterval(state.resendTimer); state.resendTimer = null;
     twofaResend.disabled = true; state.resendTotal = seconds;
     let left = seconds;
@@ -784,18 +818,28 @@
     state.pendingEmail = '';
     state.submitting = false;
     state.redirecting = false;
-    twofaCode.value = '';
+    if (twofaCode) twofaCode.value = '';
     clearFieldError(errTwofa);
     markInvalid(twofaCode, false);
     resetResendButton();
-    twofaSubmit.textContent = 'Подтвердить';
-    twofaSubmit.removeAttribute('aria-busy');
-    updateTwofaSubmitState();
-    twofaBack.disabled = false;
-    twofaPanel.classList.add('hidden'); twofaPanel.setAttribute('aria-hidden', 'true');
-    form.classList.remove('hidden'); form.removeAttribute('aria-hidden');
-    formPanel.removeAttribute('aria-hidden');
-    dividerOr.classList.remove('hidden'); oauthRow.classList.remove('hidden');
+    if (twofaSubmit) {
+      twofaSubmit.textContent = 'Подтвердить';
+      twofaSubmit.removeAttribute('aria-busy');
+      twofaSubmit.disabled = false;
+      updateTwofaSubmitState();
+    }
+    if (twofaBack) twofaBack.disabled = false;
+    if (twofaPanel) {
+      twofaPanel.classList.add('hidden');
+      twofaPanel.setAttribute('aria-hidden', 'true');
+    }
+    if (form) {
+      form.classList.remove('hidden');
+      form.removeAttribute('aria-hidden');
+    }
+    if (formPanel) formPanel.removeAttribute('aria-hidden');
+    if (dividerOr) dividerOr.classList.remove('hidden');
+    if (oauthRow) oauthRow.classList.remove('hidden');
     if (tabsWrap) tabsWrap.classList.remove('hidden');
     updateSubmitButtonText();
     setMsg('');
@@ -805,44 +849,55 @@
     state.pendingEmail = email;
     state.submitting = false;
     state.rememberTouched = false;
-    form.classList.add('hidden'); form.setAttribute('aria-hidden', 'true');
-    formPanel.setAttribute('aria-hidden', 'true');
-    dividerOr.classList.add('hidden'); oauthRow.classList.add('hidden');
+    if (form) {
+      form.classList.add('hidden');
+      form.setAttribute('aria-hidden', 'true');
+    }
+    if (formPanel) formPanel.setAttribute('aria-hidden', 'true');
+    if (dividerOr) dividerOr.classList.add('hidden');
+    if (oauthRow) oauthRow.classList.add('hidden');
     if (tabsWrap) tabsWrap.classList.add('hidden');
-    twofaPanel.classList.remove('hidden'); twofaPanel.setAttribute('aria-hidden', 'false');
-    twofaCode.value = ''; setMsg(''); resetResendButton();
+    if (twofaPanel) {
+      twofaPanel.classList.remove('hidden');
+      twofaPanel.setAttribute('aria-hidden', 'false');
+    }
+    if (twofaBack) twofaBack.disabled = false;
+    if (twofaCode) twofaCode.value = '';
+    setMsg(''); resetResendButton();
     clearFieldError(errTwofa); markInvalid(twofaCode, false);
     updateTwofaSubmitState();
     startResendCooldown(TIMEOUTS.resendCooldown);
-    twofaCode.focus();
+    if (twofaCode) twofaCode.focus();
   }
   function hide2fa() {
     clearTimeout(state.redirectTimer); state.redirectTimer = null;
     clearTimeout(state.redirectFallbackTimer); state.redirectFallbackTimer = null;
     state.redirecting = false;
-    card.classList.remove('success');
-    btn.removeAttribute('aria-busy');
-    btn.textContent = state.mode === 'register' ? 'Создать аккаунт' : 'Войти в Сектор';
+    if (card) card.classList.remove('success');
+    if (btn) {
+      btn.removeAttribute('aria-busy');
+    }
     reset2faState();
-    if (state.mode === 'register') displayNameInput.focus(); else emailInput.focus();
+    if (state.mode === 'register') { if (displayNameInput) displayNameInput.focus(); }
+    else { if (emailInput) emailInput.focus(); }
   }
-  twofaBack.addEventListener('click', hide2fa);
-  twofaCode.addEventListener('input', () => {
+  if (twofaBack) twofaBack.addEventListener('click', hide2fa);
+  if (twofaCode) twofaCode.addEventListener('input', () => {
     const pos = twofaCode.selectionStart;
     twofaCode.value = twofaCode.value.replace(/\D/g, '').slice(0, 6);
     const p = Math.min(pos, twofaCode.value.length);
     try { twofaCode.setSelectionRange(p, p); } catch (_) {}
     markInvalid(twofaCode, false); clearFieldError(errTwofa);
     updateTwofaSubmitState();
-    clearTimeout(twofaCode._autoSubmitTimer);
-    if (twofaCode.value.length === 6 && !twofaSubmit.disabled && twofaSubmit.getAttribute('aria-busy') !== 'true') {
-      twofaCode._autoSubmitTimer = setTimeout(() => {
-        if (twofaCode.value.length === 6 && !twofaSubmit.disabled) twofaSubmit.click();
+    clearTimeout(state.autoSubmitTimer);
+    if (twofaCode.value.length === 6 && twofaSubmit && !twofaSubmit.disabled && twofaSubmit.getAttribute('aria-busy') !== 'true') {
+      state.autoSubmitTimer = setTimeout(() => {
+        if (twofaCode.value.length === 6 && twofaSubmit && !twofaSubmit.disabled) twofaSubmit.click();
       }, 400);
     }
   });
-  twofaCode.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !twofaSubmit.disabled) { e.preventDefault(); twofaSubmit.click(); }
+  if (twofaCode) twofaCode.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && twofaSubmit && !twofaSubmit.disabled) { e.preventDefault(); twofaSubmit.click(); }
   });
 
   async function twofaRequest(url, body) {
@@ -865,7 +920,8 @@
       if (state.twofaCtrl === ctrl) state.twofaCtrl = null;
     }
   }
-  twofaSubmit.addEventListener('click', async () => {
+  if (twofaSubmit) twofaSubmit.addEventListener('click', async () => {
+    if (!twofaCode) return;
     const code = twofaCode.value.trim();
     if (code.length !== 6) {
       setFieldInvalid(twofaCode, errTwofa, 'Введите 6-значный код.');
@@ -886,10 +942,10 @@
         return;
       }
       success = true;
-      twofaBack.disabled = true;
-      twofaResend.disabled = true;
+      if (twofaBack) twofaBack.disabled = true;
+      if (twofaResend) twofaResend.disabled = true;
       setMsg('Вход выполнен. Переходим…', 'ok');
-      card.classList.add('success');
+      if (card) card.classList.add('success');
       state.redirecting = true;
       clearTimeout(state.redirectTimer);
       clearTimeout(state.redirectFallbackTimer);
@@ -898,7 +954,7 @@
         state.redirectFallbackTimer = null;
         if (document.hidden) return;
         state.redirecting = false;
-        card.classList.remove('success');
+        if (card) card.classList.remove('success');
         twofaSubmit.textContent = original;
         twofaSubmit.removeAttribute('aria-busy');
         twofaSubmit.disabled = false;
@@ -918,7 +974,7 @@
     }
   });
 
-  twofaResend.addEventListener('click', async () => {
+  if (twofaResend) twofaResend.addEventListener('click', async () => {
     if (twofaResend.disabled) return;
     twofaResend.disabled = true;
     twofaResend.setAttribute('aria-busy', 'true');
@@ -951,15 +1007,18 @@
     if (state.ctrl) { try { state.ctrl.abort(); } catch (_) {} state.ctrl = null; }
     if (state.twofaCtrl) { try { state.twofaCtrl.abort(); } catch (_) {} state.twofaCtrl = null; }
     if (state.captchaCtrl) { try { state.captchaCtrl.abort(); } catch (_) {} state.captchaCtrl = null; }
+    state.submitting = false;
+    state.redirecting = false;
     if (showMsgFlag) setMsg('');
   }
 
   /* ============================================================
      ОТПРАВКА ФОРМЫ
      ============================================================ */
-  form.addEventListener('submit', async (e) => {
+  if (form) form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (state.submitting || state.redirecting) return;
+    if (!emailInput || !passwordInput || !displayNameInput || !captchaInput) return;
 
     const email = emailInput.value.trim();
     const password = passwordInput.value;
@@ -987,11 +1046,13 @@
     if (firstInvalid) { firstInvalid.focus(); return; }
 
     state.submitting = true;
-    updateSubmitState();
-    btn.setAttribute('aria-busy', 'true');
-    const originalBtnText = btn.textContent;
-    btn.textContent = state.mode === 'register' ? 'Создание…' : 'Вход…';
+    const originalBtnText = btn ? btn.textContent : '';
+    if (btn) {
+      btn.setAttribute('aria-busy', 'true');
+      btn.textContent = state.mode === 'register' ? 'Создание…' : 'Вход…';
+    }
     setMsg('');
+    updateSubmitState();
 
     if (state.ctrl) { try { state.ctrl.abort(); } catch (_) {} }
     const ctrl = new AbortController();
@@ -1005,7 +1066,7 @@
       if (state.captchaId !== null) payload.captchaId = state.captchaId;
       else payload.captchaAnswer = state.captchaAnswer;
     } else {
-      payload.remember = rememberMe.checked;
+      payload.remember = rememberMe ? rememberMe.checked : false;
     }
 
     try {
@@ -1045,14 +1106,14 @@
       }
 
       if (state.mode === 'login') {
-        if (rememberMe.checked) storage.set(REMEMBER_KEY, email);
+        if (rememberMe && rememberMe.checked) storage.set(REMEMBER_KEY, email);
         else storage.remove(REMEMBER_KEY);
       } else {
         storage.remove(REMEMBER_KEY);
       }
 
       setMsg(state.mode === 'register' ? 'Аккаунт создан. Переходим…' : 'Вход выполнен. Переходим…', 'ok');
-      card.classList.add('success');
+      if (card) card.classList.add('success');
       state.redirecting = true;
       clearTimeout(state.redirectTimer);
       clearTimeout(state.redirectFallbackTimer);
@@ -1061,9 +1122,11 @@
         state.redirectFallbackTimer = null;
         if (document.hidden) return;
         state.redirecting = false;
-        card.classList.remove('success');
-        btn.removeAttribute('aria-busy');
-        btn.textContent = originalBtnText;
+        if (card) card.classList.remove('success');
+        if (btn) {
+          btn.removeAttribute('aria-busy');
+          btn.textContent = originalBtnText;
+        }
         state.submitting = false;
         updateSubmitState();
         setMsg('Не удалось перейти. Попробуйте снова.', 'err');
@@ -1075,7 +1138,7 @@
     } finally {
       clearTimeout(timer);
       if (state.ctrl === ctrl) state.ctrl = null;
-      if (!state.redirecting) {
+      if (!state.redirecting && btn) {
         btn.removeAttribute('aria-busy');
         btn.textContent = originalBtnText;
         state.submitting = false;
@@ -1091,6 +1154,7 @@
     clearTimeout(state.redirectTimer);
     clearTimeout(state.redirectFallbackTimer);
     clearTimeout(state.cardInFallbackTimer);
+    clearTimeout(state.autoSubmitTimer);
     clearInterval(state.resendTimer);
     abortPending(false);
   });
@@ -1101,5 +1165,5 @@
   updateSubmitButtonText();
   updateSubmitState();
   moveTabIndicator();
-  if (state.mode === 'login') emailInput.focus();
+  if (state.mode === 'login' && emailInput) emailInput.focus();
 })();
