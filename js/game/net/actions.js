@@ -74,6 +74,12 @@
     if (!isAdjacentOrSame(targetX, targetY, state.x, state.y)) return;
     if (targetX === state.x && targetY === state.y) return;
 
+    const energyCost = 5;
+    if ((Number(player.energy) || 0) < energyCost) {
+      applyAction('Недостаточно энергии для перехода. Отдохните (↻) или используйте энергетик.');
+      return;
+    }
+
     const nowMs = Date.now();
     if (nowMs - state.lastMoveSendAt < 220) return;
     state.lastMoveSendAt = nowMs;
@@ -92,6 +98,7 @@
     const now = Date.now();
     runWithStableScroll(function () {
       clearFlashMessage();
+      player.energy = Math.max(0, (Number(player.energy) || 0) - energyCost);
       player.pendingMove = {
         toX: targetX,
         toY: targetY,
@@ -112,6 +119,12 @@
     if (KV7.game.state.getActiveMove() || KV7.game.state.getActiveSearch()) return;
     if (!KV7.game.state.canSearchCell(state.cell)) return;
 
+    const energyCost = 3;
+    if ((Number(player.energy) || 0) < energyCost) {
+      applyAction('Недостаточно энергии для осмотра. Отдохните (↻).');
+      return;
+    }
+
     if (state.socketConnected && sendToServer({ type: 'search-start', x: state.x, y: state.y })) {
       return;
     }
@@ -119,12 +132,13 @@
     const details = KV7.game.logic.durations.getSearchTimeDetails(state.x, state.y);
     const now = Date.now();
     runWithStableScroll(function () {
+      player.energy = Math.max(0, (Number(player.energy) || 0) - energyCost);
       player.pendingSearch = { x: state.x, y: state.y, startedAt: now, endsAt: now + details.totalMs };
       persistOnly();
       if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
         KV7.game.ui.panels.render();
       }
-    }, document.getElementById('btn-search').closest('fieldset.box'));
+    }, document.getElementById('btn-search') ? document.getElementById('btn-search').closest('fieldset.box') : null);
     KV7.game.logic.search.startSearchTimer();
   }
 
@@ -136,9 +150,17 @@
       player.x = state.x;
       player.y = state.y;
       state.cell = KV7.game.state.getCellRecord(state.x, state.y);
-      state.currentLogMsg = KV7.game.state.canSearchCell(state.cell)
-        ? DEFAULT_CELL_MSG
-        : 'Сектор недавно осмотрен. Подождите обновления.';
+
+      const before = Number(player.energy) || 0;
+      player.energy = Math.min(100, before + 15);
+      player.lastVitalAt = Date.now();
+
+      state.currentLogMsg = (player.energy > before
+        ? 'Вы отдохнули: +' + Math.round(player.energy - before) + ' энергии. '
+        : 'Энергия уже полная. ') +
+        (KV7.game.state.canSearchCell(state.cell)
+          ? DEFAULT_CELL_MSG
+          : 'Сектор недавно осмотрен. Подождите обновления.');
       persistOnly();
       if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
         KV7.game.ui.panels.render();
@@ -216,6 +238,10 @@
       player.hp = player.maxHp;
       player.pendingMove = null;
       player.pendingSearch = null;
+      player.energy = 100;
+      player.hunger = 100;
+      player.thirst = 100;
+      player.lastVitalAt = Date.now();
       state.x = 0;
       state.y = 0;
       player.x = 0;
@@ -223,7 +249,6 @@
       state.currentLogMsg = 'Медики периметра вернули вас в строй.';
       state.cell = KV7.game.state.getCellRecord(0, 0);
       persistOnly();
-      /* ⚠️ Сбросить дебаунс-сохранение до respawn, чтобы сервер увидел hp = maxHp / x=0 */
       KV7.flushPendingSave();
       try { history.replaceState(null, '', KV7.buildSectorUrl(0, 0)); } catch (_) {}
       if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
