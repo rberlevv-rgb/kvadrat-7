@@ -128,6 +128,44 @@
       KV7.recalcStatsFromEquipment(player);
       player.bag.splice(idx, 1);
       applyAction('Усилил оружие: ' + item.name + ' (+' + item.val + ' к урону).', anchor);
+    } else if (item.type === 'food') {
+      if ((Number(player.hunger) || 0) >= 100) {
+        applyAction('Голод уже не чувствуется — предмет не потрачен.', anchor);
+        return;
+      }
+      const before = Number(player.hunger) || 0;
+      player.hunger = Math.min(100, before + (Number(item.val) || 0));
+      player.bag.splice(idx, 1);
+      applyAction('Съел ' + item.name + ' (+' + Math.round(player.hunger - before) + ' голода).', anchor);
+    } else if (item.type === 'water') {
+      if ((Number(player.thirst) || 0) >= 100) {
+        applyAction('Жажда уже не мучает — предмет не потрачен.', anchor);
+        return;
+      }
+      const before = Number(player.thirst) || 0;
+      player.thirst = Math.min(100, before + (Number(item.val) || 0));
+      player.bag.splice(idx, 1);
+      applyAction('Выпил ' + item.name + ' (+' + Math.round(player.thirst - before) + ' жажды).', anchor);
+    } else if (item.type === 'energy') {
+      if ((Number(player.energy) || 0) >= 100) {
+        applyAction('Энергия уже полная — предмет не потрачен.', anchor);
+        return;
+      }
+      const before = Number(player.energy) || 0;
+      player.energy = Math.min(100, before + (Number(item.val) || 0));
+      player.bag.splice(idx, 1);
+      applyAction('Использовал ' + item.name + ' (+' + Math.round(player.energy - before) + ' энергии).', anchor);
+    } else if (item.type === 'ration') {
+      const h0 = Number(player.hunger) || 0;
+      const t0 = Number(player.thirst) || 0;
+      if (h0 >= 100 && t0 >= 100) {
+        applyAction('Ни голода, ни жажды — предмет не потрачен.', anchor);
+        return;
+      }
+      player.hunger = Math.min(100, h0 + 50);
+      player.thirst = Math.min(100, t0 + 30);
+      player.bag.splice(idx, 1);
+      applyAction('Съел ' + item.name + ' (+' + Math.round(player.hunger - h0) + ' голода, +' + Math.round(player.thirst - t0) + ' жажды).', anchor);
     }
   }
 
@@ -220,6 +258,13 @@
     if (uiAtk) uiAtk.textContent = player.atk;
     const uiMoney = document.getElementById('ui-money');
     if (uiMoney) uiMoney.textContent = player.money;
+    const uiEnergy = document.getElementById('ui-energy');
+    if (uiEnergy) uiEnergy.textContent = Math.round(Number(player.energy) || 0);
+    const uiHunger = document.getElementById('ui-hunger');
+    if (uiHunger) uiHunger.textContent = Math.round(Number(player.hunger) || 0);
+    const uiThirst = document.getElementById('ui-thirst');
+    if (uiThirst) uiThirst.textContent = Math.round(Number(player.thirst) || 0);
+
     const bagLegend = document.getElementById('bag-legend');
     if (bagLegend) bagLegend.textContent = 'Содержимое рюкзака (' + bag.length + '/' + CONST.BAG_CAPACITY + ')';
     const invLog = document.getElementById('inv-log');
