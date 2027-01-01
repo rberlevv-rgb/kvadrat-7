@@ -165,12 +165,6 @@
       div.appendChild(btnTake);
       box.appendChild(div);
     }
-    if (!cell.monster && !cell.loot) {
-  const empty = document.createElement('div');
-  empty.className = 'muted';
-  empty.textContent = 'На клетке ничего нет.';
-  box.appendChild(empty);
-}
   }
 
   function renderMinimap() {
@@ -209,14 +203,6 @@
   }
 
   function render() {
-document.querySelectorAll('fieldset.box').forEach(function (box) {
-  if (!box.querySelector('.scan-line')) {
-    const line = document.createElement('div');
-    line.className = 'scan-line';
-    line.setAttribute('aria-hidden', 'true');
-    box.appendChild(line);
-  }
-});
     const player = state.player;
     if (!player) return;
 
@@ -367,6 +353,19 @@ document.querySelectorAll('fieldset.box').forEach(function (box) {
     }
 
     renderRemotePlayers();
+
+    /* === ВЕРХНИЙ HUD === */
+    const hudSector = document.getElementById('hud-sector');
+    if (hudSector) hudSector.textContent = '[' + state.x + ', ' + state.y + ']';
+    const hudDot = document.getElementById('hud-dot');
+    if (hudDot) hudDot.className = 'hud-dot' + (player.hp <= 0 ? ' dead' : isBusy ? ' busy' : '');
+    const hudHp = document.getElementById('hud-hp');
+    if (hudHp) {
+      hudHp.textContent = '♥ ' + player.hp + '/' + player.maxHp;
+      hudHp.className = 'hud-hp' + (player.hp / Math.max(1, player.maxHp) <= 0.35 ? ' low' : '');
+    }
+    const hudMoney = document.getElementById('hud-money');
+    if (hudMoney) hudMoney.textContent = '◈ ' + player.money;
   }
 
   KV7.game.ui.panels = {
