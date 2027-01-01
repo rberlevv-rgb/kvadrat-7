@@ -116,22 +116,25 @@
         state.cell = targetCell;
 
         /* Локальная генерация лута, если сокета нет */
-        if (!state.socketConnected && !targetCell.loot) {
-          targetCell.loot = rollSectorLoot(sector.group, state.player);
-          if (Math.random() < 0.35) {
-            const m = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
-            targetCell.monster = Object.assign({}, m, { maxHp: m.hp });
-          }
-          targetCell.lastSpawn = Date.now();
-        }
+        if (!state.socketConnected && !targetCell.loot && !targetCell.monster) {
+  const loot = rollSectorLoot(sector.group, state.player);
+  if (loot) targetCell.loot = loot;
+  if (sector.group !== 'base' && Math.random() < 0.22) {
+    const m = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+    targetCell.monster = Object.assign({}, m, { maxHp: m.hp });
+  }
+  targetCell.lastSpawn = Date.now();
+}
 
         let msg;
-        if (targetCell.loot) {
-          msg = 'Осмотр завершён: найдено «' + targetCell.loot.name + '» (' + targetCell.loot.desc + ').';
-          if (targetCell.monster) msg += ' Замечен враг: ' + targetCell.monster.name + '!';
-        } else {
-          msg = 'Осмотр завершён. Сервер ещё не прислал данные — подождите…';
-        }
+if (targetCell.loot) {
+  msg = 'Осмотр завершён: найдено «' + targetCell.loot.name + '» (' + targetCell.loot.desc + ').';
+  if (targetCell.monster) msg += ' Замечен враг: ' + targetCell.monster.name + '!';
+} else if (targetCell.monster) {
+  msg = 'Осмотр завершён. Замечен враг: ' + targetCell.monster.name + '!';
+} else {
+  msg = 'Осмотр завершён. Ничего не найдено — сектор пуст.';
+}
         if (leveledSearch) msg += ' Поиск повышен до ур. ' + state.player.skills.search + ' (+1 очко таланта)!';
         state.currentLogMsg = msg;
 
