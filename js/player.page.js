@@ -60,6 +60,12 @@
     if (atk) atk.textContent = player.atk;
     const money = document.getElementById('stat-money');
     if (money) money.textContent = player.money + ' ◈';
+    const energy = document.getElementById('stat-energy');
+    if (energy) energy.textContent = Math.round(Number(player.energy) || 0) + '/100';
+    const hunger = document.getElementById('stat-hunger');
+    if (hunger) hunger.textContent = Math.round(Number(player.hunger) || 0) + '/100';
+    const thirst = document.getElementById('stat-thirst');
+    if (thirst) thirst.textContent = Math.round(Number(player.thirst) || 0) + '/100';
     const sSearch = document.getElementById('skill-search');
     if (sSearch) sSearch.textContent = player.skills.search;
     const sOrient = document.getElementById('skill-orient');
@@ -133,7 +139,7 @@
         btn.onclick = function () {
           const name = item.name;
           if (useItem(idx)) { setLog('Использовано: ' + name + '.'); renderAll(); }
-          else setLog('Предмет не сработал (полное HP?).');
+          else setLog('Предмет не сработал (показатель уже полон?).');
         };
       }
       row.appendChild(info); row.appendChild(btn); box.appendChild(row);
@@ -181,6 +187,24 @@
       player.bonusAtk = (Number(player.bonusAtk) || 0) + (Number(item.val) || 0);
       KV7.recalcStatsFromEquipment(player);
       consumed = true;
+    } else if (item.type === 'food') {
+      const before = Number(player.hunger) || 0;
+      player.hunger = Math.min(100, before + (Number(item.val) || 0));
+      consumed = player.hunger !== before;
+    } else if (item.type === 'water') {
+      const before = Number(player.thirst) || 0;
+      player.thirst = Math.min(100, before + (Number(item.val) || 0));
+      consumed = player.thirst !== before;
+    } else if (item.type === 'energy') {
+      const before = Number(player.energy) || 0;
+      player.energy = Math.min(100, before + (Number(item.val) || 0));
+      consumed = player.energy !== before;
+    } else if (item.type === 'ration') {
+      const h0 = Number(player.hunger) || 0;
+      const t0 = Number(player.thirst) || 0;
+      player.hunger = Math.min(100, h0 + 50);
+      player.thirst = Math.min(100, t0 + 30);
+      consumed = (player.hunger !== h0) || (player.thirst !== t0);
     }
     if (consumed) {
       player.bag.splice(bagIndex, 1);
