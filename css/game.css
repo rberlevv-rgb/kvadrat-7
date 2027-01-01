@@ -193,8 +193,6 @@ body {
   white-space: nowrap;
 }
 
-.cell-actions { display: flex; gap: 6px; }
-
 /* ============================================================
    СТЕКЛЯННЫЕ ПАНЕЛИ
    ============================================================ */
@@ -786,3 +784,62 @@ fieldset.box > .scan-line {
   .btn::after { display: none; }
   .radio-line b { color: CanvasText; }
 }
+
+/* ============================================================
+   КОМПАКТНЫЕ ПАНЕЛИ
+   ============================================================ */
+
+/* Меньше отступов внутри панелей */
+fieldset.box {
+  padding: 10px 12px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+}
+fieldset.box legend {
+  font-size: 12.5px;
+  padding: 0 8px;
+}
+
+/* Компактный лог клетки */
+.log {
+  padding: 8px 10px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  border-radius: 6px;
+}
+
+/* Компактный прогресс-бар */
+.search-track {
+  margin-top: 6px;
+  height: 3px;
+}
+.travel-track {
+  height: 3px;
+  margin-bottom: 6px;
+}
+
+/* Компактный HUD сверху */
+.hud-top {
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+}
+.hud-coords b { font-size: 14px; }
+.hud-label { font-size: 9px; letter-spacing: 1px; }
+.hud-hp, .hud-money { font-size: 11px; padding: 1px 8px; }
+
+/* Компактный радар */
+.radar-caption { margin-bottom: 5px; padding: 2px 6px; font-size: 11.5px; }
+.radar-frame { padding: 4px; border-radius: 9px; }
+.minimap { gap: 3px; }
+.mcell { font-size: 11px; }
+
+/* Компактное радио */
+.radio-log { padding: 7px 9px; margin-bottom: 6px; max-height: 100px; }
+.radio-line { margin-bottom: 3px; font-size: 11.5px; }
+.radio-form input { height: 34px; font-size: 12.5px; }
+.radio-form .btn-radio-send { height: 34px; min-width: 38px; }
+
+/* Убрать лишние отступы у пустых блоков */
+#cell-content:empty { display: none; }
+#spawn-timer:empty { display: none; }
