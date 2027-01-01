@@ -124,9 +124,15 @@
   tabsEl.addEventListener('click', function (e) {
   var tab = e.target.closest ? e.target.closest('.tab[data-tab]') : null;
   if (!tab || !tabsEl.contains(tab)) return;
-  var scrollY = window.scrollY;
+  var beforeTop = tabsWrap.getBoundingClientRect().top;
   activate(tab.dataset.tab, { animate: true });
-  if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      var afterTop = tabsWrap.getBoundingClientRect().top;
+      var delta = afterTop - beforeTop;
+      if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
+    });
+  });
 });
 
   /* ---------- КЛАВИАТУРА ---------- */
