@@ -236,7 +236,19 @@
 
   function boot() {
     try {
+      if (!KV7.isOnline()) {
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.replace('auth.html?next=' + next + '&reason=offline');
+        return;
+      }
+
       ctx = safe();
+      if (!ctx.currentUsername) {
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.replace('auth.html?next=' + next);
+        return;
+      }
+
       player = ctx.player;
       ensureEquipment(player);
       recalcStats(player);
@@ -253,7 +265,6 @@
           const fresh = safe();
           Object.assign(player, fresh.player);
           ctx.users = fresh.users;
-          ctx.isGuestFallback = fresh.isGuestFallback;
           ctx.currentUsername = fresh.currentUsername;
           updateLinks();
           renderAll();
@@ -291,7 +302,8 @@
             return;
           }
           if (me === undefined) {
-            console.warn('[player] offline mode');
+            const next = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.replace('auth.html?next=' + next + '&reason=offline');
             return;
           }
           if (me && me.displayName) {
@@ -312,7 +324,6 @@
               const fresh = safe();
               Object.assign(player, fresh.player);
               ctx.users = fresh.users;
-              ctx.isGuestFallback = fresh.isGuestFallback;
               ctx.currentUsername = fresh.currentUsername;
               ensureEquipment(player);
               recalcStats(player);
