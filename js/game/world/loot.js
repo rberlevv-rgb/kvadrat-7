@@ -7,11 +7,11 @@
   }
 
   const MONSTERS = [
-    { name: 'Гончая Сдвига', hp: 26, atk: 7, reward: 25 },
-    { name: 'Падальщик', hp: 36, atk: 9, reward: 35 },
-    { name: 'Бронированный вепрь', hp: 46, atk: 12, reward: 50 },
-    { name: 'Прыгун', hp: 56, atk: 15, reward: 70 }
-  ];
+  { name: 'Гончая Сдвига', hp: 34, atk: 10, reward: 15 },
+  { name: 'Падальщик', hp: 48, atk: 13, reward: 22 },
+  { name: 'Бронированный вепрь', hp: 64, atk: 17, reward: 32 },
+  { name: 'Прыгун', hp: 78, atk: 21, reward: 45 }
+];
 
   const EQUIP_DROPS = [
     { name: 'Обрез БМ-16', desc: 'Оружие (+5 к урону)', type: 'equip', slot: 'weapon', val: 5, rare: false },
@@ -52,22 +52,28 @@
     ]
   };
 
-  function rollSectorLoot(group, player) {
-    const talents = (player && player.talents) || {};
-    const faction = player && player.faction;
-    const equipChance = talents.keenEye ? 0.28 : 0.2;
-    if (Math.random() < equipChance) {
-      return { ...EQUIP_DROPS[Math.floor(Math.random() * EQUIP_DROPS.length)] };
-    }
-    let pool = LOOT_BY_GROUP.road;
-    if (group === 'forest' || group === 'field' || group === 'swamp') pool = LOOT_BY_GROUP.nature;
-    else if (group === 'settlement' || group === 'base') pool = LOOT_BY_GROUP.urban;
-    else if (group === 'industrial' || group === 'bunker' || group === 'quarry') pool = LOOT_BY_GROUP.highRisk;
-    const rareBoost = (faction === 'Свободные' ? 1 : 0) + (talents.keenEye ? 1 : 0);
-    let weightedPool = pool;
-    for (let i = 0; i < rareBoost; i++) weightedPool = weightedPool.concat(pool.filter((item) => item.rare));
-    return { ...weightedPool[Math.floor(Math.random() * weightedPool.length)] };
+const LOOT_CHANCE = 0.28;
+const MONSTER_CHANCE = 0.22;
+const EQUIP_CHANCE = 0.07;
+
+function rollSectorLoot(group, player) {
+  if (Math.random() > LOOT_CHANCE) return null;
+
+  const talents = (player && player.talents) || {};
+  const faction = player && player.faction;
+  const equipChance = talents.keenEye ? EQUIP_CHANCE * 1.5 : EQUIP_CHANCE;
+  if (Math.random() < equipChance) {
+    return { ...EQUIP_DROPS[Math.floor(Math.random() * EQUIP_DROPS.length)] };
   }
+  let pool = LOOT_BY_GROUP.road;
+  if (group === 'forest' || group === 'field' || group === 'swamp') pool = LOOT_BY_GROUP.nature;
+  else if (group === 'settlement' || group === 'base') pool = LOOT_BY_GROUP.urban;
+  else if (group === 'industrial' || group === 'bunker' || group === 'quarry') pool = LOOT_BY_GROUP.highRisk;
+  const rareBoost = (faction === 'Свободные' ? 1 : 0) + (talents.keenEye ? 1 : 0);
+  let weightedPool = pool;
+  for (let i = 0; i < rareBoost; i++) weightedPool = weightedPool.concat(pool.filter((item) => item.rare));
+  return { ...weightedPool[Math.floor(Math.random() * weightedPool.length)] };
+}
 
   KV7.loot = { MONSTERS, EQUIP_DROPS, LOOT_BY_GROUP, rollSectorLoot };
 })();
