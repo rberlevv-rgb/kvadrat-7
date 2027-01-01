@@ -1,6 +1,5 @@
 /* ============================================================
    КВАДРАТ-7 — ИГРОВОЙ СЕКТОР
-   Кинематографичный визуал: глубина, туман, золото, стекло.
    ============================================================ */
 
 :root {
@@ -429,6 +428,43 @@ fieldset.box > .scan-line {
 .btn-search-top { margin-top: 0; }
 .btn-radio-send { height: 34px; min-width: 38px; padding: 0 10px; }
 .nav-grid-logout { margin-top: 6px; grid-template-columns: 1fr; }
+
+/* ============================================================
+   КНОПКА «ВЫХОД» — единая иконка
+   ============================================================ */
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-logout svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.link-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.link-logout svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
 
 /* ============================================================
    РАДАР
