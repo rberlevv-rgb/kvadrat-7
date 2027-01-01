@@ -137,27 +137,38 @@ body {
    ============================================================ */
 .hud-top {
   display: flex; justify-content: space-between; align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: linear-gradient(180deg, rgba(24, 24, 20, 0.94), rgba(12, 12, 10, 0.96));
   border: 1px solid var(--glass-border);
   border-radius: 10px;
-  padding: 7px 12px;
+  padding: 7px 10px;
   margin-bottom: 8px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(217, 184, 108, 0.14);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  flex-wrap: wrap;
 }
-.hud-coords { display: flex; flex-direction: column; min-width: 0; }
+.hud-coords {
+  display: flex; flex-direction: column;
+  min-width: 64px;
+  flex-shrink: 0;
+}
 .hud-label {
-  font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px;
+  font-size: 9px; text-transform: uppercase; letter-spacing: 1px;
   color: var(--muted); font-weight: 700;
 }
 .hud-coords b {
   font-size: 14px; color: var(--gold); font-variant-numeric: tabular-nums;
   letter-spacing: 0.5px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.hud-status { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.hud-status {
+  display: flex; align-items: center; gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .hud-dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: #6ad47b;
@@ -168,13 +179,17 @@ body {
 @keyframes pulseDot { 0% { opacity: 0.45; } 100% { opacity: 1; } }
 @keyframes deadPulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 
-.hud-hp {
-  font-size: 11.5px; font-weight: 800; color: #a8e4b0;
-  background: rgba(31, 56, 36, 0.7);
-  border: 1px solid rgba(71, 120, 80, 0.6);
-  border-radius: 999px; padding: 2px 8px;
+.hud-hp, .hud-money, .hud-energy, .hud-hunger, .hud-thirst {
+  font-size: 10.5px; font-weight: 800;
+  border-radius: 999px; padding: 2px 6px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  line-height: 1.3;
+}
+.hud-hp {
+  color: #a8e4b0;
+  background: rgba(31, 56, 36, 0.7);
+  border: 1px solid rgba(71, 120, 80, 0.6);
 }
 .hud-hp.low {
   color: #f3a6a2;
@@ -185,22 +200,9 @@ body {
 @keyframes hpPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 
 .hud-money {
-  font-size: 11.5px; font-weight: 800; color: var(--gold-hi);
+  color: var(--gold-hi);
   background: rgba(60, 48, 20, 0.7);
   border: 1px solid rgba(217, 184, 108, 0.4);
-  border-radius: 999px; padding: 2px 8px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* ============================================================
-   HUD: энергия, голод, жажда
-   ============================================================ */
-.hud-energy, .hud-hunger, .hud-thirst {
-  font-size: 11px; font-weight: 800;
-  border-radius: 999px; padding: 2px 7px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .hud-energy {
   color: #8fd697;
@@ -218,7 +220,6 @@ body {
   border-color: rgba(139, 58, 58, 0.7);
   animation: hpPulse 1s ease-in-out infinite;
 }
-
 .hud-hunger {
   color: #e8c675;
   background: rgba(60, 48, 20, 0.7);
@@ -231,7 +232,6 @@ body {
   border-color: rgba(139, 58, 58, 0.7);
   animation: hpPulse 1s ease-in-out infinite;
 }
-
 .hud-thirst {
   color: #8fd697;
   background: rgba(31, 56, 36, 0.7);
@@ -259,7 +259,7 @@ fieldset.box {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
   border-radius: 10px;
-  padding: 11px 13px 12px;
+  padding: 13px 13px 12px;
   margin-bottom: 8px;
   box-shadow:
     var(--glass-shadow),
