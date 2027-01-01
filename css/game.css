@@ -84,7 +84,7 @@ body {
   animation: fogDrift 30s ease-in-out infinite alternate,
              fogDrift2 45s ease-in-out infinite alternate,
              fogDrift3 60s ease-in-out infinite alternate;
-  mix-blend-mode: screen;
+  mix-blend-mode: normal !important;
 }
 @keyframes fogDrift { 0% { opacity: 0.55; transform: translateY(0); } 100% { opacity: 0.95; transform: translateY(-10px); } }
 @keyframes fogDrift2 { 0% { opacity: 0.85; } 100% { opacity: 0.55; } }
@@ -199,10 +199,7 @@ body {
   color: #f3a6a2;
   background: rgba(74, 26, 26, 0.75);
   border-color: rgba(139, 58, 58, 0.7);
-  animation: hpPulse 1s ease-in-out infinite;
 }
-@keyframes hpPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
-
 .hud-money {
   color: var(--gold-hi);
   background: rgba(60, 48, 20, 0.7);
@@ -222,7 +219,6 @@ body {
   color: #f3a6a2;
   background: rgba(74, 26, 26, 0.75);
   border-color: rgba(139, 58, 58, 0.7);
-  animation: hpPulse 1s ease-in-out infinite;
 }
 .hud-hunger {
   color: #e8c675;
@@ -234,7 +230,6 @@ body {
   color: #f3a6a2;
   background: rgba(74, 26, 26, 0.75);
   border-color: rgba(139, 58, 58, 0.7);
-  animation: hpPulse 1s ease-in-out infinite;
 }
 .hud-thirst {
   color: #8fd697;
@@ -250,7 +245,6 @@ body {
   color: #f3a6a2;
   background: rgba(74, 26, 26, 0.75);
   border-color: rgba(139, 58, 58, 0.7);
-  animation: hpPulse 1s ease-in-out infinite;
 }
 
 /* ============================================================
@@ -295,12 +289,7 @@ fieldset.box legend {
   font-weight: 800;
   letter-spacing: 0.5px;
   padding: 0 8px;
-  text-shadow: 0 0 14px rgba(217, 184, 108, 0.25);
-  animation: legendGlow 4s ease-in-out infinite;
-}
-@keyframes legendGlow {
-  0%, 100% { text-shadow: 0 0 14px rgba(217, 184, 108, 0.25); }
-  50% { text-shadow: 0 0 22px rgba(217, 184, 108, 0.5); }
+  text-shadow: 0 0 14px rgba(217, 184, 108, 0.3);
 }
 
 fieldset.box > .scan-line {
@@ -350,7 +339,7 @@ fieldset.box > .scan-line {
   margin-top: 8px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px rgba(0, 0, 0, 0.35);
   overflow: hidden;
-  animation: entityIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: entityIn 0.3s ease-out both;
 }
 @keyframes entityIn {
   0% { opacity: 0; transform: translateY(6px) scale(0.98); }
@@ -664,7 +653,6 @@ fieldset.box > .scan-line {
   color: #f3a6a2;
   background: rgba(74, 26, 26, 0.75);
   border-color: rgba(139, 58, 58, 0.7);
-  animation: hpPulse 1s ease-in-out infinite;
 }
 
 .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
@@ -767,4 +755,18 @@ fieldset.box > .scan-line {
   .btn { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; }
   .btn::after { display: none; }
   .radio-line b { color: CanvasText; }
+}
+
+/* ============================================================
+   АНТИ-МЕРЦАНИЕ
+   ============================================================ */
+@media (max-width: 768px) {
+  fieldset.box,
+  .hud-top,
+  .fixed-nav,
+  .radio-log,
+  .entity {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
