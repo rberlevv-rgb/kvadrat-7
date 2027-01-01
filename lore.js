@@ -55,8 +55,6 @@
     indicator.style.width = width + 'px';
 
     if (prefersReducedMotion() || animate === false) {
-      // force reflow, затем вернуть transition
-      void indicator.offsetWidth;
       indicator.style.transition = '';
     }
   }
@@ -82,9 +80,8 @@
       var show = key === tab.dataset.tab;
       p.classList.toggle('hidden', !show);
       if (show) {
-        // перезапуск анимации panelIn
+        // перезапуск анимации panelIn без форс-рефлоу
         p.style.animation = 'none';
-        void p.offsetWidth;
         p.style.animation = '';
       }
     });
@@ -163,7 +160,7 @@
 
     if (next && next !== current) {
       activate(next.dataset.tab, { animate: true });
-      next.focus();
+      next.focus({ preventScroll: true });
     }
   });
 
@@ -204,14 +201,15 @@
 
     activate(initial, { animate: false, updateHash: false, save: false, force: true });
 
-    // после шрифтов/лейаута — пересчитать индикатор
+    // после шрифтов/лейаута — пересчитать индикатор,
+    // но только если пользователь ещё наверху (не проскроллил)
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
-        if (activeTab) moveIndicator(activeTab, false);
+        if (activeTab && window.scrollY < 10) moveIndicator(activeTab, false);
       });
     } else {
       window.addEventListener('load', function () {
-        if (activeTab) moveIndicator(activeTab, false);
+        if (activeTab && window.scrollY < 10) moveIndicator(activeTab, false);
       });
     }
   }
