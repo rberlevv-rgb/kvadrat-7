@@ -311,6 +311,12 @@
       }
       case 'move-rejected': {
         const reason = msg.reason || 'unknown';
+        if (reason === 'no-energy') {
+          state.player.energy = Math.min(100, (Number(state.player.energy) || 0) + 5);
+          if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
+            KV7.game.ui.panels.render();
+          }
+        }
         state.currentLogMsg = reason === 'busy' ? 'Вы уже в пути.'
           : reason === 'not-adjacent' ? 'Слишком далеко — только соседняя клетка.'
           : reason === 'same-cell' ? 'Вы уже здесь.'
@@ -322,6 +328,12 @@
       }
       case 'search-rejected': {
         const reason = msg.reason || 'unknown';
+        if (reason === 'no-energy') {
+          state.player.energy = Math.min(100, (Number(state.player.energy) || 0) + 3);
+          if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
+            KV7.game.ui.panels.render();
+          }
+        }
         state.currentLogMsg = reason === 'busy' ? 'Осмотр уже идёт.'
           : reason === 'moving' ? 'Сначала завершите переход.'
           : reason === 'wrong-cell' ? 'Клетка не совпадает с вашей позицией.'
