@@ -122,18 +122,18 @@
 
   /* ---------- КЛИК ---------- */
   tabsEl.addEventListener('click', function (e) {
-  var tab = e.target.closest ? e.target.closest('.tab[data-tab]') : null;
-  if (!tab || !tabsEl.contains(tab)) return;
-  var beforeTop = tabsWrap.getBoundingClientRect().top;
-  activate(tab.dataset.tab, { animate: true });
-  requestAnimationFrame(function () {
+    var tab = e.target.closest ? e.target.closest('.tab[data-tab]') : null;
+    if (!tab || !tabsEl.contains(tab)) return;
+    var beforeTop = tabsWrap.getBoundingClientRect().top;
+    activate(tab.dataset.tab, { animate: true });
     requestAnimationFrame(function () {
-      var afterTop = tabsWrap.getBoundingClientRect().top;
-      var delta = afterTop - beforeTop;
-      if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
+      requestAnimationFrame(function () {
+        var afterTop = tabsWrap.getBoundingClientRect().top;
+        var delta = afterTop - beforeTop;
+        if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
+      });
     });
   });
-});
 
   /* ---------- КЛАВИАТУРА ---------- */
   tabsEl.addEventListener('keydown', function (e) {
@@ -165,8 +165,15 @@
       case 'Enter':
       case ' ':
       case 'Spacebar':
+        var beforeTopEnter = tabsWrap.getBoundingClientRect().top;
         activate(current.dataset.tab, { animate: true });
-        if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            var afterTopEnter = tabsWrap.getBoundingClientRect().top;
+            var deltaEnter = afterTopEnter - beforeTopEnter;
+            if (Math.abs(deltaEnter) >= 1) window.scrollBy(0, deltaEnter);
+          });
+        });
         break;
       default:
         handled = false;
@@ -175,9 +182,16 @@
     if (!handled) return;
     e.preventDefault();
 
-        if (next && next !== current) {
+    if (next && next !== current) {
+      var beforeTopNext = tabsWrap.getBoundingClientRect().top;
       activate(next.dataset.tab, { animate: true });
-      if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          var afterTopNext = tabsWrap.getBoundingClientRect().top;
+          var deltaNext = afterTopNext - beforeTopNext;
+          if (Math.abs(deltaNext) >= 1) window.scrollBy(0, deltaNext);
+        });
+      });
       next.focus({ preventScroll: true });
     }
   });

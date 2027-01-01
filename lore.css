@@ -210,7 +210,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   transition: background-color .3s ease, color .3s ease;
-    overscroll-behavior-y: contain;
+  overscroll-behavior-y: contain;
 }
 /*
 body::after {
@@ -218,6 +218,7 @@ body::after {
   position: fixed; inset: 0; z-index: 3; pointer-events: none;
   background: radial-gradient(circle at 50% 40%, transparent 55%, var(--card-shadow-strong) 100%);
 }
+*/
 .hidden { display: none !important; }
 
 /* ---------- ФОН ---------- */

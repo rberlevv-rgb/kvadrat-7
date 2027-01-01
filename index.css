@@ -148,7 +148,7 @@ body::after {
     radial-gradient(1.2px 1.2px at 84% 72%, rgba(227,192,114,.3), transparent),
     radial-gradient(1px 1px at 28% 82%, rgba(255,255,255,.2), transparent),
     radial-gradient(1.5px 1.5px at 60% 40%, rgba(227,192,114,.28), transparent);
-  animation: driftDust 18s linear infinite alternate;
+  /* animation: driftDust 18s linear infinite alternate; */
 }
 @keyframes driftDust {
   0% { transform: translateY(0) translateX(0); opacity: .7; }
@@ -299,11 +299,11 @@ body::after {
   content: "";
   position: absolute;
   left: 50%; top: 50%;
-  width: 200px; height: 80px;
+  width: 160px; height: 40px;
   transform: translate(-50%,-50%);
   background: linear-gradient(135deg, rgba(227,192,114,.4) 0%, rgba(227,192,114,.1) 50%, rgba(227,192,114,.4) 100%);
   background-size: 200% 200%;
-  filter: blur(22px);
+  filter: blur(18px);
   opacity: .6;
   pointer-events: none;
   z-index: -1;
@@ -339,6 +339,7 @@ body::after {
   background: linear-gradient(90deg, transparent, rgba(227,192,114,.6), transparent);
   background-size: 200% 100%;
   animation: dividerShift 6s ease-in-out infinite;
+  overflow: hidden;
 }
 .title-divider::after {
   content: "";
