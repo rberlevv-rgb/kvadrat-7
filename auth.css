@@ -491,7 +491,18 @@ body::after {
 @keyframes dividerShift { 0%,100%{background-position:0 50%;} 50%{background-position:100% 50%;} }
 @keyframes dividerShine { 0%{left:-40%;} 50%,100%{left:120%;} }
 
-.tabs-wrap { position: relative; margin-bottom: 22px; z-index: 1; }
+/* ============================================================
+   ВКЛАДКИ — фон и рамка перенесены с .tabs на .tabs-wrap,
+   чтобы золотой индикатор не приглушался полупрозрачным фоном.
+   ============================================================ */
+.tabs-wrap {
+  position: relative; margin-bottom: 22px; z-index: 1;
+  background: var(--tabs-bg);
+  border: 1px solid var(--gold-18);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: inset 0 1px 0 var(--gold-08), inset 0 -1px 0 var(--card-shadow-soft);
+}
 .tab-indicator {
   position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 8px);
   background: var(--tab-indicator-grad); border-radius: 8px;
@@ -501,8 +512,8 @@ body::after {
 }
 .tabs {
   position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  background: var(--tabs-bg); border: 1px solid var(--gold-18); border-radius: 12px; padding: 5px;
-  z-index: 1; box-shadow: inset 0 1px 0 var(--gold-08), inset 0 -1px 0 var(--card-shadow-soft);
+  background: transparent; border: none; padding: 0;
+  z-index: 1; box-shadow: none;
   overflow: hidden;
 }
 .tabs::before {
@@ -513,17 +524,22 @@ body::after {
 @keyframes tabsShine { 0%{left:-30%;} 40%,100%{left:130%;} }
 .tab {
   position: relative; z-index: 1; padding: 11px 6px; text-align: center; cursor: pointer;
-  border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted);
-  transition: color .2s ease, transform .1s ease; user-select: none;
+  border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text); opacity: .72;
+  transition: color .2s ease, opacity .2s ease, transform .1s ease; user-select: none;
   background: transparent; border: none; font-family: inherit;
   display: flex; align-items: center; justify-content: center; gap: 7px;
   overflow: hidden; touch-action: manipulation;
 }
 .tab svg { width: 14px; height: 14px; flex-shrink: 0; }
-.tab:hover { color: var(--text); transform: translateY(-1px); }
+.tab:hover { color: var(--gold-hi); opacity: 1; transform: translateY(-1px); }
 .tab:active { transform: scale(.95); }
-.tab.active { color: var(--submit-text); background: transparent; box-shadow: none; animation: none; }
-.tab.active:hover { transform: translateY(0); }
+.tab.active {
+  color: var(--submit-text); opacity: 1;
+  background: var(--gold-10); /* fallback, если индикатор не отрисовался */
+  box-shadow: none; animation: none;
+  text-shadow: 0 1px 0 rgba(255,255,255,.3);
+}
+.tab.active:hover { transform: translateY(0); color: var(--submit-text); opacity: 1; }
 .tab.active:active { transform: scale(.95); }
 .tab.active::after {
   content: ""; position: absolute; top: 0; left: -60%; width: 50%; height: 100%;
