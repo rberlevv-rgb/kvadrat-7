@@ -322,7 +322,6 @@
       state.cell = KV7.game.state.getCellRecord(state.x, state.y);
       renderPanels();
 
-      /* ⚠️ Не шлём move, если в пути/поиске — иначе сервер сбросит pendingMove */
       if (state.socketConnected && !KV7.game.state.getActiveMove() && !KV7.game.state.getActiveSearch()) {
         sendToServer({ type: 'move', x: state.x, y: state.y });
       }
