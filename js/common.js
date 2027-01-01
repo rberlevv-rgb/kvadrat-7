@@ -515,11 +515,11 @@
     fn();
     if (anchor && beforeTop !== null && document.contains(anchor)) {
       const delta = anchor.getBoundingClientRect().top - beforeTop;
-      if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
+      if (Math.abs(delta) >= 2) window.scrollBy(0, delta);
     } else {
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const target = Math.min(startScrollY, maxScroll);
-      if (Math.abs(window.scrollY - target) >= 1) window.scrollTo(0, target);
+      if (Math.abs(window.scrollY - target) >= 2) window.scrollTo(0, target);
     }
     saveScrollPosition();
   }
