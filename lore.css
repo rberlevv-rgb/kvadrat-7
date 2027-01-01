@@ -200,9 +200,6 @@ html {
   scroll-behavior: auto;
 }
 body {
-  overscroll-behavior-y: contain;
-}
-body {
   position: relative;
   background-color: var(--bg);
   color: var(--text);
@@ -213,6 +210,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   transition: background-color .3s ease, color .3s ease;
+    overscroll-behavior-y: contain;
 }
 body::after {
   content: "";

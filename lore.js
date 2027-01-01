@@ -111,12 +111,14 @@
       var panel = panels[tab.dataset.tab];
       if (panel) {
         panel.focus({ preventScroll: true });
+      }
+    }
 
-        // восстановить скролл, если это программное переключение (hashchange/init)
-  if (opts.preserveScroll) {
-    window.scrollTo(0, savedScrollY);
+    // восстановить скролл, если это программное переключение (hashchange/init)
+    if (opts.preserveScroll) {
+      window.scrollTo(0, savedScrollY);
+    }
   }
-}
 
   /* ---------- КЛИК ---------- */
   tabsEl.addEventListener('click', function (e) {
@@ -173,7 +175,7 @@
   window.addEventListener('hashchange', function () {
     var name = (window.location.hash || '').replace(/^#/, '');
     if (name && tabs.some(function (t) { return t.dataset.tab === name; })) {
-      activate(name, { animate: true, updateHash: false });
+      activate(name, { animate: true, updateHash: false, preserveScroll: true });
     }
   });
 
@@ -194,12 +196,10 @@
 
   /* ---------- СТАРТ ---------- */
   function init() {
-  if ('scrollRestoration' in history) {
-    history.scrollRestoration = 'manual';
-  }
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
 
-  var hashName = (window.location.hash || '').replace(/^#/, '');
-  // ... остальное без изменений
     var hashName = (window.location.hash || '').replace(/^#/, '');
     var stored = safeGet(STORAGE_KEY);
     var initial = DEFAULT_TAB;
