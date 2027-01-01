@@ -172,7 +172,10 @@ process.on('SIGTERM', () => {
 });
 
 const MAP_SIZE = 100;
-const SPAWN_INTERVAL_MS = 30000;
+const SPAWN_INTERVAL_MS = 60000;
+const LOOT_CHANCE = 0.28; // 28% клеток дают лут при осмотре
+const MONSTER_CHANCE = 0.22; // 22% клеток дают монстра
+const EQUIP_CHANCE = 0.07; // 7% от лута — экипировка (было 22%)
 const BAG_CAPACITY = 12;
 const BAG_ITEM_PENALTY_MS = 150; // должно совпадать с KV7.CONST.BAG_ITEM_PENALTY_MS
 const BASE_ATK = 15;
@@ -275,10 +278,10 @@ function isAdjacentOrSame(nx, ny, cx, cy) {
 }
 
 const MONSTERS = [
-  { name: 'Гончая Сдвига', hp: 26, atk: 7, reward: 25 },
-  { name: 'Падальщик', hp: 36, atk: 9, reward: 35 },
-  { name: 'Бронированный вепрь', hp: 46, atk: 12, reward: 50 },
-  { name: 'Прыгун', hp: 56, atk: 15, reward: 70 }
+  { name: 'Гончая Сдвига', hp: 34, atk: 10, reward: 15 },
+  { name: 'Падальщик', hp: 48, atk: 13, reward: 22 },
+  { name: 'Бронированный вепрь', hp: 64, atk: 17, reward: 32 },
+  { name: 'Прыгун', hp: 78, atk: 21, reward: 45 }
 ];
 
 const EQUIP_DROPS = [
@@ -371,8 +374,10 @@ function computeSearchDuration(p, group) {
 }
 
 function rollSectorLoot(group) {
-  const equipChance = 0.22;
-  if (Math.random() < equipChance) {
+  // Сначала решаем: будет ли вообще лут на этой клетке
+  if (Math.random() > LOOT_CHANCE) return null;
+
+  if (Math.random() < EQUIP_CHANCE) {
     return { ...EQUIP_DROPS[Math.floor(Math.random() * EQUIP_DROPS.length)] };
   }
   let pool = LOOT_BY_GROUP.road;
@@ -387,7 +392,7 @@ function performSectorLootGeneration(cx, cy) {
   const group = getSectorGroup(cx, cy);
   cell.lastSpawn = Date.now();
   if (!cell.loot) cell.loot = rollSectorLoot(group);
-  if (group !== 'base' && !cell.monster && Math.random() < 0.35) {
+  if (group !== 'base' && !cell.monster && Math.random() < MONSTER_CHANCE) {
     const tpl = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
     cell.monster = { ...tpl, maxHp: tpl.hp };
   }
