@@ -3,9 +3,6 @@
 
   /* ============================================================
      ПРОВЕРКА common.js — мягкая деградация
-     Раньше здесь был throw, который убивал всю IIFE и вкладки
-     не работали. Теперь: показываем сообщение, но продолжаем —
-     обработчики вкладок и формы всё равно повесятся.
      ============================================================ */
   if (typeof KV7 === 'undefined') {
     console.error('[auth] KV7 не определён. Проверьте, что common.js загружен ДО auth.client.js и выставляет window.KV7.');
@@ -28,6 +25,7 @@
     redirectFallback: 5000,
     resendCooldown: 30,
     cardInFallback: 700,
+    fadeDuration: 280,
   };
   const ERROR_MESSAGES = {
     bad_email: 'Некорректный email.',
@@ -45,7 +43,6 @@
   };
   const REMEMBER_KEY = 'kv7_remember_email';
 
-  // SVG-иконки для сообщений — вынесены наружу, чтобы не пересоздавать
   const MSG_ICONS = {
     err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
@@ -81,6 +78,19 @@
     });
   }
   function isAbort(err) { return err && err.name === 'AbortError'; }
+
+  /* ============================================================
+     FADE-РЕДИРЕКТ (в духе common.js)
+     ============================================================ */
+  function fadeRedirect(url, delay) {
+    var d = typeof delay === 'number' ? delay : 0;
+    var go = function () {
+      document.body.classList.add('page-leaving');
+      setTimeout(function () { window.location.replace(url); }, TIMEOUTS.fadeDuration);
+    };
+    if (d > 0) setTimeout(go, d);
+    else go();
+  }
 
   /* ============================================================
      СОСТОЯНИЕ
@@ -139,8 +149,7 @@
   const hasGyro = 'DeviceOrientationEvent' in window;
 
   /* ============================================================
-     ВКЛАДКИ — вешаем обработчики СРАЗУ, до остальной логики,
-     чтобы клики работали даже если что-то ниже упадёт.
+     ВКЛАДКИ
      ============================================================ */
   tabButtons.forEach((t) => t.addEventListener('click', () => switchMode(t.dataset.tab)));
   if (tabsWrapEl) {
@@ -155,7 +164,7 @@
   }
 
   /* ============================================================
-     RETURN_TO — безопасный редирект только на свой origin
+     RETURN_TO
      ============================================================ */
   function getReturnTo() {
     try {
@@ -212,7 +221,7 @@
           new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), TIMEOUTS.me))
         ]);
         if (me && me.displayName) {
-          window.location.replace(RETURN_TO);
+          fadeRedirect(RETURN_TO);
           return;
         }
       } catch (_) {}
@@ -242,7 +251,7 @@
   }
 
   /* ============================================================
-     TILT-ЭФФЕКТ (только после завершения cardIn)
+     TILT-ЭФФЕКТ
      ============================================================ */
   if (card && !reduceMotion && canHover) {
     let cardRect = null, rafId = null;
@@ -284,7 +293,7 @@
   }
 
   /* ============================================================
-     TOUCH + GYRO (мобильные)
+     TOUCH + GYRO
      ============================================================ */
   if (card && !reduceMotion && !canHover) {
     let touchRect = null, gyroEnabled = false, gyroAttempts = 0, gyroFallbackTimer = null, gyroRetryTimer = null, gyroRaf = null, lastGyroAt = 0, onOrientation = null;
@@ -658,7 +667,7 @@
   }
 
   /* ============================================================
-     ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК — функции (обработчики уже повешены выше)
+     ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
      ============================================================ */
   function moveTabIndicator() {
     if (!tabIndicator) return;
@@ -949,10 +958,11 @@
       state.redirecting = true;
       clearTimeout(state.redirectTimer);
       clearTimeout(state.redirectFallbackTimer);
-      state.redirectTimer = setTimeout(() => { window.location.replace(RETURN_TO); }, TIMEOUTS.redirectDelay);
+      state.redirectTimer = setTimeout(() => { fadeRedirect(RETURN_TO); }, TIMEOUTS.redirectDelay);
       state.redirectFallbackTimer = setTimeout(() => {
         state.redirectFallbackTimer = null;
         if (document.hidden) return;
+        if (document.body.classList.contains('page-leaving')) return;
         state.redirecting = false;
         if (card) card.classList.remove('success');
         twofaSubmit.textContent = original;
@@ -1117,10 +1127,11 @@
       state.redirecting = true;
       clearTimeout(state.redirectTimer);
       clearTimeout(state.redirectFallbackTimer);
-      state.redirectTimer = setTimeout(() => { window.location.replace(RETURN_TO); }, TIMEOUTS.redirectDelay);
+      state.redirectTimer = setTimeout(() => { fadeRedirect(RETURN_TO); }, TIMEOUTS.redirectDelay);
       state.redirectFallbackTimer = setTimeout(() => {
         state.redirectFallbackTimer = null;
         if (document.hidden) return;
+        if (document.body.classList.contains('page-leaving')) return;
         state.redirecting = false;
         if (card) card.classList.remove('success');
         if (btn) {

@@ -248,7 +248,7 @@ body {
   display: flex; justify-content: center; align-items: center;
   padding: 16px; overflow-x: hidden;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
-  transition: background-color .3s ease, color .3s ease;
+  transition: background-color .3s ease, color .3s ease, opacity .28s ease;
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none;
@@ -1051,4 +1051,21 @@ body::after {
   padding: 24px; text-align: center;
   background: var(--bg); color: var(--err);
   font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.5;
+}
+/* ============================================================
+   ПЕРЕХОД МЕЖДУ СТРАНИЦАМИ
+   ============================================================ */
+body.page-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+body.page-entering {
+  opacity: 0;
+}
+body.page-entered {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+  body.page-leaving, body.page-entering { opacity: 1; }
 }

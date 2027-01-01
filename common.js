@@ -543,7 +543,7 @@
     notifyStateListeners({ type: 'state-changed', source: 'storage', via: 'storage' });
   });
 
-  global.KV7 = {
+    global.KV7 = {
     KEYS, CONST, API_BASE,
     apiRegister, apiLogin, apiLogout, apiMe,
     apiGetPlayer, apiSavePlayerDebounced, flushPendingSave, apiGameTicket,
@@ -561,4 +561,68 @@
     TAB_ID, broadcastStateChange, onStateChange, computeStateSignature,
     getCurrentSource: () => currentSource
   };
+
+  /* ============================================================
+     ПЕРЕХОД МЕЖДУ СТРАНИЦАМИ (fade)
+     ============================================================ */
+  (function () {
+    'use strict';
+
+    var DURATION = 280; // должно совпадать с transition в CSS
+
+    function fadeIn() {
+      document.body.classList.add('page-entering');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          document.body.classList.remove('page-entering');
+          document.body.classList.add('page-entered');
+        });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fadeIn);
+    } else {
+      fadeIn();
+    }
+
+    function isInternal(href) {
+      if (!href) return false;
+      if (href.charAt(0) === '#') return false;
+      if (/^(mailto:|tel:|javascript:)/i.test(href)) return false;
+      try {
+        var url = new URL(href, window.location.href);
+        return url.origin === window.location.origin;
+      } catch (e) { return false; }
+    }
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented) return;
+      if (e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      var link = e.target.closest ? e.target.closest('a[href]') : null;
+      if (!link) return;
+      if (link.target && link.target !== '_self') return;
+      if (link.hasAttribute('download')) return;
+      if (!isInternal(link.getAttribute('href'))) return;
+
+      try {
+        var url = new URL(link.href, window.location.href);
+        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      } catch (err) { /* ignore */ }
+
+      e.preventDefault();
+      var href = link.href;
+      document.body.classList.add('page-leaving');
+      setTimeout(function () { window.location.href = href; }, DURATION);
+    });
+
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) {
+        document.body.classList.remove('page-leaving', 'page-entering');
+        document.body.classList.add('page-entered');
+      }
+    });
+  })();
 })(window);

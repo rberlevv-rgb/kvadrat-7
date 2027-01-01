@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)" />
+  <meta name="description" content="КВАДРАТ-7 — Лор: Сектор · Пепел." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>КВАДРАТ-7 — Лор</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%97%88%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="lore.css" />
+</head>
+<body>
+  <div class="bg-scene" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-dust" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <nav class="top-nav" aria-label="Навигация">
+      <a href="index.html">← На главную</a>
+      <span class="dot" aria-hidden="true"> · </span>
+      <a href="auth.html">Войти в Сектор</a>
+    </nav>
+
+    <h1 class="title">
+      <span class="title-stroke" aria-hidden="true">ЛОР</span>
+      ЛОР
+    </h1>
+    <div class="title-divider" aria-hidden="true"><span class="title-diamond" aria-hidden="true"></span></div>
+
+    <p class="desc">
+      Сектор · Пепел. История Сдвига, фракции, хронология и глоссарий — всё, что нужно знать рейдеру перед выходом на периметр.
+    </p>
+
+    <div class="glass-card">
+      <span class="glass-perimeter" aria-hidden="true"></span>
+      <span class="glass-glow" aria-hidden="true"></span>
+      <span class="glass-noise" aria-hidden="true"></span>
+      <span class="glass-scan" aria-hidden="true"></span>
+      <span class="corner tl" aria-hidden="true"></span>
+      <span class="corner tr" aria-hidden="true"></span>
+      <span class="corner bl" aria-hidden="true"></span>
+      <span class="corner br" aria-hidden="true"></span>
+
+      <div class="tabs-wrap" id="tabsWrap">
+        <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+        <div class="tabs" role="tablist" aria-orientation="horizontal" aria-label="Разделы лора" id="tabs">
+          <button type="button" class="tab active" id="tabStory" data-tab="story" role="tab" aria-selected="true" aria-controls="panelStory" tabindex="0">Сюжет</button>
+          <button type="button" class="tab" id="tabFactions" data-tab="factions" role="tab" aria-selected="false" aria-controls="panelFactions" tabindex="-1">Фракции</button>
+          <button type="button" class="tab" id="tabTimeline" data-tab="timeline" role="tab" aria-selected="false" aria-controls="panelTimeline" tabindex="-1">Хронология</button>
+          <button type="button" class="tab" id="tabGlossary" data-tab="glossary" role="tab" aria-selected="false" aria-controls="panelGlossary" tabindex="-1">Глоссарий</button>
+        </div>
+      </div>
+
+      <!-- ===================== СЮЖЕТ ===================== -->
+      <section class="tab-panel" id="panelStory" role="tabpanel" aria-labelledby="tabStory" tabindex="0">
+        <h2 class="chapter-title">Глава 1. Сдвиг</h2>
+        <p>В 2029 году геотермальная станция <b>КВАДРАТ-7</b> на границе старого промышленного района перестала отвечать на сигналы. Первыми тревогу подняли не военные, а диспетчеры: за сутки до Сдвига со станции ушли <b>семь одинаковых сообщений</b> — «давление в норме», хотя датчики уже молчали.</p>
+        <p>Через сутки периметр накрыл <b>серый туман</b>. Связь с внешним миром оборвалась. Внутри тумана физика перестала быть прежней: расстояние сжимается, время идёт рывками, а на земле проступают <b>Осколки</b> — кристаллы, которые светятся сами по себе и меняют свойства всего, что рядом.</p>
+        <p>Туман не убивает. Он <b>переписывает</b>. Те, кто вошёл в него и вышел обратно, говорят разное: одни — что видели станцию целой, другие — что её не было вовсе.</p>
+
+        <h2 class="chapter-title">Глава 2. КВАДРАТ-7</h2>
+        <p>Станция строилась в 1970-х как <b>геотермальный узел</b> — четыре реактора, три контура охлаждения, подземный бункер на 200 человек. В документах она значилась как «объект 7», в народе — просто <b>КВАДРАТ-7</b>.</p>
+        <p>После Сдвига станция <b>исчезла с карт</b>. Но не с земли. Её видно с периметра: бетонные стены, антенны, шпиль реактора — и <b>ни одного окна</b>, которое бы светилось. Ни днём, ни ночью.</p>
+        <p>Говорят, под станцией есть <b>второй уровень</b> — бункер, куда ведёт тоннель. Именно оттуда, по легенде, и пошёл Сдвиг.</p>
+
+        <h2 class="chapter-title">Глава 3. Осколки</h2>
+        <p><b>Осколок</b> — кристалл размером с ладонь, который растёт из земли там, где Сдвиг был сильнее всего. Он светится сам: золотым, если «спокойный», и <b>белым</b>, если «голодный». Вторые встречаются реже и стоят дороже.</p>
+        <p>Осколки <b>меняют свойства</b> всего, что рядом: оружие бьёт сильнее, броня держит дольше, приборы видят дальше. Но у каждого Осколка есть <b>эхо</b> — если носить его слишком долго, начинаешь слышать <b>сирену</b> даже там, где её нет.</p>
+        <p>За Осколками идут все. Одни — чтобы продать. Другие — чтобы понять. Третьи — чтобы <b>закрыть Сдвиг</b>.</p>
+
+        <h2 class="chapter-title">Глава 4. Сирена</h2>
+        <p>Каждую ночь над Сектором звучит <b>сирена</b> — та самая, что молчала с момента Сдвига. Она звучит <b>ровно 11 секунд</b>, потом тишина. Никто не знает, кто её включает.</p>
+        <p>Те, кто слышал сирену <b>вблизи</b>, возвращаются другими. Или не возвращаются. На периметре говорят: «Сирена зовёт не всех. Она зовёт <b>тех, кто уже слышал</b>».</p>
+        <p>Сирена — это <b>нить</b>, которая связывает все главы. Каждый Осколок — эхо сирены. Каждая фракция — свой ответ на вопрос «что делать, когда она звучит».</p>
+
+        <h2 class="chapter-title">Глава 5. Периметр</h2>
+        <p>После Сдвига туман отступил на несколько километров. На границе поставили <b>КПП «Периметр»</b> — последний форпост, откуда рейдеры уходят за Осколками и откуда не все возвращаются.</p>
+        <p>Периметр — это <b>не безопасность</b>. Это <b>договор</b>: ты уходишь в Сектор, ты возвращаешься, ты отдаёшь часть добычи. Если не возвращаешься — тебя записывают в <b>список</b>. Список длинный.</p>
+
+        <h2 class="chapter-title">Глава 6. Что дальше</h2>
+        <p>Ты — рейдер. Ты стоишь на КПП, у тебя есть <b>позывной</b>, <b>фракция</b> и <b>рюкзак на 12 слотов</b>. Впереди — Сектор 100×100, где каждая клетка — это <b>рельеф</b>, <b>таймер</b> и <b>шанс</b>.</p>
+        <p>Ты можешь <b>идти</b> (соседняя клетка, время зависит от рельефа и веса рюкзака), <b>осматриваться</b> (найти Осколок, нарваться на монстра), <b>атаковать</b>, <b>торговать</b> и <b>говорить по радио</b> на 141.8 МГц.</p>
+        <p>И однажды ночью ты услышишь <b>сирену</b>. И поймёшь, что она зовёт <b>именно тебя</b>.</p>
+      </section>
+
+      <!-- ===================== ФРАКЦИИ ===================== -->
+      <section class="tab-panel hidden" id="panelFactions" role="tabpanel" aria-labelledby="tabFactions" tabindex="0">
+        <p class="panel-intro">Четыре фракции Сектора. Каждая — свой ответ на Сдвиг. Выбор фракции определяет стартовый бонус и отношение к миру.</p>
+
+        <div class="faction-card">
+          <div class="faction-head">
+            <span class="faction-name">Свободные</span>
+            <span class="faction-motto">«Никому не должен»</span>
+          </div>
+          <p class="faction-body">Нейтральные рейдеры. Не верят ни станции, ни периметру. Чуют редкую добычу лучше других.</p>
+          <div class="faction-bonus"><b>Бонус:</b> выше шанс редкого лута</div>
+        </div>
+
+        <div class="faction-card">
+          <div class="faction-head">
+            <span class="faction-name">Контур</span>
+            <span class="faction-motto">«Держим периметр»</span>
+          </div>
+          <p class="faction-body">Остатки охраны станции. Считают, что Сдвиг — это <b>ошибка</b>, которую надо <b>исправить</b>.</p>
+          <div class="faction-bonus"><b>Бонус:</b> +20 к максимуму HP</div>
+        </div>
+
+        <div class="faction-card">
+          <div class="faction-head">
+            <span class="faction-name">Искры</span>
+            <span class="faction-motto">«Сдвиг — это дверь»</span>
+          </div>
+          <p class="faction-body">Исследователи аномалий. Верят, что за Сдвигом — <b>что-то есть</b>. И это «что-то» хочет, чтобы его нашли.</p>
+          <div class="faction-bonus"><b>Бонус:</b> +3 к базовому урону</div>
+        </div>
+
+        <div class="faction-card">
+          <div class="faction-head">
+            <span class="faction-name">Тень</span>
+            <span class="faction-motto">«Без вопросов»</span>
+          </div>
+          <p class="faction-body">Контрабандисты и мародёры. Знают, <b>кому продать</b> Осколок, и не задают вопросов.</p>
+          <div class="faction-bonus"><b>Бонус:</b> +100 ◈ на старте</div>
+        </div>
+      </section>
+
+      <!-- ===================== ХРОНОЛОГИЯ ===================== -->
+      <section class="tab-panel hidden" id="panelTimeline" role="tabpanel" aria-labelledby="tabTimeline" tabindex="0">
+        <p class="panel-intro">Ключевые точки истории Сектора — от первых сигналов до сегодняшнего дня.</p>
+
+        <ol class="timeline">
+          <li class="timeline-item">
+            <span class="timeline-date">2029, весна</span>
+            <div class="timeline-text">Со станции КВАДРАТ-7 уходят <b>семь одинаковых сообщений</b>. Датчики уже молчат.</div>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-date">2029, лето</span>
+            <div class="timeline-text"><b>Сдвиг</b>. Периметр накрывает серый туман. Связь с внешним миром оборвана.</div>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-date">2029, осень</span>
+            <div class="timeline-text">Первые Осколки. Первые пропавшие. Первые <b>вернувшиеся</b> — другими.</div>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-date">2030, зима</span>
+            <div class="timeline-text">Туман отступает на несколько километров. На границе ставят <b>КПП «Периметр»</b>.</div>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-date">2030, весна</span>
+            <div class="timeline-text">Первые рейды за Осколками. Первые фракции. Первые <b>списки</b>.</div>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-date">Сейчас</span>
+            <div class="timeline-text">Ты — рейдер. Сирена звучит каждую ночь. И однажды позовёт <b>тебя</b>.</div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ===================== ГЛОССАРИЙ ===================== -->
+      <section class="tab-panel hidden" id="panelGlossary" role="tabpanel" aria-labelledby="tabGlossary" tabindex="0">
+        <p class="panel-intro">Термины, которые встречаются в Секторе. Если что-то непонятно — загляни сюда.</p>
+
+        <dl class="glossary">
+          <dt>Сдвиг</dt>
+          <dd>Событие 2029 года, после которого периметр накрыл серый туман, а физика внутри изменилась.</dd>
+
+          <dt>Сектор</dt>
+          <dd>Зона внутри периметра, 100×100 клеток. Каждая клетка — рельеф, таймер, шанс.</dd>
+
+          <dt>Осколок</dt>
+          <dd>Кристалл, растущий из земли. Меняет свойства всего, что рядом. Ценный ресурс.</dd>
+
+          <dt>Ядро Сдвига</dt>
+          <dd>Редкий Осколок. Считается «сердцем» аномалии.</dd>
+
+          <dt>Сирена</dt>
+          <dd>Звук, который звучит каждую ночь над Сектором. 11 секунд. Кто-то её включает.</dd>
+
+          <dt>Периметр</dt>
+          <dd>КПП на границе Сектора. Последний форпост. Договор: ушёл — вернулся — отдал часть.</dd>
+
+          <dt>КВАДРАТ-7</dt>
+          <dd>Геотермальная станция, с которой всё началось. Исчезла с карт, но не с земли.</dd>
+
+          <dt>Гончая Сдвига</dt>
+          <dd>Монстр. Быстрый, злой, с эхом сирены в голове.</dd>
+
+          <dt>Отклик</dt>
+          <dd>Прибор. Слышит Осколки на расстоянии. Чем ближе — тем громче.</dd>
+
+          <dt>Компас Сдвига</dt>
+          <dd>Прибор. Показывает не север, а <b>направление на Сдвиг</b>.</dd>
+
+          <dt>Свободные</dt>
+          <dd>Фракция. Нейтральные рейдеры. Никому не служат, но чуют редкую добычу лучше других.</dd>
+
+          <dt>Контур</dt>
+          <dd>Фракция. Остатки охраны. Хотят <b>исправить</b>.</dd>
+
+          <dt>Искры</dt>
+          <dd>Фракция. Исследователи. Хотят <b>понять</b>.</dd>
+
+          <dt>Тень</dt>
+          <dd>Фракция. Контрабандисты. Знают, кому продать.</dd>
+        </dl>
+      </section>
+    </div>
+
+    <div class="bottom-link">
+      <a href="index.html">← Вернуться на главную</a>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript-msg" role="alert">
+      Для работы сайта необходим JavaScript. Включите его в настройках браузера.
+    </div>
+  </noscript>
+
+  <script src="common.js" defer></script>
+  <script src="lore.js" defer></script>
+</body>
+</html>
