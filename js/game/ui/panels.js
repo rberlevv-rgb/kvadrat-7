@@ -123,8 +123,14 @@
     const ps = KV7.game.state.getActiveSearch();
     const isBusy = Boolean(pm || ps);
 
-    const monsterSig = cell.monster ? (cell.monster.name + ':' + cell.monster.hp + ':' + cell.monster.maxHp + ':' + cell.monster.atk) : '';
-    const lootSig = cell.loot ? (cell.loot.name + ':' + (cell.loot.desc || '')) : '';
+    const wasSearched = Number(cell.lastSpawn) > 0;
+
+    const monsterSig = (wasSearched && cell.monster)
+      ? (cell.monster.name + ':' + cell.monster.hp + ':' + cell.monster.maxHp + ':' + cell.monster.atk)
+      : '';
+    const lootSig = (wasSearched && cell.loot)
+      ? (cell.loot.name + ':' + (cell.loot.desc || ''))
+      : '';
     const deadSig = player.hp <= 0 ? 'dead' : '';
     const signature = deadSig + '|' + monsterSig + '|' + lootSig;
 
@@ -154,7 +160,7 @@
       return;
     }
 
-    if (cell.monster) {
+    if (wasSearched && cell.monster) {
       const m = cell.monster;
       const div = document.createElement('div');
       div.className = 'entity';
@@ -170,7 +176,7 @@
       box.appendChild(div);
     }
 
-    if (cell.loot) {
+    if (wasSearched && cell.loot) {
       const l = cell.loot;
       const div = document.createElement('div');
       div.className = 'entity';
@@ -186,7 +192,7 @@
       box.appendChild(div);
     }
 
-    if (!cell.monster && !cell.loot) {
+    if (!wasSearched || (!cell.monster && !cell.loot)) {
       lastCellSignature = deadSig + '|empty';
     }
   }
