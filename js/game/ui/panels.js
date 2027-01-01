@@ -63,7 +63,6 @@
   const updateSearchProgressUI = KV7.game.logic.search.updateSearchProgressUI;
   const completePendingSearch = KV7.game.logic.search.completePendingSearch;
 
-  /* === Кулдаун осмотра === */
   function ensureCooldownWatcher() {
     const cell = state.cell;
     const cellKey = cell ? (state.x + ',' + state.y) : '';
@@ -356,6 +355,25 @@
     }
     const hudMoney = document.getElementById('hud-money');
     if (hudMoney) hudMoney.textContent = '◈ ' + player.money;
+
+    const hudEnergy = document.getElementById('hud-energy');
+    if (hudEnergy) {
+      const e = Math.round(Number(player.energy) || 0);
+      hudEnergy.textContent = '⚡ ' + e;
+      hudEnergy.className = 'hud-energy' + (e < 20 ? ' low' : e < 50 ? ' mid' : '');
+    }
+    const hudHunger = document.getElementById('hud-hunger');
+    if (hudHunger) {
+      const h = Math.round(Number(player.hunger) || 0);
+      hudHunger.textContent = '🍖 ' + h;
+      hudHunger.className = 'hud-hunger' + (h < 20 ? ' low' : h < 50 ? ' mid' : '');
+    }
+    const hudThirst = document.getElementById('hud-thirst');
+    if (hudThirst) {
+      const t = Math.round(Number(player.thirst) || 0);
+      hudThirst.textContent = '💧 ' + t;
+      hudThirst.className = 'hud-thirst' + (t < 20 ? ' low' : t < 50 ? ' mid' : '');
+    }
   }
 
   KV7.game.ui.panels = {
