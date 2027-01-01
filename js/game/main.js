@@ -92,7 +92,6 @@
   const sendRadio = KV7.game.net.actions.sendRadio;
   const logout = KV7.game.net.actions.logout;
 
-  /* === Радар: инициализация с зависимостями === */
   initRadar({
     getState: function () {
       return {
@@ -106,7 +105,6 @@
     drawRealisticCellDetails: KV7.render.cells.drawRealisticCellDetails
   });
 
-  /* === Восстановление позиции / pending === */
   function restorePositionAndPending() {
     const player = state.player;
 
@@ -202,7 +200,6 @@
     }
   }
 
-  /* === Инициализация === */
   function init() {
     const ctx = KV7.loadPlayer();
     state.ctx = ctx;
@@ -241,7 +238,6 @@
     }
   }
 
-  /* === Синхронизация между вкладками === */
   function syncFromStorage() {
     const freshCtx = KV7.loadPlayer();
     const freshPlayer = freshCtx.player;
@@ -283,7 +279,6 @@
     renderPanels();
   }
 
-  /* === Проверка сессии === */
   async function checkAuth() {
     const me = await KV7.apiMe();
     if (me === null) {
@@ -328,7 +323,6 @@
     }
   }
 
-  /* === Подписки === */
   function bindEvents() {
     KV7.onStateChange(function (payload) {
       if (payload && payload.type === 'logout') {
@@ -433,8 +427,12 @@
   function setupNavHeight() {
     const nav = document.querySelector('.fixed-nav');
     if (!nav) return;
+    let lastH = 0;
     const setH = function () {
-      document.body.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+      const h = nav.offsetHeight;
+      if (Math.abs(h - lastH) < 2) return;
+      lastH = h;
+      document.body.style.setProperty('--nav-h', h + 'px');
     };
     setH();
     if ('ResizeObserver' in window) {
@@ -445,7 +443,6 @@
     }
   }
 
-  /* === Старт === */
   KV7.rememberSectorPage();
   init();
   bindEvents();
