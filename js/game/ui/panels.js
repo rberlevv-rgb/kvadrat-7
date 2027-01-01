@@ -241,34 +241,24 @@
       radarFrame.classList.toggle('low-hp', player.hp / Math.max(1, player.maxHp) <= 0.35);
     }
 
-    const btnSearch = document.getElementById('btn-search');
     const navSearchBtn = document.getElementById('nav-btn-search');
     const searchReady = KV7.game.state.canSearchCell(state.cell);
 
-    if (btnSearch && navSearchBtn) {
+    if (navSearchBtn) {
       if (isSearching) {
         const leftSec = Math.max(0, (ps.endsAt - Date.now()) / 1000).toFixed(1);
-        btnSearch.innerHTML = '🔍 Осматриваюсь... (<span id="btn-search-sec">' + leftSec + '</span> с)';
-        btnSearch.disabled = true;
         navSearchBtn.innerHTML = '🔍 <span id="nav-search-sec">' + leftSec + '</span>с';
         navSearchBtn.disabled = true;
       } else if (player.hp <= 0 || isMoving || !searchReady) {
-        btnSearch.textContent = searchReady
-          ? ('🔍 Осмотреться · ' + searchSecText + ' с')
-          : '🔍 Сектор уже осмотрен';
-        btnSearch.disabled = true;
         navSearchBtn.textContent = searchReady ? ('🔍 ' + searchSecText + 'с') : '🔍 Осмотрен';
         navSearchBtn.disabled = true;
       } else {
-        btnSearch.textContent = '🔍 Осмотреться · ' + searchSecText + ' с';
-        btnSearch.disabled = false;
         navSearchBtn.textContent = '🔍 ' + searchSecText + 'с';
         navSearchBtn.disabled = false;
       }
-      btnSearch.title = 'База ' + (searchDetails.baseMs / 1000).toFixed(1) +
+      navSearchBtn.title = 'База ' + (searchDetails.baseMs / 1000).toFixed(1) +
         'с × навыки ' + searchDetails.skillsMult.toFixed(2) +
         ' × таланты ' + searchDetails.talentMult.toFixed(2);
-      btnSearch.onclick = startSearch;
       navSearchBtn.onclick = startSearch;
     }
 
