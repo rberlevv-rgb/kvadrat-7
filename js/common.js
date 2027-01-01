@@ -133,13 +133,13 @@
   };
 
   const CONST = {
-    MAP_SIZE: 100, RADAR_RADIUS: 2, BAG_CAPACITY: 12,
-    BAG_ITEM_PENALTY_MS: 150, SPAWN_INTERVAL_MS: 30000,
-    MOVE_TICK_MS: 80, REGION_STEP: 6, MAX_SKILL_LEVEL: 10,
-    MAX_TERRAIN_MS: 3600, MAX_MOVE_DURATION_MS: 3600 + 12 * 150,
-    MAX_SEARCH_DURATION_MS: 5000,
-    DEFAULT_CELL_MSG: 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.'
-  };
+  MAP_SIZE: 100, RADAR_RADIUS: 2, BAG_CAPACITY: 12,
+  BAG_ITEM_PENALTY_MS: 150, SPAWN_INTERVAL_MS: 60000,   // ← было 30000
+  MOVE_TICK_MS: 80, REGION_STEP: 6, MAX_SKILL_LEVEL: 10,
+  MAX_TERRAIN_MS: 3600, MAX_MOVE_DURATION_MS: 3600 + 12 * 150,
+  MAX_SEARCH_DURATION_MS: 5000,
+  DEFAULT_CELL_MSG: 'Сектор не осмотрен. Нажмите «Осмотреться», чтобы найти добычу.'
+};
 
   const DEFAULT_SETTINGS = { sound: true, vibration: true, dust: true, showCoords: true, autoCenter: true };
 
