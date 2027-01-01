@@ -196,7 +196,7 @@
 
 /* ---------- БАЗА ---------- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }
 body {
   position: relative;
   background-color: var(--bg);
@@ -205,10 +205,9 @@ body {
   font-size: 15px;
   line-height: 1.65;
   min-height: 100vh;
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color .3s ease, color .3s ease, opacity .28s ease;
+  transition: background-color .3s ease, color .3s ease;
 }
 body::after {
   content: "";
@@ -805,19 +804,4 @@ body::after {
   .glossary dt::before { background: CanvasText; box-shadow: none; }
   .chapter-title { color: CanvasText; border-bottom-color: CanvasText; text-shadow: none; }
   .panel-intro { color: CanvasText; border-left-color: CanvasText; }
-}
-/* ---------- ПЕРЕХОД МЕЖДУ СТРАНИЦАМИ ---------- */
-body.page-leaving {
-  opacity: 0;
-  pointer-events: none;
-}
-body.page-entering {
-  opacity: 0;
-}
-body.page-entered {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  body { transition: none; }
-  body.page-leaving, body.page-entering { opacity: 1; }
 }
