@@ -66,6 +66,8 @@
     if (!tab) return;
     if (activeTab === tab && !opts.force) return;
 
+    var savedScrollY = window.scrollY;
+
     // вкладки
     tabs.forEach(function (t) {
       var isActive = t === tab;
@@ -96,7 +98,7 @@
         try {
           history.replaceState(null, '', hash);
         } catch (e) {
-          window.location.hash = hash;
+          // fallback отключён: location.hash вызывает скролл к якорю
         }
       }
     }
@@ -109,9 +111,12 @@
       var panel = panels[tab.dataset.tab];
       if (panel) {
         panel.focus({ preventScroll: true });
-      }
-    }
+
+        // восстановить скролл, если это программное переключение (hashchange/init)
+  if (opts.preserveScroll) {
+    window.scrollTo(0, savedScrollY);
   }
+}
 
   /* ---------- КЛИК ---------- */
   tabsEl.addEventListener('click', function (e) {
@@ -189,6 +194,12 @@
 
   /* ---------- СТАРТ ---------- */
   function init() {
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+
+  var hashName = (window.location.hash || '').replace(/^#/, '');
+  // ... остальное без изменений
     var hashName = (window.location.hash || '').replace(/^#/, '');
     var stored = safeGet(STORAGE_KEY);
     var initial = DEFAULT_TAB;
