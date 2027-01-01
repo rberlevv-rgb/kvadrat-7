@@ -165,6 +165,12 @@
       div.appendChild(btnTake);
       box.appendChild(div);
     }
+    if (!cell.monster && !cell.loot) {
+  const empty = document.createElement('div');
+  empty.className = 'muted';
+  empty.textContent = 'На клетке ничего нет.';
+  box.appendChild(empty);
+}
   }
 
   function renderMinimap() {
