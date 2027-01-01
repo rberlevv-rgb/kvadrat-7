@@ -3,6 +3,7 @@
    + авторизация через game-ticket (JWT)
    + синхронизация времени перехода/осмотра с клиентом
    + серверный пересчёт atk
+   + заголовки безопасности
    ============================================================ */
 'use strict';
 
@@ -17,17 +18,79 @@ const { makeAuthRouter, GAME_JWT_SECRET } = require('./auth.routes');
 const { initDb, db } = require('./db');
 
 const PORT = process.env.PORT || 8080;
+const IS_PROD = process.env.NODE_ENV === 'production';
+
+const rateLimit = require('express-rate-limit');
 
 const app = express();
-app.use(express.json({ limit: '64kb' }));
+
+// Доверяем прокси (нужно для secure-cookie за nginx/Cloudflare)
+app.set('trust proxy', 1);
+
+// Rate limit на чувствительные эндпоинты (защита от брутфорса)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 минут
+  max: 20,                   // 20 попыток на IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'rate_limited' }
+});
+
+// Скрываем X-Powered-By: Express
+app.disable('x-powered-by');
+
+// Заголовки безопасности — до всего остального
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  // CSP: только свой origin, без инлайнов. frame-ancestors работает только в заголовке.
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'"
+  );
+    if (IS_PROD) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+// Логирование HTTP-запросов (метод, путь, статус, время)
+app.use((req, res, next) => {
+  const t0 = Date.now();
+  res.on('finish', () => {
+    console.log(`[http] ${req.method} ${req.path} ${res.statusCode} ${Date.now() - t0}ms`);
+  });
+  next();
+});
+
+app.use('/api', express.json({ limit: '64kb' }));
 app.use(cookieParser());
 
-// ⚠️ Block-list ДО express.static, иначе static раздаст /server.js раньше middleware
+// Ошибки парсинга JSON — отвечаем JSON, а не HTML
+app.use((err, req, res, next) => {
+  if (err && (err.type === 'entity.parse.failed' || err instanceof SyntaxError)) {
+    return res.status(400).json({ error: 'bad_json' });
+  }
+  next(err);
+});
+
+// API-ответы не кэшируем (сессионные данные)
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
+// ⚠️ Block-list ДО express.static, иначе static раздаст серверные файлы
 app.use((req, res, next) => {
   const blocked = [
     '/server.js', '/auth.routes.js', '/db.js',
     '/package.json', '/package-lock.json',
-    '/.env', '/node_modules'
+    '/.env', '/node_modules',
+    '/.git', '/backup'
   ];
   if (blocked.some((b) => req.path === b || req.path.startsWith(b + '/'))) {
     return res.status(404).end();
@@ -35,8 +98,24 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use('/api/login', authLimiter);
+app.use('/api/register', authLimiter);
+app.use('/api/captcha', authLimiter);
 app.use(makeAuthRouter());
-app.use(express.static(path.join(__dirname, '..')));
+app.use(express.static(path.join(__dirname, '..'), {
+  setHeaders(res, filePath) {
+    // HTML зависит от сессии — пусть прокси не кэширует между пользователями
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Vary', 'Cookie');
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
+
+// Явный JSON-404 для неизвестных /api/* (а не HTML от static)
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'not_found' });
+});
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
@@ -60,16 +139,20 @@ server.on('error', (e) => {
   process.exit(1);
 });
 
+// ⚠️ Глобальная ссылка для синхронизации atk/maxHp из auth.routes.js
+const players = new Map();
+global.__KV7_WS_PLAYERS__ = players;
+
 process.on('SIGTERM', () => {
   console.log('[shutdown] SIGTERM');
+  // Закрываем активные WS-соединения (код 1001 = going away)
+  for (const [, p] of players) {
+    try { p.ws.close(1001, 'server_shutdown'); } catch (_) {}
+  }
   try { wss.close(); } catch (_) {}
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 3000).unref();
 });
-
-// ⚠️ Глобальная ссылка для синхронизации atk/maxHp из auth.js
-const players = new Map();
-global.__KV7_WS_PLAYERS__ = players;
 
 const MAP_SIZE = 100;
 const SPAWN_INTERVAL_MS = 30000;
@@ -178,8 +261,6 @@ const LOOT_BY_GROUP = {
 // ⚠️ То же, что BIOME_GROUPS + дороги/база в game.html
 function getSectorGroup(mx, my) {
   if (mx <= 3 && my <= 3) return 'base';
-  // Упрощённо — roads. На клиенте сложнее, но для геймплея сойдёт.
-  // Если нужна полная синхронизация — вынести генератор в общий модуль.
   const r = (Math.abs(mx * 7 + my * 13) % 10);
   if (r < 2) return 'field';
   if (r < 4) return 'forest';
@@ -193,7 +274,6 @@ function getSectorGroup(mx, my) {
 function computeMoveDuration(p, toX, toY) {
   const group = getSectorGroup(toX, toY);
   const baseMs = BIOME_TERRAIN[group] ?? 1900;
-  // equipment.device.effect === 'moveSpeed' — ускорение
   const eq = p.equipment || {};
   const dev = eq.device;
   const moveMult = (dev && dev.effect === 'moveSpeed')
@@ -346,7 +426,6 @@ wss.on('connection', (ws, req) => {
           if (Number.isFinite(Number(msg.x))) p.x = Number(msg.x);
           if (Number.isFinite(Number(msg.y))) p.y = Number(msg.y);
 
-          // ⚠️ Загружаем полное состояние игрока из БД: atk/maxHp/equipment/skills/talents/bag
           const fresh = await loadPlayerDataForUserId(userId);
           if (fresh && typeof fresh === 'object') {
             if (Number.isFinite(Number(fresh.atk))) p.atk = Math.max(1, Math.min(100, Number(fresh.atk)));
@@ -406,7 +485,6 @@ wss.on('connection', (ws, req) => {
         if (p.pendingMove) { send(ws, { type: 'move-rejected', reason: 'busy' }); return; }
         if (p.pendingSearch) { send(ws, { type: 'move-rejected', reason: 'searching' }); return; }
 
-        // Клиент может прислать bagLen — уточняем для расчёта
         const bagLen = Number.isFinite(Number(msg.bagLen))
           ? Math.max(0, Math.min(BAG_CAPACITY, Number(msg.bagLen)))
           : p.bagLen;
@@ -438,7 +516,6 @@ wss.on('connection', (ws, req) => {
       }
 
       case 'respawn': {
-        // Уважаем hp: если игрок жив — не телепортируем
         const fresh = await loadPlayerDataForUserId(p.userId);
         if (fresh && Number(fresh.hp) > 0) {
           send(ws, { type: 'action-rejected', reason: 'not-dead' });
@@ -447,7 +524,6 @@ wss.on('connection', (ws, req) => {
         p.x = 0; p.y = 0;
         p.pendingMove = null;
         p.pendingSearch = null;
-        // ⚠️ Не шлём себе — у себя уже 0,0; другим — чтобы увидели телепорт
         broadcast({ type: 'player-moved', id, x: 0, y: 0, endsAt: Date.now() }, id);
         break;
       }
@@ -458,10 +534,8 @@ wss.on('connection', (ws, req) => {
         const ny = Number(msg.y);
         if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
         if (!isAdjacentOrSame(nx, ny, p.x, p.y)) return;
-        // ⚠️ Не сбрасываем активный переход — move это только синхронизация позиции
         if (p.pendingMove) return;
         p.x = nx; p.y = ny;
-        // ⚠️ Шлём только ДРУГИМ, не себе — себе клиент уже знает
         broadcast({ type: 'player-moved', id, x: nx, y: ny, endsAt: Date.now() }, id);
         break;
       }
@@ -488,7 +562,6 @@ wss.on('connection', (ws, req) => {
         const endsAt = now + totalMs;
         p.pendingSearch = { x: sx, y: sy, endsAt };
 
-        // ⚠️ durationMs — чтобы клиент правильно посчитал startedAt и прогресс-бар
         broadcastAll({ type: 'player-search-started', id, x: sx, y: sy, endsAt, durationMs: totalMs });
 
         setTimeout(() => {
@@ -524,7 +597,6 @@ wss.on('connection', (ws, req) => {
           return;
         }
 
-        // ⚠️ Проверяем вместимость рюкзака (клиент присылает bagLen)
         const bagLen = Number.isFinite(Number(msg.bagLen))
           ? Math.max(0, Math.min(BAG_CAPACITY, Number(msg.bagLen)))
           : p.bagLen;
@@ -609,7 +681,6 @@ wss.on('connection', (ws, req) => {
           return;
         }
 
-        // ⚠️ atk берём из p.atk (обновляется в auth.js при PUT /api/player)
         const atk = Math.max(1, Math.min(100, Number(p.atk) || BASE_ATK));
 
         cell.monster.hp -= atk;
