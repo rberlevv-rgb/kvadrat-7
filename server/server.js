@@ -4,6 +4,7 @@
    + синхронизация времени перехода/осмотра с клиентом
    + серверный пересчёт atk
    + заголовки безопасности
+   + РЕАЛЬНАЯ ПОГОДА (Open-Meteo, Москва) — рассылка всем клиентам
    ============================================================ */
 'use strict';
 
@@ -19,6 +20,22 @@ const { initDb, db } = require('./db');
 
 const PORT = process.env.PORT || 8080;
 const IS_PROD = process.env.NODE_ENV === 'production';
+
+/* === ПОГОДА: конфиг (фиксированная точка — Москва) === */
+const WEATHER_LAT = 55.7558;
+const WEATHER_LON = 37.6173;
+const WEATHER_INTERVAL_MS = 10 * 60 * 1000; // 10 минут
+let currentWeather = {
+  weather: 'clear',
+  code: 0,
+  intensity: 0,
+  windSpeed: 0,
+  windDir: 0,
+  cloudCover: 0,
+  visibility: 10000,
+  updatedAt: 0
+};
+/* === /ПОГОДА: конфиг === */
 
 const rateLimit = require('express-rate-limit');
 
@@ -207,6 +224,51 @@ function broadcast(obj, excludeId) {
 }
 
 function broadcastAll(obj) { broadcast(obj, null); }
+
+/* === ПОГОДА: функции === */
+function mapWmoToGame(code, precip) {
+  if (code === 0) return { weather: 'clear', intensity: 0 };
+  if (code <= 3) return { weather: 'clear', intensity: 0.1 };
+  if (code === 45 || code === 48) return { weather: 'fog', intensity: 0.8 };
+  if (code >= 51 && code <= 57) return { weather: 'rain', intensity: 0.3 };
+  if (code >= 61 && code <= 67) return { weather: 'rain', intensity: Math.min(1, 0.5 + (precip || 0) / 10) };
+  if (code >= 71 && code <= 77) return { weather: 'snow', intensity: Math.min(1, 0.4 + (precip || 0) / 10) };
+  if (code >= 80 && code <= 82) return { weather: 'rain', intensity: Math.min(1, 0.6 + (precip || 0) / 10) };
+  if (code === 85 || code === 86) return { weather: 'snow', intensity: 0.7 };
+  if (code >= 95 && code <= 99) return { weather: 'thunder', intensity: 1 };
+  return { weather: 'clear', intensity: 0 };
+}
+
+async function fetchRealWeather() {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}` +
+      `&current=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m,visibility&timezone=auto`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('http ' + res.status);
+    const data = await res.json();
+    const cur = data && data.current;
+    if (!cur) throw new Error('no current');
+    const mapped = mapWmoToGame(Number(cur.weather_code) || 0, Number(cur.precipitation) || 0);
+    currentWeather = {
+      weather: mapped.weather,
+      code: Number(cur.weather_code) || 0,
+      intensity: mapped.intensity,
+      windSpeed: Number(cur.wind_speed_10m) || 0,
+      windDir: Number(cur.wind_direction_10m) || 0,
+      cloudCover: Number(cur.cloud_cover) || 0,
+      visibility: Number(cur.visibility) || 10000,
+      updatedAt: Date.now()
+    };
+    console.log('[weather]', currentWeather.weather, 'code', currentWeather.code, 'int', currentWeather.intensity.toFixed(2));
+  } catch (e) {
+    console.warn('[weather] fetch failed:', e && e.message ? e.message : e);
+  }
+}
+
+function broadcastWeather() {
+  broadcastAll({ type: 'weather', ...currentWeather });
+}
+/* === /ПОГОДА: функции === */
 
 function isAdjacentOrSame(nx, ny, cx, cy) {
   return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
@@ -437,6 +499,9 @@ wss.on('connection', (ws, req) => {
           }
 
           send(ws, { type: 'auth-ok', id });
+
+          /* === ПОГОДА: отправить новому клиенту актуальную погоду сразу === */
+          send(ws, { type: 'weather', ...currentWeather });
 
           send(ws, {
             type: 'welcome',
@@ -758,5 +823,10 @@ setInterval(() => {
     }
   }
 }, 30000);
+
+/* === ПОГОДА: планировщик (первый запрос + каждые 10 минут) === */
+fetchRealWeather().then(broadcastWeather);
+setInterval(() => { fetchRealWeather().then(broadcastWeather); }, WEATHER_INTERVAL_MS);
+/* === /ПОГОДА: планировщик === */
 
 console.log(`КВАДРАТ-7 relay server (этап 8) запущен на порту ${PORT}`);
