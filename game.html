@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/game.css" />
 </head>
 <body>
-    <div class="bg-scene"></div>
+  <div class="bg-scene"></div>
   <div class="bg-grid"></div>
   <div class="bg-fog"></div>
   <div class="bg-radiation"></div>
@@ -17,19 +17,39 @@
 
   <div class="wrap">
 
-    <fieldset class="box">
+    <!-- ВЕРХНИЙ HUD -->
+    <div class="hud-top">
+      <div class="hud-coords">
+        <span class="hud-label">Сектор</span>
+        <b id="hud-sector">[0, 0]</b>
+      </div>
+      <div class="hud-status">
+        <span class="hud-dot" id="hud-dot"></span>
+        <span class="hud-hp" id="hud-hp">♥ 100/100</span>
+        <span class="hud-money" id="hud-money">◈ 0</span>
+      </div>
+    </div>
+
+    <!-- ОСНОВНАЯ ПАНЕЛЬ: КЛЕТКА -->
+    <fieldset class="box box-cell">
       <legend id="sector-legend">Сектор</legend>
       <div class="meta" id="loc-info">Загрузка сектора...</div>
-      <button type="button" class="btn btn-gold btn-search-top" id="btn-search">🔍 Осмотреться</button>
+
+      <div class="cell-actions">
+        <button type="button" class="btn btn-gold btn-search-top" id="btn-search">🔍 Осмотреться</button>
+      </div>
+
       <div class="search-track" aria-hidden="true">
         <div class="search-fill" id="search-fill"></div>
       </div>
+
       <div class="log" id="search-log" aria-live="polite"></div>
       <div id="cell-content"></div>
       <div class="muted" id="spawn-timer" aria-live="polite"></div>
     </fieldset>
 
-    <fieldset class="box" id="radar-box">
+    <!-- РАДАР -->
+    <fieldset class="box box-radar" id="radar-box">
       <legend>Радар сектора</legend>
       <div class="radar-caption">
         <span id="radar-caption">Радар 5×5</span>
@@ -41,16 +61,19 @@
       </div>
     </fieldset>
 
-    <fieldset class="box">
-      <legend>Радиоканал сектора (141.8 МГц)</legend>
+    <!-- РАДИО -->
+    <fieldset class="box box-radio">
+      <legend>Радиоканал 141.8 МГц</legend>
       <div class="radio-log" id="radio-log"></div>
       <form class="radio-form" id="radio-form">
         <input type="text" id="radio-input" maxlength="120" placeholder="Передать в эфир..." />
-        <button type="submit" class="btn btn-gold btn-sm btn-radio-send">Передать</button>
+        <button type="submit" class="btn btn-gold btn-sm btn-radio-send" aria-label="Передать">▶</button>
       </form>
     </fieldset>
+
   </div>
 
+  <!-- НИЖНИЙ ПУЛЬТ -->
   <div class="fixed-nav" role="toolbar" aria-label="Панель управления игроком">
     <div class="fixed-nav-meta">
       <div class="nav-signal">
@@ -59,9 +82,11 @@
       </div>
       <span class="nav-hp-pill" id="nav-hp">♥ 100/100</span>
     </div>
+
     <div class="travel-track" aria-hidden="true">
       <div class="travel-fill" id="travel-fill"></div>
     </div>
+
     <div class="nav-grid">
       <button type="button" class="btn btn-util btn-util-search" id="nav-btn-search" aria-label="Осмотреть сектор">🔍 Осмотр</button>
       <button type="button" class="btn btn-dir" id="btn-n" aria-label="Север">▲ С</button>
@@ -73,6 +98,7 @@
       <button type="button" class="btn btn-dir" id="btn-s" aria-label="Юг">▼ Ю</button>
       <a href="player.html" class="btn btn-util" id="nav-link-player" title="Открыть профиль игрока" aria-label="Профиль">👤 Профиль</a>
     </div>
+
     <div class="nav-grid nav-grid-logout">
       <button type="button" class="btn btn-util" id="btn-logout" title="Выйти из аккаунта" aria-label="Выйти из аккаунта">⏻ Выход</button>
     </div>
