@@ -1843,8 +1843,8 @@
         player.pendingSearch = null;
       }
       persistOnly();
+      if (window.scrollY < 10) restoreScrollPosition();
       render();
-      restoreScrollPosition();
       if (getActiveMove()) startMoveTimer();
       else if (getActiveSearch()) startSearchTimer();
       requestAnimationFrame(() => { if (!radarAnim) drawRadarCanvas(0, 0); });

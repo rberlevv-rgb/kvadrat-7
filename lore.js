@@ -122,10 +122,12 @@
 
   /* ---------- КЛИК ---------- */
   tabsEl.addEventListener('click', function (e) {
-    var tab = e.target.closest ? e.target.closest('.tab[data-tab]') : null;
-    if (!tab || !tabsEl.contains(tab)) return;
-    activate(tab.dataset.tab, { animate: true });
-  });
+  var tab = e.target.closest ? e.target.closest('.tab[data-tab]') : null;
+  if (!tab || !tabsEl.contains(tab)) return;
+  var scrollY = window.scrollY;
+  activate(tab.dataset.tab, { animate: true });
+  if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
+});
 
   /* ---------- КЛАВИАТУРА ---------- */
   tabsEl.addEventListener('keydown', function (e) {
@@ -137,6 +139,7 @@
 
     var next = null;
     var handled = true;
+    var scrollY = window.scrollY;
 
     switch (e.key) {
       case 'ArrowRight':
@@ -157,6 +160,7 @@
       case ' ':
       case 'Spacebar':
         activate(current.dataset.tab, { animate: true });
+        if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
         break;
       default:
         handled = false;
@@ -165,8 +169,9 @@
     if (!handled) return;
     e.preventDefault();
 
-    if (next && next !== current) {
+        if (next && next !== current) {
       activate(next.dataset.tab, { animate: true });
+      if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
       next.focus({ preventScroll: true });
     }
   });
