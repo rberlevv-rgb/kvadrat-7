@@ -59,12 +59,10 @@
     const durationMs = Number(msg.durationMs) || Math.max(0, endsAt - now);
     const cur = KV7.game.state.getActiveMove();
 
-    /* Дубль: уже в пути к той же клетке с тем же endsAt — не пересоздаём */
     if (cur && cur.toX === msg.x && cur.toY === msg.y && Math.abs(cur.endsAt - endsAt) < 50) {
       return;
     }
 
-    /* Синхронизация позиции (move fallback, respawn): не сбрасываем активный переход */
     if (cur && endsAt <= now) {
       return;
     }
@@ -88,7 +86,6 @@
     const startedAt = endsAt - durationMs;
 
     runWithStableScroll(function () {
-      /* НЕ перезаписываем player.x/y до прибытия */
       state.player.pendingMove = {
         toX: msg.x,
         toY: msg.y,
@@ -118,7 +115,6 @@
     if (state.player.pendingMove) {
       const res = KV7.finalizeMoveIfDue(state.player, Date.now());
       if (!res.moved) {
-        /* Сервер прислал раньше endsAt — начисляем XP вручную */
         state.player.pendingMove = null;
         KV7.grantSkillXp(state.player, 'orient', 1);
       }
@@ -142,6 +138,18 @@
         console.warn('[ws] auth error:', msg.reason);
         state.socketConnected = false;
         try { state.socket.close(); } catch (_) {}
+        break;
+      }
+      case 'vitals': {
+        state.player.energy = Number(msg.energy) || state.player.energy;
+        state.player.hunger = Number(msg.hunger) || state.player.hunger;
+        state.player.thirst = Number(msg.thirst) || state.player.thirst;
+        renderPanels();
+        break;
+      }
+      case 'vitals-warning': {
+        state.currentLogMsg = 'Внимание: голод или жажда на нуле — здоровье падает!';
+        renderPanels();
         break;
       }
       case 'welcome': {
@@ -228,7 +236,6 @@
             persistOnly();
             renderPanels();
           });
-          /* Запускаем таймер только если ещё не идёт */
           if (state.searchTimerId === null) {
             KV7.game.logic.search.startSearchTimer();
           } else {
@@ -240,9 +247,7 @@
       case 'player-search-complete': {
         if (msg.id === state.myServerId) {
           KV7.game.state.clearSearchTimer();
-          /* Если pendingSearch уже пуст — completePendingSearch просто сбросит UI */
           KV7.game.logic.search.completePendingSearch();
-          /* На всякий случай — сбрасываем UI принудительно */
           if (KV7.game.logic.search.resetSearchUI) {
             KV7.game.logic.search.resetSearchUI();
           }
@@ -310,6 +315,7 @@
           : reason === 'not-adjacent' ? 'Слишком далеко — только соседняя клетка.'
           : reason === 'same-cell' ? 'Вы уже здесь.'
           : reason === 'searching' ? 'Сначала завершите осмотр.'
+          : reason === 'no-energy' ? 'Недостаточно энергии для перехода.'
           : 'Переход отклонён сервером.';
         renderPanels();
         break;
@@ -320,6 +326,7 @@
           : reason === 'moving' ? 'Сначала завершите переход.'
           : reason === 'wrong-cell' ? 'Клетка не совпадает с вашей позицией.'
           : reason === 'cooldown' ? 'Сектор недавно осмотрен. Подождите обновления.'
+          : reason === 'no-energy' ? 'Недостаточно энергии для осмотра.'
           : 'Осмотр отклонён сервером.';
         renderPanels();
         break;
