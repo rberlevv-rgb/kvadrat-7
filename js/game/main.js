@@ -156,11 +156,9 @@
         '] заблокирован: можно идти только на соседнюю клетку.');
       player.x = state.baseX;
       player.y = state.baseY;
-      if (!state.isGuestFallback && state.currentUsername) {
+      if (state.currentUsername) {
         state.users[state.currentUsername] = player;
         KV7.writeJson(KV7.KEYS.USERS, state.users);
-      } else {
-        KV7.writeJson(KV7.KEYS.GUEST, player);
       }
       if (window.location.search !== '?x=' + state.baseX + '&y=' + state.baseY) {
         state.isRedirecting = true;
@@ -201,12 +199,24 @@
   }
 
   function init() {
+    if (!KV7.isOnline()) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace('auth.html?next=' + next + '&reason=offline');
+      return;
+    }
+
     const ctx = KV7.loadPlayer();
     state.ctx = ctx;
     state.player = ctx.player;
     state.users = ctx.users;
     state.currentUsername = ctx.currentUsername;
-    state.isGuestFallback = ctx.isGuestFallback;
+    state.isGuestFallback = false;
+
+    if (!state.currentUsername) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace('auth.html?next=' + next);
+      return;
+    }
 
     if (window.__KV7_AUTH_USER && window.__KV7_AUTH_USER.displayName) {
       state.player.username = window.__KV7_AUTH_USER.displayName;
@@ -254,7 +264,6 @@
     }
 
     state.ctx.users = freshCtx.users;
-    state.ctx.isGuestFallback = freshCtx.isGuestFallback;
     state.ctx.currentUsername = freshCtx.currentUsername;
 
     const freshCells = KV7.readJson(KV7.KEYS.CELLS, {});
@@ -280,6 +289,11 @@
   }
 
   async function checkAuth() {
+    if (!KV7.isOnline()) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace('auth.html?next=' + next + '&reason=offline');
+      return;
+    }
     const me = await KV7.apiMe();
     if (me === null) {
       const next = encodeURIComponent(window.location.pathname + window.location.search);
@@ -287,8 +301,8 @@
       return;
     }
     if (me === undefined) {
-      state.currentLogMsg = 'Нет связи с сервером — играем локально.';
-      renderPanels();
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace('auth.html?next=' + next + '&reason=offline');
       return;
     }
     window.__KV7_AUTH_USER = me;
@@ -309,7 +323,6 @@
       const fresh = KV7.loadPlayer();
       Object.assign(state.player, fresh.player);
       state.ctx.users = fresh.users;
-      state.ctx.isGuestFallback = fresh.isGuestFallback;
       state.ctx.currentUsername = fresh.currentUsername;
       state.player.username = me.displayName;
       state.x = state.player.x;
@@ -393,6 +406,7 @@
 
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) {
+        if (!KV7.isOnline()) return;
         if (!state.socketConnected || !state.socket || state.socket.readyState > 1) {
           state.reconnectAttempt = 0;
           connectToServer();
@@ -408,6 +422,7 @@
         state.currentLogMsg = DEFAULT_CELL_MSG;
         const logEl = document.getElementById('search-log');
         if (logEl) logEl.textContent = DEFAULT_CELL_MSG;
+        if (!KV7.isOnline()) return;
         if (!state.socketConnected || !state.socket || state.socket.readyState > 1) {
           state.reconnectAttempt = 0;
           connectToServer();
@@ -416,6 +431,13 @@
         if (pm && Date.now() >= pm.endsAt) completePendingMove();
         const ps = KV7.game.state.getActiveSearch();
         if (ps && Date.now() >= ps.endsAt) completePendingSearch();
+      }
+    });
+
+    window.addEventListener('online', function () {
+      if (!state.socketConnected) {
+        state.reconnectAttempt = 0;
+        connectToServer();
       }
     });
 
