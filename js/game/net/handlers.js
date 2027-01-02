@@ -266,14 +266,8 @@
         targetCell.lastSpawn = Number(msg.lastSpawn) || 0;
 
         if (cx === state.x && cy === state.y) {
-          const cellKey = cx + ',' + cy;
-          const isSearched = KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.isSearched
-            ? KV7.game.ui.panels.isSearched(cellKey)
-            : false;
-          if (isSearched) {
-            if (msg.hasMonster === false) targetCell.monster = null;
-            if (msg.hasLoot === false) targetCell.loot = null;
-          }
+          if (msg.hasMonster === false) targetCell.monster = null;
+          if (msg.hasLoot === false) targetCell.loot = null;
           state.cell = targetCell;
           if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.resetCellSignature) {
             KV7.game.ui.panels.resetCellSignature();
