@@ -17,27 +17,18 @@ const WEATHER_LAT = 55.7558;
 const WEATHER_LON = 37.6173;
 const WEATHER_INTERVAL_MS = 10 * 60 * 1000;
 let currentWeather = {
-  weather: 'clear',
-  code: 0,
-  intensity: 0,
-  windSpeed: 0,
-  windDir: 0,
-  cloudCover: 0,
-  visibility: 10000,
-  updatedAt: 0
+  weather: 'clear', code: 0, intensity: 0, windSpeed: 0, windDir: 0,
+  cloudCover: 0, visibility: 10000, updatedAt: 0
 };
 
 const rateLimit = require('express-rate-limit');
 
 const app = express();
-
 app.set('trust proxy', 1);
 
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
+  windowMs: 15 * 60 * 1000, max: 20,
+  standardHeaders: true, legacyHeaders: false,
   message: { error: 'rate_limited' }
 });
 
@@ -168,11 +159,9 @@ const SEARCH_BASE_BY_GROUP = {
 };
 
 let nextId = 1;
-
 function makeId() {
   return `p${nextId++}_${crypto.randomBytes(3).toString('hex')}`;
 }
-
 function cellKey(x, y) { return `${x},${y}`; }
 
 const cells = new Map();
@@ -198,7 +187,6 @@ function broadcast(obj, excludeId) {
     }
   }
 }
-
 function broadcastAll(obj) { broadcast(obj, null); }
 
 function mapWmoToGame(code, precip) {
@@ -239,10 +227,7 @@ async function fetchRealWeather() {
     console.warn('[weather] fetch failed:', e && e.message ? e.message : e);
   }
 }
-
-function broadcastWeather() {
-  broadcastAll({ type: 'weather', ...currentWeather });
-}
+function broadcastWeather() { broadcastAll({ type: 'weather', ...currentWeather }); }
 
 function isAdjacentOrSame(nx, ny, cx, cy) {
   return Math.abs(nx - cx) + Math.abs(ny - cy) <= 1;
@@ -386,9 +371,20 @@ async function loadPlayerDataForUserId(userId) {
     const data = r.rows[0].data;
     if (!data) return null;
     return JSON.parse(data);
-  } catch (_) {
-    return null;
-  }
+  } catch (_) { return null; }
+}
+
+async function savePlayerDataForUserId(userId, data) {
+  try {
+    if (!userId || !data) return;
+    const str = JSON.stringify(data);
+    if (str.length > 20000) return;
+    await db.execute({
+      sql: `INSERT INTO players (user_id, data, updated_at) VALUES (?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+      args: [userId, str, Date.now()]
+    });
+  } catch (e) { console.error('[savePlayer]', e && e.message); }
 }
 
 function allowed(p, type, ms = 200) {
@@ -397,6 +393,32 @@ function allowed(p, type, ms = 200) {
   if (now - (p.lastMsg[type] || 0) < ms) return false;
   p.lastMsg[type] = now;
   return true;
+}
+
+function buildPlayerSnapshot(p) {
+  return {
+    username: p.username,
+    faction: p.faction || 'Свободные',
+    hp: p.hp,
+    maxHp: p.maxHp,
+    atk: p.atk,
+    bonusAtk: p.bonusAtk || 0,
+    money: p.money || 0,
+    energy: p.energy,
+    hunger: p.hunger,
+    thirst: p.thirst,
+    lastVitalAt: p.lastVitalAt,
+    x: p.x,
+    y: p.y,
+    bag: p.bag || [],
+    equipment: p.equipment || { weapon: null, armor: null, device: null },
+    skills: p.skills || { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
+    talents: p.talents || { pathfinder: false, scavenger: false, keenEye: false },
+    talentPoints: p.talentPoints || 1,
+    pendingMove: p.pendingMove,
+    pendingSearch: p.pendingSearch,
+    savedAt: Date.now()
+  };
 }
 
 wss.on('connection', (ws, req) => {
@@ -410,13 +432,19 @@ wss.on('connection', (ws, req) => {
     x: 0, y: 0,
     atk: BASE_ATK,
     maxHp: BASE_MAX_HP,
+    hp: BASE_MAX_HP,
     energy: 100,
     hunger: 100,
     thirst: 100,
     lastVitalAt: Date.now(),
-    equipment: null,
-    skills: null,
-    talents: null,
+    money: 0,
+    faction: 'Свободные',
+    bag: [],
+    equipment: { weapon: null, armor: null, device: null },
+    skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
+    talents: { pathfinder: false, scavenger: false, keenEye: false },
+    talentPoints: 1,
+    bonusAtk: 0,
     bagLen: 0,
     pendingMove: null,
     pendingSearch: null,
@@ -476,15 +504,24 @@ wss.on('connection', (ws, req) => {
 
           const fresh = await loadPlayerDataForUserId(userId);
           if (fresh && typeof fresh === 'object') {
-            if (Number.isFinite(Number(fresh.atk))) p.atk = Math.max(1, Math.min(100, Number(fresh.atk)));
+            if (Number.isFinite(Number(fresh.hp))) p.hp = Math.max(0, Math.min(500, Number(fresh.hp)));
             if (Number.isFinite(Number(fresh.maxHp))) p.maxHp = Math.max(20, Math.min(500, Number(fresh.maxHp)));
+            if (Number.isFinite(Number(fresh.atk))) p.atk = Math.max(1, Math.min(100, Number(fresh.atk)));
+            if (Number.isFinite(Number(fresh.bonusAtk))) p.bonusAtk = Math.max(0, Number(fresh.bonusAtk));
+            if (Number.isFinite(Number(fresh.money))) p.money = Math.max(0, Number(fresh.money));
             if (Number.isFinite(Number(fresh.energy))) p.energy = Math.max(0, Math.min(100, Number(fresh.energy)));
             if (Number.isFinite(Number(fresh.hunger))) p.hunger = Math.max(0, Math.min(100, Number(fresh.hunger)));
             if (Number.isFinite(Number(fresh.thirst))) p.thirst = Math.max(0, Math.min(100, Number(fresh.thirst)));
-            p.equipment = fresh.equipment || null;
-            p.skills = fresh.skills || null;
-            p.talents = fresh.talents || null;
+            if (Number.isFinite(Number(fresh.x))) p.x = Math.max(0, Math.min(MAP_SIZE - 1, Number(fresh.x)));
+            if (Number.isFinite(Number(fresh.y))) p.y = Math.max(0, Math.min(MAP_SIZE - 1, Number(fresh.y)));
+            if (fresh.faction) p.faction = fresh.faction;
+            if (Array.isArray(fresh.bag)) p.bag = fresh.bag;
+            if (fresh.equipment) p.equipment = fresh.equipment;
+            if (fresh.skills) p.skills = fresh.skills;
+            if (fresh.talents) p.talents = fresh.talents;
+            if (Number.isFinite(Number(fresh.talentPoints))) p.talentPoints = Number(fresh.talentPoints);
             p.bagLen = Array.isArray(fresh.bag) ? fresh.bag.length : 0;
+            p.lastVitalAt = Date.now();
           }
 
           send(ws, { type: 'auth-ok', id });
@@ -554,9 +591,7 @@ wss.on('connection', (ws, req) => {
 
         send(ws, { type: 'vitals', energy: p.energy, hunger: p.hunger, thirst: p.thirst });
 
-        const bagLen = Number.isFinite(Number(msg.bagLen))
-          ? Math.max(0, Math.min(BAG_CAPACITY, Number(msg.bagLen)))
-          : p.bagLen;
+        const bagLen = Array.isArray(p.bag) ? p.bag.length : 0;
         p.bagLen = bagLen;
 
         const now = Date.now();
@@ -572,7 +607,7 @@ wss.on('connection', (ws, req) => {
           durationMs: duration.totalMs
         });
 
-        setTimeout(() => {
+        setTimeout(async () => {
           if (!players.has(id)) return;
           const cur = players.get(id);
           if (!cur.pendingMove || cur.pendingMove.endsAt !== endsAt) return;
@@ -580,6 +615,7 @@ wss.on('connection', (ws, req) => {
           cur.y = toY;
           cur.pendingMove = null;
           broadcastAll({ type: 'player-move-complete', id, x: toX, y: toY });
+          await savePlayerDataForUserId(cur.userId, buildPlayerSnapshot(cur));
         }, duration.totalMs + 20);
         break;
       }
@@ -596,8 +632,10 @@ wss.on('connection', (ws, req) => {
         p.energy = 100;
         p.hunger = 100;
         p.thirst = 100;
+        p.hp = p.maxHp;
         p.lastVitalAt = Date.now();
         broadcast({ type: 'player-moved', id, x: 0, y: 0, endsAt: Date.now() }, id);
+        await savePlayerDataForUserId(p.userId, buildPlayerSnapshot(p));
         break;
       }
 
@@ -610,6 +648,7 @@ wss.on('connection', (ws, req) => {
         if (p.pendingMove) return;
         p.x = nx; p.y = ny;
         broadcast({ type: 'player-moved', id, x: nx, y: ny, endsAt: Date.now() }, id);
+        await savePlayerDataForUserId(p.userId, buildPlayerSnapshot(p));
         break;
       }
 
@@ -646,7 +685,7 @@ wss.on('connection', (ws, req) => {
 
         broadcastAll({ type: 'player-search-started', id, x: sx, y: sy, endsAt, durationMs: totalMs });
 
-        setTimeout(() => {
+        setTimeout(async () => {
           if (!players.has(id)) return;
           const cur = players.get(id);
           if (!cur.pendingSearch || cur.pendingSearch.endsAt !== endsAt) return;
@@ -661,6 +700,7 @@ wss.on('connection', (ws, req) => {
             monster: updatedCell.monster
           });
           broadcastAll({ type: 'player-search-complete', id, x: sx, y: sy });
+          await savePlayerDataForUserId(cur.userId, buildPlayerSnapshot(cur));
         }, totalMs + 20);
         break;
       }
@@ -678,11 +718,7 @@ wss.on('connection', (ws, req) => {
           send(ws, { type: 'action-rejected', reason: 'busy' });
           return;
         }
-
-        const bagLen = Number.isFinite(Number(msg.bagLen))
-          ? Math.max(0, Math.min(BAG_CAPACITY, Number(msg.bagLen)))
-          : p.bagLen;
-        if (bagLen >= BAG_CAPACITY) {
+        if (p.bag.length >= BAG_CAPACITY) {
           send(ws, { type: 'action-rejected', reason: 'bag-full' });
           return;
         }
@@ -694,7 +730,8 @@ wss.on('connection', (ws, req) => {
         }
         const item = cell.loot;
         cell.loot = null;
-        p.bagLen = bagLen + 1;
+        p.bag.push(item);
+        p.bagLen = p.bag.length;
 
         broadcastAll({
           type: 'cell-updated',
@@ -704,43 +741,7 @@ wss.on('connection', (ws, req) => {
           monster: cell.monster
         });
         send(ws, { type: 'loot-taken', item, x: cx, y: cy });
-        break;
-      }
-
-      case 'cell-drop-loot': {
-        if (!allowed(p, 'drop', 200)) return;
-        const cx = Number(msg.x);
-        const cy = Number(msg.y);
-        const item = msg.item;
-        if (!Number.isFinite(cx) || !Number.isFinite(cy) || !item || typeof item !== 'object') return;
-        if (p.x !== cx || p.y !== cy) {
-          send(ws, { type: 'action-rejected', reason: 'not-on-cell' });
-          return;
-        }
-        const cell = getCellRecord(cx, cy);
-        if (cell.loot) {
-          send(ws, { type: 'action-rejected', reason: 'cell-occupied' });
-          return;
-        }
-        const safeItem = {
-          name: String(item.name || '').slice(0, 64),
-          desc: String(item.desc || '').slice(0, 128),
-          type: String(item.type || ''),
-          val: Number(item.val) || 0,
-          rare: Boolean(item.rare)
-        };
-        if (item.slot) safeItem.slot = String(item.slot).slice(0, 16);
-        if (item.effect) safeItem.effect = String(item.effect).slice(0, 16);
-        cell.loot = safeItem;
-        if (p.bagLen > 0) p.bagLen -= 1;
-        broadcastAll({
-          type: 'cell-updated',
-          key: cellKey(cx, cy),
-          lastSpawn: cell.lastSpawn,
-          loot: cell.loot,
-          monster: cell.monster
-        });
-        send(ws, { type: 'loot-dropped', x: cx, y: cy });
+        await savePlayerDataForUserId(p.userId, buildPlayerSnapshot(p));
         break;
       }
 
@@ -770,6 +771,7 @@ wss.on('connection', (ws, req) => {
           const name = cell.monster.name;
           const reward = cell.monster.reward;
           cell.monster = null;
+          p.money += Number(reward) || 0;
           broadcastAll({
             type: 'cell-updated',
             key: cellKey(cx, cy),
@@ -780,6 +782,7 @@ wss.on('connection', (ws, req) => {
           send(ws, { type: 'monster-killed', name, reward, x: cx, y: cy });
         } else {
           const mAtk = cell.monster.atk;
+          p.hp = Math.max(0, p.hp - mAtk);
           broadcastAll({
             type: 'cell-updated',
             key: cellKey(cx, cy),
@@ -789,6 +792,19 @@ wss.on('connection', (ws, req) => {
           });
           send(ws, { type: 'monster-damaged', hp: cell.monster.hp, maxHp: cell.monster.maxHp, atk, monsterAtk: mAtk });
         }
+        await savePlayerDataForUserId(p.userId, buildPlayerSnapshot(p));
+        break;
+      }
+
+      case 'vitals-sync': {
+        if (!allowed(p, 'vitals', 200)) return;
+        const e = Number(msg.energy);
+        const h = Number(msg.hunger);
+        const t = Number(msg.thirst);
+        if (Number.isFinite(e)) p.energy = Math.max(0, Math.min(100, e));
+        if (Number.isFinite(h)) p.hunger = Math.max(0, Math.min(100, h));
+        if (Number.isFinite(t)) p.thirst = Math.max(0, Math.min(100, t));
+        p.lastVitalAt = Date.now();
         break;
       }
 
@@ -862,4 +878,4 @@ setInterval(() => {
 fetchRealWeather().then(broadcastWeather);
 setInterval(() => { fetchRealWeather().then(broadcastWeather); }, WEATHER_INTERVAL_MS);
 
-console.log(`КВАДРАТ-7 relay server (этап 8) запущен на порту ${PORT}`);
+console.log(`КВАДРАТ-7 relay server (server-authoritative) запущен на порту ${PORT}`);
