@@ -35,6 +35,8 @@
   const isAdjacentOrSame = KV7.isAdjacentOrSame;
   const STALKER_ICON_SVG = C.STALKER_ICON_SVG;
 
+  const icon = (kind, name, cls, size) => window.kv7Icon ? window.kv7Icon(kind, name, cls, size) : '•';
+
   const getSectorInfo = KV7.terrain.getSectorInfo;
   const getSearchTimeDetails = KV7.game.logic.durations.getSearchTimeDetails;
   const startSearch = KV7.game.net.actions.startSearch;
@@ -42,7 +44,6 @@
   const attackCell = KV7.game.net.actions.attackCell;
   const takeLoot = KV7.game.net.actions.takeLoot;
   const respawnPlayer = KV7.game.net.actions.respawnPlayer;
-  const playSound = KV7.game.net.actions.playSound;
 
   const renderRadio = (KV7.ui && KV7.ui.radio && KV7.ui.radio.renderRadio) || function () {};
   const pushRadio = (KV7.ui && KV7.ui.radio && KV7.ui.radio.pushRadio) || function () {};
@@ -56,7 +57,6 @@
   const getLastDrawn = KV7.render.radar.getLastDrawn;
   const setLastDrawn = KV7.render.radar.setLastDrawn;
   const isRadarGliding = KV7.render.radar.isGliding;
-  const updatePanelStatusBar = KV7.game.ui.progress.updatePanelStatusBar;
 
   const updateMoveProgressUI = KV7.game.logic.move.updateMoveProgressUI;
   const completePendingMove = KV7.game.logic.move.completePendingMove;
@@ -167,7 +167,8 @@
       const m = cell.monster;
       const div = document.createElement('div');
       div.className = 'entity';
-      div.innerHTML = '<div class="entity-title">Цель: ' + nameSafe(m.name) +
+      div.innerHTML = '<div class="entity-title">' + icon('monster', m.name, '', 'sm') +
+        ' Цель: ' + nameSafe(m.name) +
         ' (HP ' + m.hp + '/' + m.maxHp + ', урон ' + m.atk + ')</div>';
       const btnAtk = document.createElement('button');
       btnAtk.className = 'btn btn-danger';
@@ -183,7 +184,8 @@
       const l = cell.loot;
       const div = document.createElement('div');
       div.className = 'entity';
-      div.innerHTML = '<div class="entity-title">Находка: ' + nameSafe(l.name) +
+      div.innerHTML = '<div class="entity-title">' + icon('item', l.name, '', 'sm') +
+        ' Находка: ' + nameSafe(l.name) +
         ' (' + nameSafe(l.desc || '') + ')</div>';
       const btnTake = document.createElement('button');
       btnTake.className = 'btn btn-loot';
@@ -261,7 +263,7 @@
     if (navBag) navBag.textContent = '🎒 Рюкзак ' + player.bag.length + '/' + BAG_CAPACITY;
 
     const sectorLegend = document.getElementById('sector-legend');
-    if (sectorLegend) sectorLegend.textContent = sector.name + ' [' + state.x + ', ' + state.y + ']';
+    if (sectorLegend) sectorLegend.innerHTML = icon('biome', sector.group, '', 'sm') + ' ' + nameSafe(sector.name) + ' [' + state.x + ', ' + state.y + ']';
 
     const locInfo = document.getElementById('loc-info');
     if (locInfo) locInfo.textContent = 'Рельеф перехода: ' + terrainSec + ' с' + storageNote;
@@ -385,7 +387,7 @@
 
     renderRemotePlayers();
 
-    /* === ВЕРХНИЙ HUD === */
+    /* ВЕРХНИЙ HUD */
     const hudSector = document.getElementById('hud-sector');
     if (hudSector) hudSector.textContent = '[' + state.x + ', ' + state.y + ']';
     const hudDot = document.getElementById('hud-dot');
@@ -396,24 +398,24 @@
       hudHp.className = 'hud-hp' + (player.hp / Math.max(1, player.maxHp) <= 0.35 ? ' low' : '');
     }
     const hudMoney = document.getElementById('hud-money');
-    if (hudMoney) hudMoney.textContent = '◈ ' + player.money;
+    if (hudMoney) hudMoney.innerHTML = icon('stat', 'money', '', 'sm') + ' ' + player.money;
 
     const hudEnergy = document.getElementById('hud-energy');
     if (hudEnergy) {
       const e = Math.round(Number(player.energy) || 0);
-      hudEnergy.textContent = '⚡ ' + e;
+      hudEnergy.innerHTML = icon('stat', 'energy', '', 'sm') + ' ' + e;
       hudEnergy.className = 'hud-energy' + (e < 20 ? ' low' : e < 50 ? ' mid' : '');
     }
     const hudHunger = document.getElementById('hud-hunger');
     if (hudHunger) {
       const h = Math.round(Number(player.hunger) || 0);
-      hudHunger.textContent = '🍖 ' + h;
+      hudHunger.innerHTML = icon('stat', 'hunger', '', 'sm') + ' ' + h;
       hudHunger.className = 'hud-hunger' + (h < 20 ? ' low' : h < 50 ? ' mid' : '');
     }
     const hudThirst = document.getElementById('hud-thirst');
     if (hudThirst) {
       const t = Math.round(Number(player.thirst) || 0);
-      hudThirst.textContent = '💧 ' + t;
+      hudThirst.innerHTML = icon('stat', 'thirst', '', 'sm') + ' ' + t;
       hudThirst.className = 'hud-thirst' + (t < 20 ? ' low' : t < 50 ? ' mid' : '');
     }
   }
@@ -427,6 +429,7 @@
     markSearched: function () {
       searchedCellKey = state.x + ',' + state.y;
       lastCellSignature = '';
-    }
+    },
+    isSearched: function (key) { return searchedCellKey === key; }
   };
 })();
