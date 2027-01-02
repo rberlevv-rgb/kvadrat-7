@@ -23,7 +23,6 @@
       </div>
     </div>
 
-    <!-- КАРТОЧКА РЕЙДЕРА -->
     <div class="dossier">
       <div class="dossier-glow" aria-hidden="true"></div>
       <div class="dossier-scan" aria-hidden="true"></div>
@@ -37,49 +36,48 @@
         <div class="dossier-info">
           <div class="dossier-name" id="top-username">Игрок</div>
           <div class="dossier-meta" id="player-meta">Сектор [0, 0] • Фракция: —</div>
-          <div class="faction-badge" id="faction-badge">Свободные</div>
+          <div class="faction-badge" id="faction-badge" data-faction="">Свободные</div>
         </div>
       </div>
 
       <div class="bars">
         <div class="bar-row">
-          <span class="bar-label">HP</span>
+          <span class="bar-label" data-stat="hp">♥</span>
           <div class="bar"><span class="bar-fill hp" id="bar-hp"></span></div>
           <span class="bar-value" id="stat-hp">—</span>
         </div>
         <div class="bar-row">
-          <span class="bar-label">⚡</span>
+          <span class="bar-label" data-stat="energy">⚡</span>
           <div class="bar"><span class="bar-fill energy" id="bar-energy"></span></div>
           <span class="bar-value" id="stat-energy">—</span>
         </div>
         <div class="bar-row">
-          <span class="bar-label">🍖</span>
+          <span class="bar-label" data-stat="hunger">🍖</span>
           <div class="bar"><span class="bar-fill hunger" id="bar-hunger"></span></div>
           <span class="bar-value" id="stat-hunger">—</span>
         </div>
         <div class="bar-row">
-          <span class="bar-label">💧</span>
+          <span class="bar-label" data-stat="thirst">💧</span>
           <div class="bar"><span class="bar-fill thirst" id="bar-thirst"></span></div>
           <span class="bar-value" id="stat-thirst">—</span>
         </div>
       </div>
     </div>
 
-    <!-- СНАРЯЖЕНИЕ -->
     <div class="panel">
       <div class="panel-title">Снаряжение</div>
       <div class="slots" id="equipment-slots">
-        <div class="slot" data-slot="weapon">
+        <div class="slot empty" data-slot="weapon">
           <div class="slot-icon">⚔</div>
           <div class="slot-label">Оружие</div>
           <div class="slot-item" id="slot-weapon">—</div>
         </div>
-        <div class="slot" data-slot="armor">
+        <div class="slot empty" data-slot="armor">
           <div class="slot-icon">🛡</div>
           <div class="slot-label">Броня</div>
           <div class="slot-item" id="slot-armor">—</div>
         </div>
-        <div class="slot" data-slot="device">
+        <div class="slot empty" data-slot="device">
           <div class="slot-icon">📡</div>
           <div class="slot-label">Прибор</div>
           <div class="slot-item" id="slot-device">—</div>
@@ -87,7 +85,6 @@
       </div>
     </div>
 
-    <!-- ХАРАКТЕРИСТИКИ -->
     <div class="panel">
       <div class="panel-title">Характеристики</div>
       <div class="stats-grid">
@@ -106,7 +103,6 @@
       </div>
     </div>
 
-    <!-- НАВЫКИ -->
     <div class="panel">
       <div class="panel-title">Навыки</div>
       <div class="skills-grid">
@@ -125,7 +121,6 @@
       </div>
     </div>
 
-    <!-- РЮКЗАК -->
     <div class="panel">
       <div class="panel-title">Рюкзак <span id="bag-meta">0 / 12</span></div>
       <div class="bag-grid" id="bag-list"></div>
@@ -135,6 +130,7 @@
   </div>
 
   <script src="js/common.js"></script>
+  <script src="js/item-images.js"></script>
   <script src="js/player.page.js"></script>
 </body>
 </html>
