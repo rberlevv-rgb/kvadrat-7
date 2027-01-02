@@ -235,53 +235,13 @@
 
   function syncFromStorage() {
     try {
-      const freshCtx = safe();
-      const keepMove = player.pendingMove;
-      const keepSavedAt = player.savedAt;
-      Object.assign(player, freshCtx.player);
-      if (keepMove && freshCtx.player.savedAt <= keepSavedAt && !player.pendingMove) {
-        player.pendingMove = keepMove;
-      }
-      ctx.users = freshCtx.users;
-      ctx.currentUsername = freshCtx.currentUsername;
-
       const freshCells = KV7.readJson(KEYS.CELLS, {});
       Object.keys(cells).forEach(function (k) { delete cells[k]; });
       Object.assign(cells, freshCells);
-
-      if (!getActiveMove()) { x = player.x; y = player.y; }
-      if (getActiveMove()) {
-        if (moveTimerId === null) startMoveWatcher();
-      } else {
-        clearMoveTimer();
-      }
       render();
     } catch (e) {
       console.error('[inventory] syncFromStorage error:', e);
     }
-  }
-
-  function startMoveWatcher() {
-    clearMoveTimer();
-    const pm = getActiveMove();
-    if (!pm) return;
-    moveTimerId = setInterval(function () {
-      const cur = getActiveMove();
-      if (!cur) { clearMoveTimer(); return; }
-      if (Date.now() >= cur.endsAt) {
-        clearMoveTimer();
-        KV7.runWithStableScroll(function () {
-          const res = KV7.finalizeMoveIfDue(player, Date.now());
-          x = player.x; y = player.y;
-          if (res.moved) {
-            currentLogMsg = 'Переход завершён: вы на клетке [' + x + ', ' + y + '].' +
-              (res.leveledOrient ? ' Ориентирование повышено до ур. ' + player.skills.orient + ' (+1 очко таланта)!' : '');
-          }
-          persistLocal();
-          render();
-        });
-      }
-    }, CONST.MOVE_TICK_MS);
   }
 
   function boot() {
@@ -292,37 +252,12 @@
         return;
       }
 
-      ctx = safe();
-      if (!ctx.currentUsername) {
-        const next = encodeURIComponent(window.location.pathname + window.location.search);
-        window.location.replace('auth.html?next=' + next);
-        return;
-      }
-
-      player = ctx.player;
+      player = KV7.normalizePlayer(null, null);
       cells = KV7.readJson(KEYS.CELLS, {});
-      x = player.x;
-      y = player.y;
+      ctx = { player: player, users: {}, currentUsername: null, isGuestFallback: false };
+      x = 0; y = 0;
 
-      const restoredMove = player.hp > 0 ? KV7.getValidPendingMove(player, x, y) : null;
-      if (restoredMove && Date.now() >= restoredMove.endsAt) {
-        const res = KV7.finalizeMoveIfDue(player, Date.now());
-        x = player.x; y = player.y;
-        if (res.leveledOrient) {
-          currentLogMsg = 'Переход завершён: вы на клетке [' + x + ', ' + y + ']. Ориентирование повышено до ур. ' +
-            player.skills.orient + ' (+1 очко таланта)!';
-        } else {
-          currentLogMsg = 'Переход завершён: вы на клетке [' + x + ', ' + y + '].';
-        }
-      } else if (restoredMove) {
-        player.pendingMove = restoredMove;
-      } else {
-        player.pendingMove = null;
-      }
-
-      persistLocal();
       render();
-      if (getActiveMove()) startMoveWatcher();
 
       KV7.onStateChange(function (payload) {
         if (payload && payload.type === 'logout') {
@@ -337,20 +272,11 @@
         logoutEl.addEventListener('click', async function (e) {
           e.preventDefault();
           try {
-            KV7.flushPendingSave();
-            persistLocal();
             await KV7.apiLogout();
           } catch (_) {}
           window.location.replace('auth.html');
         });
       }
-
-      window.addEventListener('pagehide', function () {
-        try { KV7.flushPendingSave(); persistLocal(); } catch (_) {}
-      });
-      window.addEventListener('visibilitychange', function () {
-        if (document.hidden) { try { KV7.flushPendingSave(); } catch (_) {} }
-      });
 
       (async function guardSession() {
         try {
@@ -361,33 +287,32 @@
             return;
           }
           if (me === undefined) {
-            const next = encodeURIComponent(window.location.pathname + window.location.search);
-            window.location.replace('auth.html?next=' + next + '&reason=offline');
+            setTimeout(guardSession, 2000);
             return;
           }
-          if (me && me.displayName) {
-            const legend = document.getElementById('player-legend');
-            if (legend) legend.textContent = 'Рейдер: ' + me.displayName;
-            const sp = await KV7.apiGetPlayer();
-            if (sp === null) {
-              const next = encodeURIComponent(window.location.pathname + window.location.search);
-              window.location.replace('auth.html?next=' + next + '&reason=expired');
-              return;
-            }
-            if (sp && typeof sp === 'object') {
-              sp.username = me.displayName;
-              const usersMap = KV7.readJson(KV7.KEYS.USERS, {});
-              usersMap[me.displayName] = sp;
-              KV7.writeJson(KV7.KEYS.USERS, usersMap);
-              KV7.writeString(KV7.KEYS.CURRENT_USER, me.displayName);
-              const fresh = safe();
-              Object.assign(player, fresh.player);
-              ctx.users = fresh.users;
-              ctx.currentUsername = fresh.currentUsername;
-              if (!getActiveMove()) { x = player.x; y = player.y; }
-              render();
-            }
+          const legend = document.getElementById('player-legend');
+          if (legend) legend.textContent = 'Рейдер: ' + me.displayName;
+
+          const sp = await KV7.apiGetPlayer();
+          if (sp === null) {
+            const next = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.replace('auth.html?next=' + next + '&reason=expired');
+            return;
           }
+          if (sp === undefined) {
+            setTimeout(guardSession, 2000);
+            return;
+          }
+
+          const normalized = KV7.normalizePlayer(sp, me.displayName);
+          normalized.username = me.displayName;
+          player = normalized;
+          ctx.player = player;
+          ctx.currentUsername = me.displayName;
+          x = player.x;
+          y = player.y;
+
+          render();
         } catch (e) {
           console.error('[inventory] guardSession error:', e);
         }
