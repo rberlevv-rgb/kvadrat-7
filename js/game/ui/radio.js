@@ -31,7 +31,8 @@
     list.forEach((entry) => {
       const line = document.createElement('div');
       line.className = 'radio-line';
-      line.innerHTML = `<b>${nameSafe(entry.author)}:</b> ${nameSafe(entry.text)}`;
+      const iconHtml = window.kv7Icon ? window.kv7Icon('radio', entry.author, '', 'sm') : '';
+      line.innerHTML = iconHtml + '<b>' + nameSafe(entry.author) + ':</b> ' + nameSafe(entry.text);
       box.appendChild(line);
     });
     box.scrollTop = box.scrollHeight;
