@@ -1,4 +1,4 @@
-// auth.js — регистрация, вход, выход, сессия, прогресс, game-ticket (Turso / async)
+// auth.js — регистрация, вход, выход, сессия, прогресс, game-ticket, player-action (Turso / async)
 const crypto = require('node:crypto');
 const express = require('express');
 const jwt = require('jsonwebtoken');
@@ -135,6 +135,43 @@ function pushStatsToActiveSessions(userId, atk, maxHp) {
   }
 }
 
+function pushFullStateToActiveSessions(userId, player) {
+  const map = global.__KV7_WS_PLAYERS__;
+  if (!map) return;
+  for (const [, p] of map) {
+    if (p && p.userId === userId && p.ws && p.ws.readyState === 1) {
+      p.hp = Number(player.hp) || p.hp;
+      p.maxHp = Number(player.maxHp) || p.maxHp;
+      p.atk = Number(player.atk) || p.atk;
+      p.bonusAtk = Number(player.bonusAtk) || 0;
+      p.money = Number(player.money) || 0;
+      p.energy = Number(player.energy) || p.energy;
+      p.hunger = Number(player.hunger) || p.hunger;
+      p.thirst = Number(player.thirst) || p.thirst;
+      p.bag = Array.isArray(player.bag) ? player.bag : p.bag;
+      p.equipment = player.equipment || p.equipment;
+      p.bagLen = Array.isArray(p.bag) ? p.bag.length : 0;
+      try {
+        p.ws.send(JSON.stringify({
+          type: 'player-state',
+          player: {
+            hp: p.hp,
+            maxHp: p.maxHp,
+            atk: p.atk,
+            bonusAtk: p.bonusAtk,
+            money: p.money,
+            energy: p.energy,
+            hunger: p.hunger,
+            thirst: p.thirst,
+            bag: p.bag,
+            equipment: p.equipment
+          }
+        }));
+      } catch (_) {}
+    }
+  }
+}
+
 const savePlayerHandler = async (req, res) => {
   try {
     const body = req.body || {};
@@ -235,6 +272,151 @@ const savePlayerHandler = async (req, res) => {
   }
 };
 
+/* === PLAYER ACTION (server-authoritative) === */
+const playerActionHandler = async (req, res) => {
+  try {
+    const d = req.body || {};
+    const action = String(d.action || '');
+
+    const r = await db.execute({
+      sql: 'SELECT data FROM players WHERE user_id = ?',
+      args: [req.user.id]
+    });
+    let player = {};
+    if (r.rows.length > 0) {
+      try { player = JSON.parse(r.rows[0].data) || {}; } catch (_) { player = {}; }
+    }
+    if (!Array.isArray(player.bag)) player.bag = [];
+    if (!player.equipment || typeof player.equipment !== 'object') {
+      player.equipment = { weapon: null, armor: null, device: null };
+    }
+
+    const derived = recalcDerivedStats(player);
+    player.atk = derived.atk;
+    player.maxHp = derived.maxHp;
+    if (!Number.isFinite(Number(player.hp))) player.hp = player.maxHp;
+    player.hp = Math.min(Math.max(0, Number(player.hp)), player.maxHp);
+
+    let msg = '';
+    let ok = false;
+
+    if (action === 'use-item') {
+      const idx = Number(d.index);
+      const item = player.bag[idx];
+      if (!item) { return res.status(400).json({ error: 'no_item' }); }
+
+      if (item.type === 'equip' && item.slot) {
+        const slotKey = item.slot;
+        const current = player.equipment[slotKey];
+        player.bag.splice(idx, 1);
+        if (current) player.bag.push(current);
+        player.equipment[slotKey] = item;
+        msg = 'Надел «' + item.name + '».';
+        ok = true;
+      } else if (item.type === 'heal') {
+        if (player.hp >= player.maxHp) {
+          return res.status(400).json({ error: 'hp_full' });
+        }
+        const before = player.hp;
+        player.hp = Math.min(player.maxHp, player.hp + (Number(item.val) || 0));
+        player.bag.splice(idx, 1);
+        msg = 'Использовал ' + item.name + ' (+' + (player.hp - before) + ' HP).';
+        ok = true;
+      } else if (item.type === 'money') {
+        player.money = (Number(player.money) || 0) + (Number(item.val) || 0);
+        player.bag.splice(idx, 1);
+        msg = 'Обналичил ' + item.name + ' (+' + item.val + ' ◈).';
+        ok = true;
+      } else if (item.type === 'atk') {
+        player.bonusAtk = (Number(player.bonusAtk) || 0) + (Number(item.val) || 0);
+        player.bag.splice(idx, 1);
+        msg = 'Усилил оружие: ' + item.name + ' (+' + item.val + ').';
+        ok = true;
+      } else if (item.type === 'food') {
+        if ((Number(player.hunger) || 0) >= 100) {
+          return res.status(400).json({ error: 'hunger_full' });
+        }
+        const before = Number(player.hunger) || 0;
+        player.hunger = Math.min(100, before + (Number(item.val) || 0));
+        player.bag.splice(idx, 1);
+        msg = 'Съел ' + item.name + ' (+' + Math.round(player.hunger - before) + ' голода).';
+        ok = true;
+      } else if (item.type === 'water') {
+        if ((Number(player.thirst) || 0) >= 100) {
+          return res.status(400).json({ error: 'thirst_full' });
+        }
+        const before = Number(player.thirst) || 0;
+        player.thirst = Math.min(100, before + (Number(item.val) || 0));
+        player.bag.splice(idx, 1);
+        msg = 'Выпил ' + item.name + ' (+' + Math.round(player.thirst - before) + ' жажды).';
+        ok = true;
+      } else if (item.type === 'energy') {
+        if ((Number(player.energy) || 0) >= 100) {
+          return res.status(400).json({ error: 'energy_full' });
+        }
+        const before = Number(player.energy) || 0;
+        player.energy = Math.min(100, before + (Number(item.val) || 0));
+        player.bag.splice(idx, 1);
+        msg = 'Использовал ' + item.name + ' (+' + Math.round(player.energy - before) + ' энергии).';
+        ok = true;
+      } else if (item.type === 'ration') {
+        const h0 = Number(player.hunger) || 0;
+        const t0 = Number(player.thirst) || 0;
+        if (h0 >= 100 && t0 >= 100) {
+          return res.status(400).json({ error: 'full' });
+        }
+        player.hunger = Math.min(100, h0 + 50);
+        player.thirst = Math.min(100, t0 + 30);
+        player.bag.splice(idx, 1);
+        msg = 'Съел ' + item.name + ' (+50 голода, +30 жажды).';
+        ok = true;
+      } else {
+        return res.status(400).json({ error: 'unknown_item_type' });
+      }
+    } else if (action === 'unequip') {
+      const slot = String(d.slot || '');
+      if (!ALLOWED_SLOTS.has(slot)) return res.status(400).json({ error: 'bad_slot' });
+      const item = player.equipment[slot];
+      if (!item) return res.status(400).json({ error: 'no_item' });
+      if (player.bag.length >= BAG_CAPACITY) return res.status(400).json({ error: 'bag_full' });
+      player.equipment[slot] = null;
+      player.bag.push(item);
+      msg = 'Снял «' + item.name + '».';
+      ok = true;
+    } else if (action === 'drop-item') {
+      const idx = Number(d.index);
+      const item = player.bag[idx];
+      if (!item) return res.status(400).json({ error: 'no_item' });
+      player.bag.splice(idx, 1);
+      msg = 'Выбросил ' + item.name + '.';
+      ok = true;
+    } else {
+      return res.status(400).json({ error: 'unknown_action' });
+    }
+
+    if (!ok) return res.status(400).json({ error: 'action_failed' });
+
+    const derived2 = recalcDerivedStats(player);
+    player.atk = derived2.atk;
+    player.maxHp = derived2.maxHp;
+    if (player.hp > player.maxHp) player.hp = player.maxHp;
+    player.savedAt = Date.now();
+
+    await db.execute({
+      sql: `INSERT INTO players (user_id, data, updated_at) VALUES (?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+      args: [req.user.id, JSON.stringify(player), Date.now()]
+    });
+
+    pushFullStateToActiveSessions(req.user.id, player);
+
+    res.json({ ok: true, message: msg, player });
+  } catch (e) {
+    console.error('[player-action]', e);
+    res.status(500).json({ error: 'server_error' });
+  }
+};
+
 function makeAuthRouter() {
   const router = express.Router();
 
@@ -326,6 +508,7 @@ function makeAuthRouter() {
 
   router.put('/api/player', requireSession, savePlayerHandler);
   router.post('/api/player', requireSession, savePlayerHandler);
+  router.post('/api/player-action', requireSession, playerActionHandler);
 
   router.post('/api/game-ticket', requireSession, (req, res) => {
     try {
