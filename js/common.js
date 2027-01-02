@@ -1,10 +1,10 @@
 /* ============================================================
-   КВАДРАТ-7 — общий модуль (без гостевого режима)
+   КВАДРАТ-7 — общий модуль (server-authoritative)
    ============================================================ */
 (function (global) {
   'use strict';
 
-  const KV7_VERSION = '2.2.0';
+  const KV7_VERSION = '2.3.0';
 
   const API_BASE = '';
 
@@ -67,50 +67,14 @@
     } catch (e) { console.warn('[KV7] apiGetPlayer error:', e && e.message); return undefined; }
   }
 
-  let _savePlayerTimer = null;
-  let _pendingSave = null;
-
+  /* Сервер сохраняет состояние сам после каждого действия.
+     Клиент больше не отправляет PUT /api/player. */
   function apiSavePlayerDebounced(player) {
     if (player && typeof player === 'object') player.savedAt = Date.now();
-    _pendingSave = player;
-    if (_savePlayerTimer) clearTimeout(_savePlayerTimer);
-    _savePlayerTimer = setTimeout(async () => {
-      _pendingSave = null;
-      if (!navigator.onLine) return;
-      try {
-        const r = await fetch(`${API_BASE}/api/player`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ player }), credentials: 'include'
-        });
-        if (!r.ok) {
-          const data = await r.json().catch(() => ({}));
-          console.warn('[KV7] save failed:', r.status, data.error || '');
-        }
-      } catch (e) { console.warn('[KV7] save error:', e && e.message); }
-    }, 1500);
   }
 
   function flushPendingSave() {
-    if (!_pendingSave) return;
-    const player = _pendingSave;
-    _pendingSave = null;
-    if (_savePlayerTimer) { clearTimeout(_savePlayerTimer); _savePlayerTimer = null; }
-    if (player && typeof player === 'object') player.savedAt = Date.now();
-    if (!navigator.onLine) return;
-    const body = JSON.stringify({ player });
-    if (navigator.sendBeacon) {
-      try {
-        const blob = new Blob([body], { type: 'application/json' });
-        navigator.sendBeacon(`${API_BASE}/api/player`, blob);
-        return;
-      } catch (_) {}
-    }
-    try {
-      fetch(`${API_BASE}/api/player`, {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body, credentials: 'include', keepalive: true
-      });
-    } catch (_) {}
+    // Сервер сохраняет состояние сам.
   }
 
   async function apiGameTicket() {
@@ -665,7 +629,7 @@
     getCurrentSource: function () { return currentSource; }
   };
 
-  console.log('[KV7] common.js v' + KV7_VERSION + ' loaded (no guest mode)');
+  console.log('[KV7] common.js v' + KV7_VERSION + ' loaded (server-authoritative)');
 
   (function () {
     'use strict';
