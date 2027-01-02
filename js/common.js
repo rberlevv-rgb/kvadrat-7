@@ -1,10 +1,10 @@
 /* ============================================================
-   КВАДРАТ-7 — общий модуль (server-authoritative)
+   КВАДРАТ-7 — общий модуль (server-authoritative, без localStorage для игрока)
    ============================================================ */
 (function (global) {
   'use strict';
 
-  const KV7_VERSION = '2.3.0';
+  const KV7_VERSION = '2.4.0';
 
   const API_BASE = '';
 
@@ -67,15 +67,11 @@
     } catch (e) { console.warn('[KV7] apiGetPlayer error:', e && e.message); return undefined; }
   }
 
-  /* Сервер сохраняет состояние сам после каждого действия.
-     Клиент больше не отправляет PUT /api/player. */
   function apiSavePlayerDebounced(player) {
     if (player && typeof player === 'object') player.savedAt = Date.now();
   }
 
-  function flushPendingSave() {
-    // Сервер сохраняет состояние сам.
-  }
+  function flushPendingSave() {}
 
   async function apiGameTicket() {
     if (!navigator.onLine) return undefined;
@@ -269,30 +265,9 @@
   }
 
   function loadPlayer() {
-    let currentUsername = null;
-    let users = {};
-    let raw = null;
-
-    try { currentUsername = readString(KEYS.CURRENT_USER); } catch (_) {}
-    try { users = readJson(KEYS.USERS, {}); } catch (_) { users = {}; }
-    if (!users || typeof users !== 'object') users = {};
-
-    const hasRegisteredUser = Boolean(
-      currentUsername && Object.prototype.hasOwnProperty.call(users, currentUsername) &&
-      users[currentUsername] && typeof users[currentUsername] === 'object'
-    );
-
-    try {
-      raw = hasRegisteredUser ? users[currentUsername] : null;
-    } catch (_) { raw = null; }
-
-    let cloned = null;
-    if (raw && typeof raw === 'object') {
-      try { cloned = JSON.parse(JSON.stringify(raw)); } catch (_) { cloned = null; }
-    }
-
-    const player = normalizePlayer(cloned, currentUsername);
-    return { player: player, users: users, currentUsername: currentUsername, isGuestFallback: false };
+    // Прогресс больше не читается из localStorage — он на сервере.
+    // Возвращаем дефолтного игрока; реальные данные придут через apiGetPlayer().
+    return { player: normalizePlayer(null, null), users: {}, currentUsername: null, isGuestFallback: false };
   }
 
   function safeLoadPlayer() {
@@ -306,15 +281,7 @@
   }
 
   function savePlayer(ctx, extra) {
-    if (!ctx || typeof ctx !== 'object') return;
-    const { player, users, currentUsername } = ctx;
-    if (!player || typeof player !== 'object') return;
-    player.lastMsg = CONST.DEFAULT_CELL_MSG;
-    player.savedAt = Date.now();
-    if (currentUsername && users && typeof users === 'object') {
-      users[currentUsername] = player;
-      writeJson(KEYS.USERS, users);
-    }
+    // Прогресс сохраняется сервером. Оставляем только cells (для совместимости).
     if (extra && extra.cells) writeJson(KEYS.CELLS, extra.cells);
   }
 
