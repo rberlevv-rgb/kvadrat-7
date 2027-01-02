@@ -9,18 +9,12 @@
     console.error('search.js: state.js не загружен');
     return;
   }
-  if (!KV7.loot) {
-    console.error('search.js: loot.js не загружен');
-    return;
-  }
 
   KV7.game.logic = KV7.game.logic || {};
 
   const state = KV7.game.state.get();
   const MOVE_TICK_MS = KV7.CONST.MOVE_TICK_MS;
   const getSectorInfo = KV7.terrain.getSectorInfo;
-  const MONSTERS = KV7.loot.MONSTERS;
-  const rollSectorLoot = KV7.loot.rollSectorLoot;
 
   function updatePanelStatusBar(pct) {
     const fillEl = document.getElementById('travel-fill');
@@ -78,9 +72,7 @@
       if (topSec) topSec.textContent = leftSec;
     }
 
-    if (leftMs <= 0) {
-      completePendingSearch();
-    }
+    // Клиент НЕ завершает поиск — ждёт player-search-complete от сервера.
   }
 
   function startSearchTimer() {
@@ -89,69 +81,34 @@
       KV7.game.state.clearSearchTimer();
       return;
     }
-    if (Date.now() >= ps.endsAt) {
-      KV7.game.state.clearSearchTimer();
-      completePendingSearch();
-      return;
-    }
-
     if (state.searchTimerId !== null) {
       updateSearchProgressUI();
       return;
     }
-
     updateSearchProgressUI();
-    if (!KV7.game.state.getActiveSearch()) return;
-
     state.searchTimerId = setInterval(updateSearchProgressUI, MOVE_TICK_MS);
   }
 
-  function performSectorLootGeneration(cx, cy) {
-    const targetCell = KV7.game.state.getCellRecord(cx, cy);
-    const sector = getSectorInfo(cx, cy);
-    const leveledSearch = KV7.grantSkillXp(state.player, 'search', 1);
-    return { targetCell: targetCell, sector: sector, leveledSearch: leveledSearch };
-  }
-
   function completePendingSearch() {
+    // Вызывается только из handlers.js при получении player-search-complete от сервера.
     if (state.searchCompleting) return;
     const ps = KV7.game.state.getActiveSearch();
-    if (!ps) {
-      KV7.game.state.clearSearchTimer();
-      resetSearchUI();
-      return;
-    }
     state.searchCompleting = true;
     KV7.game.state.clearSearchTimer();
     state.player.pendingSearch = null;
     try {
       KV7.runWithStableScroll(function () {
-        const result = performSectorLootGeneration(state.x, state.y);
-        const targetCell = result.targetCell;
-        const sector = result.sector;
-        const leveledSearch = result.leveledSearch;
-        state.cell = targetCell;
-
-        if (!state.socketConnected && !targetCell.loot && !targetCell.monster) {
-          const loot = rollSectorLoot(sector.group, state.player);
-          if (loot) targetCell.loot = loot;
-          if (sector.group !== 'base' && Math.random() < 0.28) {
-            const m = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
-            targetCell.monster = Object.assign({}, m, { maxHp: m.hp });
-          }
-          targetCell.lastSpawn = Date.now();
-        }
-
+        state.cell = KV7.game.state.getCellRecord(state.x, state.y);
+        const sector = getSectorInfo(state.x, state.y);
         let msg;
-        if (targetCell.loot) {
-          msg = 'Осмотр завершён: найдено «' + targetCell.loot.name + '» (' + targetCell.loot.desc + ').';
-          if (targetCell.monster) msg += ' Замечен враг: ' + targetCell.monster.name + '!';
-        } else if (targetCell.monster) {
-          msg = 'Осмотр завершён. Замечен враг: ' + targetCell.monster.name + '!';
+        if (state.cell.loot) {
+          msg = 'Осмотр завершён: найдено «' + state.cell.loot.name + '» (' + state.cell.loot.desc + ').';
+          if (state.cell.monster) msg += ' Замечен враг: ' + state.cell.monster.name + '!';
+        } else if (state.cell.monster) {
+          msg = 'Осмотр завершён. Замечен враг: ' + state.cell.monster.name + '!';
         } else {
           msg = 'Осмотр завершён. Ничего не найдено — сектор пуст.';
         }
-        if (leveledSearch) msg += ' Поиск повышен до ур. ' + state.player.skills.search + ' (+1 очко таланта)!';
         state.currentLogMsg = msg;
 
         if (KV7.game.net && KV7.game.net.actions && KV7.game.net.actions.persistOnly) {
@@ -171,7 +128,6 @@
     updateSearchProgressUI: updateSearchProgressUI,
     startSearchTimer: startSearchTimer,
     completePendingSearch: completePendingSearch,
-    performSectorLootGeneration: performSectorLootGeneration,
     resetSearchUI: resetSearchUI
   };
 })();
