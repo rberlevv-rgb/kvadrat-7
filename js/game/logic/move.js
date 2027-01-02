@@ -58,9 +58,7 @@
       if (moveSec) moveSec.textContent = leftSec;
     }
 
-    if (leftMs <= 0) {
-      completePendingMove();
-    }
+    // Клиент НЕ завершает переход — ждёт player-move-complete от сервера.
   }
 
   function startMoveTimer() {
@@ -69,17 +67,10 @@
       KV7.game.state.clearMoveTimer();
       return;
     }
-    if (Date.now() >= pm.endsAt) {
-      KV7.game.state.clearMoveTimer();
-      completePendingMove();
-      return;
-    }
-
     if (state.moveTimerId !== null) {
       updateMoveProgressUI();
       return;
     }
-
     updateMoveProgressUI();
     if (!KV7.game.state.getActiveMove()) return;
 
@@ -91,34 +82,24 @@
   }
 
   function completePendingMove() {
+    // Вызывается только из handlers.js при получении player-move-complete от сервера.
     if (state.moveCompleting) return;
-    const pm = KV7.game.state.getActiveMove();
-    if (!pm) {
-      KV7.game.state.clearMoveTimer();
-      return;
-    }
-    if (Date.now() < pm.endsAt) return;
-
     state.moveCompleting = true;
     KV7.game.state.clearMoveTimer();
     try {
       KV7.runWithStableScroll(function () {
-        const res = KV7.finalizeMoveIfDue(state.player, Date.now());
+        state.player.pendingMove = null;
         state.x = state.player.x;
         state.y = state.player.y;
         state.cell = KV7.game.state.getCellRecord(state.x, state.y);
         const sector = getSectorInfo(state.x, state.y);
-        state.currentLogMsg = 'Прибыл в ' + sector.name + ' [' + state.x + ', ' + state.y + '].' +
-          (res.leveledOrient ? ' Ориентирование повышено до ур. ' + state.player.skills.orient + ' (+1 очко таланта)!' : '');
+        state.currentLogMsg = 'Прибыл в ' + sector.name + ' [' + state.x + ', ' + state.y + '].';
         if (KV7.game.net && KV7.game.net.actions && KV7.game.net.actions.persistOnly) {
           KV7.game.net.actions.persistOnly();
         }
         try { history.replaceState(null, '', KV7.buildSectorUrl(state.x, state.y)); } catch (_) {}
         if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
           KV7.game.ui.panels.render();
-        }
-        if (state.socketConnected && KV7.game.net.ws) {
-          KV7.game.net.ws.sendToServer({ type: 'move', x: state.x, y: state.y });
         }
       });
     } finally {
