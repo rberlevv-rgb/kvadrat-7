@@ -1,9 +1,23 @@
+name: Bundle JS
+
+on:
+  push:
+    paths:
+      - 'js/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
       - name: Build bundle
         run: |
-          {
-            echo "// Auto-generated entry point"
-          } > _entry.js
-          for f in \
+          cat \
             js/common.js \
             js/item-images.js \
             js/sounds.js \
@@ -29,8 +43,13 @@
             js/game/ui/progress.js \
             js/game/ui/nav.js \
             js/game/ui/panels.js \
-            js/game/main.js; do
-            echo "import './$f';" >> _entry.js
-          done
-          esbuild _entry.js --bundle --minify --outfile=js/game.bundle.js
-          rm _entry.js
+            js/game/main.js \
+            > js/game.bundle.js
+
+      - name: Commit bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add js/game.bundle.js
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: rebuild game bundle"
+          git push
