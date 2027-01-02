@@ -112,21 +112,25 @@ fieldset.box legend { color: var(--gold); font-size: 14px; font-weight: 600; pad
 .muted { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .fatal { padding: 20px; color: #f3a6a2; font-family: sans-serif; }
 
-/* КНОПКА «ВЫХОД» */
-.btn-logout {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+/* === ИКОНКИ ПРЕДМЕТОВ === */
+.kv7-icon {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
 }
-.btn-logout svg {
-  width: 14px; height: 14px; flex-shrink: 0;
-  stroke: currentColor; fill: none; stroke-width: 2;
-  stroke-linecap: round; stroke-linejoin: round; opacity: 0.9;
+.kv7-img {
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
 }
-.link-logout { display: inline-flex; align-items: center; gap: 4px; }
-.link-logout svg {
-  width: 13px; height: 13px; flex-shrink: 0;
-  stroke: currentColor; fill: none; stroke-width: 2;
-  stroke-linecap: round; stroke-linejoin: round; opacity: 0.9;
+.kv7-fallback {
+  font-size: 1em;
+  color: var(--gold-hi);
+  text-shadow: 0 0 8px rgba(217, 184, 108, 0.4);
 }
+.kv7-icon-sm { width: 18px; height: 18px; }
+.kv7-icon-md { width: 28px; height: 28px; }
+.kv7-icon-lg { width: 44px; height: 44px; }
+.kv7-icon-xl { width: 64px; height: 64px; }
