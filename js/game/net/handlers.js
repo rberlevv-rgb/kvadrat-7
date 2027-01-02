@@ -35,10 +35,6 @@
       KV7.game.net.actions.persistOnly();
     }
   };
-  const pushLog = function (text) {
-    state.currentLogMsg = text;
-    renderPanels();
-  };
 
   function handlePlayerMoved(msg) {
     const existing = state.remotePlayers.get(msg.id);
@@ -62,10 +58,7 @@
     if (cur && cur.toX === msg.x && cur.toY === msg.y && Math.abs(cur.endsAt - endsAt) < 50) {
       return;
     }
-
-    if (cur && endsAt <= now) {
-      return;
-    }
+    if (cur && endsAt <= now) return;
 
     if (endsAt <= now) {
       state.player.x = msg.x;
@@ -84,7 +77,6 @@
     }
 
     const startedAt = endsAt - durationMs;
-
     runWithStableScroll(function () {
       state.player.pendingMove = {
         toX: msg.x,
@@ -112,18 +104,11 @@
       state.cell = KV7.game.state.getCellRecord(state.x, state.y);
     }
 
-    if (state.player.pendingMove) {
-      const res = KV7.finalizeMoveIfDue(state.player, Date.now());
-      if (!res.moved) {
-        state.player.pendingMove = null;
-        KV7.grantSkillXp(state.player, 'orient', 1);
-      }
-      const sector = getSectorInfo(state.x, state.y);
-      state.currentLogMsg = 'Прибыл в ' + sector.name + ' [' + state.x + ', ' + state.y + '].' +
-        (res.leveledOrient ? ' Ориентирование повышено до ур. ' + state.player.skills.orient + ' (+1 очко таланта)!' : '');
-      persistOnly();
-      try { history.replaceState(null, '', KV7.buildSectorUrl(state.x, state.y)); } catch (_) {}
-    }
+    state.player.pendingMove = null;
+    const sector = getSectorInfo(state.x, state.y);
+    state.currentLogMsg = 'Прибыл в ' + sector.name + ' [' + state.x + ', ' + state.y + '].';
+    persistOnly();
+    try { history.replaceState(null, '', KV7.buildSectorUrl(state.x, state.y)); } catch (_) {}
     renderPanels();
   }
 
@@ -141,9 +126,12 @@
         break;
       }
       case 'vitals': {
-        state.player.energy = Number(msg.energy) || state.player.energy;
-        state.player.hunger = Number(msg.hunger) || state.player.hunger;
-        state.player.thirst = Number(msg.thirst) || state.player.thirst;
+        const srvE = Number(msg.energy);
+        const srvH = Number(msg.hunger);
+        const srvT = Number(msg.thirst);
+        if (Number.isFinite(srvE)) state.player.energy = srvE;
+        if (Number.isFinite(srvH)) state.player.hunger = srvH;
+        if (Number.isFinite(srvT)) state.player.thirst = srvT;
         renderPanels();
         break;
       }
@@ -317,12 +305,6 @@
       }
       case 'move-rejected': {
         const reason = msg.reason || 'unknown';
-        if (reason === 'no-energy') {
-          state.player.energy = Math.min(100, (Number(state.player.energy) || 0) + 5);
-          if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
-            KV7.game.ui.panels.render();
-          }
-        }
         state.currentLogMsg = reason === 'busy' ? 'Вы уже в пути.'
           : reason === 'not-adjacent' ? 'Слишком далеко — только соседняя клетка.'
           : reason === 'same-cell' ? 'Вы уже здесь.'
@@ -334,12 +316,6 @@
       }
       case 'search-rejected': {
         const reason = msg.reason || 'unknown';
-        if (reason === 'no-energy') {
-          state.player.energy = Math.min(100, (Number(state.player.energy) || 0) + 3);
-          if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
-            KV7.game.ui.panels.render();
-          }
-        }
         state.currentLogMsg = reason === 'busy' ? 'Осмотр уже идёт.'
           : reason === 'moving' ? 'Сначала завершите переход.'
           : reason === 'wrong-cell' ? 'Клетка не совпадает с вашей позицией.'
