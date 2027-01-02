@@ -31,150 +31,70 @@
     if (moveTimerId !== null) { clearInterval(moveTimerId); moveTimerId = null; }
   }
 
-  function persistAll() {
+  function persistLocal() {
     try {
       KV7.savePlayer(ctx, { cells: cells });
-      KV7.apiSavePlayerDebounced(player);
       KV7.broadcastStateChange('inventory');
-    } catch (e) { console.warn('[inventory] persistAll error:', e); }
+    } catch (e) { console.warn('[inventory] persistLocal error:', e); }
   }
 
-  function startMoveWatcher() {
-    clearMoveTimer();
-    const pm = getActiveMove();
-    if (!pm) return;
-    moveTimerId = setInterval(function () {
-      const cur = getActiveMove();
-      if (!cur) { clearMoveTimer(); return; }
-      if (Date.now() >= cur.endsAt) {
-        clearMoveTimer();
-        KV7.runWithStableScroll(function () {
-          const res = KV7.finalizeMoveIfDue(player, Date.now());
-          x = player.x; y = player.y;
-          if (res.moved) {
-            currentLogMsg = 'Переход завершён: вы на клетке [' + x + ', ' + y + '].' +
-              (res.leveledOrient ? ' Ориентирование повышено до ур. ' + player.skills.orient + ' (+1 очко таланта)!' : '');
-          }
-          persistAll();
-          render();
-        });
+  function sendPlayerAction(action, payload, anchor) {
+    if (!KV7.isOnline || !KV7.isOnline()) {
+      applyAction('Нет соединения с сервером.', anchor);
+      return;
+    }
+    fetch('/api/player-action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+      credentials: 'include'
+    }).then(function (r) {
+      return r.json().then(function (data) { return { ok: r.ok, data: data }; });
+    }).then(function (res) {
+      if (!res.ok) {
+        const m = (res.data && res.data.error) || 'action_failed';
+        const map = {
+          no_item: 'Предмет не найден.',
+          hp_full: 'Здоровье уже полное.',
+          hunger_full: 'Голод не чувствуется.',
+          thirst_full: 'Жажда не мучает.',
+          energy_full: 'Энергия уже полная.',
+          bag_full: 'Рюкзак полон.',
+          full: 'Показатели уже полные.'
+        };
+        applyAction(map[m] || 'Действие отклонено сервером.', anchor);
+        return;
       }
-    }, CONST.MOVE_TICK_MS);
+      if (res.data && res.data.player) {
+        Object.assign(player, res.data.player);
+      }
+      const msg = (res.data && res.data.message) || 'Готово.';
+      applyAction(msg, anchor);
+    }).catch(function () {
+      applyAction('Нет соединения с сервером.', anchor);
+    });
   }
 
   function applyAction(msg, anchor) {
     KV7.runWithStableScroll(function () {
       currentLogMsg = msg;
-      persistAll();
+      persistLocal();
       render();
     }, anchor);
   }
 
-  function equipBagItemSafe(idx, anchor) {
-    const item = player.bag[idx];
-    if (!item || player.hp <= 0) return;
-    if (item.type !== 'equip' || !item.slot) {
-      applyAction('Этот предмет нельзя надеть.', anchor);
-      return;
-    }
-    const slotKey = item.slot;
-    const current = player.equipment[slotKey];
-    if (current) {
-      player.bag.splice(idx, 1);
-      player.bag.push(Object.assign({}, current));
-      player.equipment[slotKey] = null;
-    } else {
-      player.bag.splice(idx, 1);
-    }
-    player.equipment[slotKey] = Object.assign({}, item);
-    KV7.recalcStatsFromEquipment(player);
-    player.hp = Math.min(player.hp, player.maxHp);
-    applyAction('Надел «' + item.name + '» (' + (item.desc || '') + ').', anchor);
+  function useBagItem(idx, anchor) {
+    if (!player.bag[idx]) return;
+    sendPlayerAction('use-item', { index: idx }, anchor);
   }
 
   function unequipSafe(slot, anchor) {
-    const item = player.equipment && player.equipment[slot];
-    if (!item) return;
-    if (player.bag.length >= CONST.BAG_CAPACITY) {
-      applyAction('Рюкзак полон — некуда снять предмет.', anchor);
-      return;
-    }
-    player.equipment[slot] = null;
-    KV7.recalcStatsFromEquipment(player);
-    player.hp = Math.min(player.hp, player.maxHp);
-    player.bag.push(Object.assign({}, item));
-    applyAction('Снял «' + item.name + '».', anchor);
-  }
-
-  function useBagItem(idx, anchor) {
-    const item = player.bag[idx];
-    if (!item || player.hp <= 0) return;
-    if (item.type === 'equip') { equipBagItemSafe(idx, anchor); return; }
-    if (item.type === 'heal') {
-      if (player.hp >= player.maxHp) {
-        applyAction('Здоровье уже полное — предмет не потрачен.', anchor);
-        return;
-      }
-      const before = player.hp;
-      player.hp = Math.min(player.maxHp, player.hp + item.val);
-      player.bag.splice(idx, 1);
-      applyAction('Использовал ' + item.name + ' (+' + (player.hp - before) + ' HP).', anchor);
-    } else if (item.type === 'money') {
-      player.money += item.val;
-      player.bag.splice(idx, 1);
-      applyAction('Обналичил ' + item.name + ' (+' + item.val + ' ◈).', anchor);
-    } else if (item.type === 'atk') {
-      player.bonusAtk = (Number(player.bonusAtk) || 0) + (Number(item.val) || 0);
-      KV7.recalcStatsFromEquipment(player);
-      player.bag.splice(idx, 1);
-      applyAction('Усилил оружие: ' + item.name + ' (+' + item.val + ' к урону).', anchor);
-    } else if (item.type === 'food') {
-      if ((Number(player.hunger) || 0) >= 100) {
-        applyAction('Голод уже не чувствуется — предмет не потрачен.', anchor);
-        return;
-      }
-      const before = Number(player.hunger) || 0;
-      player.hunger = Math.min(100, before + (Number(item.val) || 0));
-      player.bag.splice(idx, 1);
-      applyAction('Съел ' + item.name + ' (+' + Math.round(player.hunger - before) + ' голода).', anchor);
-    } else if (item.type === 'water') {
-      if ((Number(player.thirst) || 0) >= 100) {
-        applyAction('Жажда уже не мучает — предмет не потрачен.', anchor);
-        return;
-      }
-      const before = Number(player.thirst) || 0;
-      player.thirst = Math.min(100, before + (Number(item.val) || 0));
-      player.bag.splice(idx, 1);
-      applyAction('Выпил ' + item.name + ' (+' + Math.round(player.thirst - before) + ' жажды).', anchor);
-    } else if (item.type === 'energy') {
-      if ((Number(player.energy) || 0) >= 100) {
-        applyAction('Энергия уже полная — предмет не потрачен.', anchor);
-        return;
-      }
-      const before = Number(player.energy) || 0;
-      player.energy = Math.min(100, before + (Number(item.val) || 0));
-      player.bag.splice(idx, 1);
-      applyAction('Использовал ' + item.name + ' (+' + Math.round(player.energy - before) + ' энергии).', anchor);
-    } else if (item.type === 'ration') {
-      const h0 = Number(player.hunger) || 0;
-      const t0 = Number(player.thirst) || 0;
-      if (h0 >= 100 && t0 >= 100) {
-        applyAction('Ни голода, ни жажды — предмет не потрачен.', anchor);
-        return;
-      }
-      player.hunger = Math.min(100, h0 + 50);
-      player.thirst = Math.min(100, t0 + 30);
-      player.bag.splice(idx, 1);
-      applyAction('Съел ' + item.name + ' (+' + Math.round(player.hunger - h0) + ' голода, +' + Math.round(player.thirst - t0) + ' жажды).', anchor);
-    }
+    if (!player.equipment || !player.equipment[slot]) return;
+    sendPlayerAction('unequip', { slot: slot }, anchor);
   }
 
   function dropBagItem(idx, anchor) {
     if (getActiveMove()) { applyAction('Дождитесь окончания перехода на клетку.', anchor); return; }
-    if (KV7.isOnline && !KV7.isOnline()) {
-      applyAction('Нет связи с сервером — выброс недоступен.', anchor);
-      return;
-    }
     const item = player.bag[idx];
     if (!item) return;
     const key = x + ',' + y;
@@ -185,9 +105,7 @@
       applyAction('На клетке [' + x + ', ' + y + '] уже есть предмет — сначала поднимите его в секторе.', anchor);
       return;
     }
-    player.bag.splice(idx, 1);
-    cells[key].loot = item;
-    applyAction('Выбросил ' + item.name + ' на клетку [' + x + ', ' + y + '].', anchor);
+    sendPlayerAction('drop-item', { index: idx }, anchor);
   }
 
   function renderEquipment() {
@@ -343,6 +261,29 @@
     }
   }
 
+  function startMoveWatcher() {
+    clearMoveTimer();
+    const pm = getActiveMove();
+    if (!pm) return;
+    moveTimerId = setInterval(function () {
+      const cur = getActiveMove();
+      if (!cur) { clearMoveTimer(); return; }
+      if (Date.now() >= cur.endsAt) {
+        clearMoveTimer();
+        KV7.runWithStableScroll(function () {
+          const res = KV7.finalizeMoveIfDue(player, Date.now());
+          x = player.x; y = player.y;
+          if (res.moved) {
+            currentLogMsg = 'Переход завершён: вы на клетке [' + x + ', ' + y + '].' +
+              (res.leveledOrient ? ' Ориентирование повышено до ур. ' + player.skills.orient + ' (+1 очко таланта)!' : '');
+          }
+          persistLocal();
+          render();
+        });
+      }
+    }, CONST.MOVE_TICK_MS);
+  }
+
   function boot() {
     try {
       if (!KV7.isOnline()) {
@@ -379,7 +320,7 @@
         player.pendingMove = null;
       }
 
-      persistAll();
+      persistLocal();
       render();
       if (getActiveMove()) startMoveWatcher();
 
@@ -397,7 +338,7 @@
           e.preventDefault();
           try {
             KV7.flushPendingSave();
-            persistAll();
+            persistLocal();
             await KV7.apiLogout();
           } catch (_) {}
           window.location.replace('auth.html');
@@ -405,7 +346,7 @@
       }
 
       window.addEventListener('pagehide', function () {
-        try { KV7.flushPendingSave(); persistAll(); } catch (_) {}
+        try { KV7.flushPendingSave(); persistLocal(); } catch (_) {}
       });
       window.addEventListener('visibilitychange', function () {
         if (document.hidden) { try { KV7.flushPendingSave(); } catch (_) {} }
