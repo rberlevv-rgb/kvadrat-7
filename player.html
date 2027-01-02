@@ -15,7 +15,7 @@
     <div class="top-bar">
       <a href="game.html" id="link-back">← В сектор</a>
       <div class="top-actions">
-        <span id="top-username">Игрок</span>
+        <a href="inventory.html" class="tab-link" id="tab-inventory">🎒 Рюкзак</a>
         <a href="#" id="link-logout" class="link-logout" title="Выйти из аккаунта">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Выход
@@ -23,47 +23,115 @@
       </div>
     </div>
 
-    <div class="tabs">
-      <a href="game.html" class="tab" id="tab-sector">Сектор</a>
-      <a href="player.html" class="tab active" aria-current="page">Профиль</a>
-      <a href="inventory.html" class="tab" id="tab-inventory">Рюкзак</a>
+    <!-- КАРТОЧКА РЕЙДЕРА -->
+    <div class="dossier">
+      <div class="dossier-glow" aria-hidden="true"></div>
+      <div class="dossier-scan" aria-hidden="true"></div>
+      <span class="corner tl" aria-hidden="true"></span>
+      <span class="corner tr" aria-hidden="true"></span>
+      <span class="corner bl" aria-hidden="true"></span>
+      <span class="corner br" aria-hidden="true"></span>
+
+      <div class="dossier-head">
+        <div class="avatar" id="avatar" aria-hidden="true"></div>
+        <div class="dossier-info">
+          <div class="dossier-name" id="top-username">Игрок</div>
+          <div class="dossier-meta" id="player-meta">Сектор [0, 0] • Фракция: —</div>
+          <div class="faction-badge" id="faction-badge">Свободные</div>
+        </div>
+      </div>
+
+      <div class="bars">
+        <div class="bar-row">
+          <span class="bar-label">HP</span>
+          <div class="bar"><span class="bar-fill hp" id="bar-hp"></span></div>
+          <span class="bar-value" id="stat-hp">—</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">⚡</span>
+          <div class="bar"><span class="bar-fill energy" id="bar-energy"></span></div>
+          <span class="bar-value" id="stat-energy">—</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">🍖</span>
+          <div class="bar"><span class="bar-fill hunger" id="bar-hunger"></span></div>
+          <span class="bar-value" id="stat-hunger">—</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">💧</span>
+          <div class="bar"><span class="bar-fill thirst" id="bar-thirst"></span></div>
+          <span class="bar-value" id="stat-thirst">—</span>
+        </div>
+      </div>
     </div>
 
-    <fieldset class="box">
-      <legend>Статистика</legend>
-      <div class="meta" id="player-meta" aria-live="polite">Загрузка...</div>
-      <div class="stats">
-        <div class="stat">HP<br><b id="stat-hp">—</b></div>
-        <div class="stat">Атака<br><b id="stat-atk">—</b></div>
-        <div class="stat">Деньги<br><b id="stat-money">—</b></div>
+    <!-- СНАРЯЖЕНИЕ -->
+    <div class="panel">
+      <div class="panel-title">Снаряжение</div>
+      <div class="slots" id="equipment-slots">
+        <div class="slot" data-slot="weapon">
+          <div class="slot-icon">⚔</div>
+          <div class="slot-label">Оружие</div>
+          <div class="slot-item" id="slot-weapon">—</div>
+        </div>
+        <div class="slot" data-slot="armor">
+          <div class="slot-icon">🛡</div>
+          <div class="slot-label">Броня</div>
+          <div class="slot-item" id="slot-armor">—</div>
+        </div>
+        <div class="slot" data-slot="device">
+          <div class="slot-icon">📡</div>
+          <div class="slot-label">Прибор</div>
+          <div class="slot-item" id="slot-device">—</div>
+        </div>
       </div>
-      <div class="stats" style="margin-top:6px;">
-        <div class="stat">Энергия<br><b id="stat-energy">—</b></div>
-        <div class="stat">Голод<br><b id="stat-hunger">—</b></div>
-        <div class="stat">Жажда<br><b id="stat-thirst">—</b></div>
+    </div>
+
+    <!-- ХАРАКТЕРИСТИКИ -->
+    <div class="panel">
+      <div class="panel-title">Характеристики</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Атака</div>
+          <div class="stat-value" id="stat-atk">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Осколки</div>
+          <div class="stat-value" id="stat-money">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Макс. HP</div>
+          <div class="stat-value" id="stat-maxhp">—</div>
+        </div>
       </div>
-      <div class="log" id="player-log">Выберите снаряжение для экипировки.</div>
-    </fieldset>
+    </div>
 
-    <fieldset class="box">
-      <legend>Надетое снаряжение</legend>
-      <div class="list" id="equipment-list"></div>
-    </fieldset>
-
-    <fieldset class="box">
-      <legend>Рюкзак</legend>
-      <div class="meta" id="bag-meta">0 / 0</div>
-      <div class="list" id="bag-list"></div>
-    </fieldset>
-
-    <fieldset class="box">
-      <legend>Навыки</legend>
-      <div class="stats">
-        <div class="stat">Поиск<br><b id="skill-search">—</b></div>
-        <div class="stat">Ориентир.<br><b id="skill-orient">—</b></div>
-        <div class="stat">Таланты<br><b id="talent-count">—</b></div>
+    <!-- НАВЫКИ -->
+    <div class="panel">
+      <div class="panel-title">Навыки</div>
+      <div class="skills-grid">
+        <div class="skill">
+          <div class="skill-label">Поиск</div>
+          <div class="skill-value" id="skill-search">—</div>
+        </div>
+        <div class="skill">
+          <div class="skill-label">Ориентирование</div>
+          <div class="skill-value" id="skill-orient">—</div>
+        </div>
+        <div class="skill">
+          <div class="skill-label">Таланты</div>
+          <div class="skill-value" id="talent-count">—</div>
+        </div>
       </div>
-    </fieldset>
+    </div>
+
+    <!-- РЮКЗАК -->
+    <div class="panel">
+      <div class="panel-title">Рюкзак <span id="bag-meta">0 / 12</span></div>
+      <div class="bag-grid" id="bag-list"></div>
+    </div>
+
+    <div class="log" id="player-log">Выберите снаряжение для экипировки.</div>
   </div>
 
   <script src="js/common.js"></script>
