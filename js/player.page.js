@@ -18,6 +18,8 @@
   const BAG_CAPACITY = KV7.CONST.BAG_CAPACITY;
   const nameSafe = KV7.escapeHtml;
 
+  const icon = (kind, name, cls, size) => window.kv7Icon ? window.kv7Icon(kind, name, cls, size) : '•';
+
   let ctx, player;
 
   function ensureEquipment(p) {
@@ -88,7 +90,6 @@
     });
   }
 
-  /* === Аватар === */
   function hashString(s) {
     let h = 2166136261;
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -104,12 +105,10 @@
     const eye = 'hsl(' + ((hue + 180) % 360) + ', 70%, 60%)';
     el.innerHTML =
       '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs>' +
-      '<radialGradient id="bg" cx="30%" cy="30%" r="80%">' +
+      '<defs><radialGradient id="bg" cx="30%" cy="30%" r="80%">' +
       '<stop offset="0%" stop-color="' + colorA + '"/>' +
       '<stop offset="100%" stop-color="' + colorB + '"/>' +
-      '</radialGradient>' +
-      '</defs>' +
+      '</radialGradient></defs>' +
       '<rect width="64" height="64" fill="url(#bg)"/>' +
       '<path d="M8 64 C8 48, 20 42, 32 42 C44 42, 56 48, 56 64 Z" fill="#2a2f24"/>' +
       '<path d="M32 8 C22 8, 17 15, 17 24 C17 31, 21 37, 27 39 L37 39 C43 37, 47 31, 47 24 C47 15, 42 8, 32 8 Z" fill="#3d4434"/>' +
@@ -124,14 +123,16 @@
       '</svg>';
   }
 
-  /* === Рендер === */
   function renderHeader() {
     const nameEl = document.getElementById('top-username');
     if (nameEl) nameEl.textContent = player.username || 'Игрок';
     const metaEl = document.getElementById('player-meta');
     if (metaEl) metaEl.textContent = 'Сектор [' + player.x + ', ' + player.y + '] • Фракция: ' + (player.faction || '—');
     const badge = document.getElementById('faction-badge');
-    if (badge) badge.textContent = player.faction || 'Свободные';
+    if (badge) {
+      badge.innerHTML = icon('faction', player.faction || 'Свободные', '', 'sm') +
+        ' ' + nameSafe(player.faction || 'Свободные');
+    }
     renderAvatar(player.username || 'Рейдер');
   }
 
@@ -156,26 +157,39 @@
     if (sH) sH.textContent = Math.round(Number(player.hunger) || 0);
     const sT = document.getElementById('stat-thirst');
     if (sT) sT.textContent = Math.round(Number(player.thirst) || 0);
+    const lE = document.querySelector('.bar-label[data-stat="energy"]');
+    if (lE) lE.innerHTML = icon('stat', 'energy', '', 'sm');
+    const lH = document.querySelector('.bar-label[data-stat="hunger"]');
+    if (lH) lH.innerHTML = icon('stat', 'hunger', '', 'sm');
+    const lT = document.querySelector('.bar-label[data-stat="thirst"]');
+    if (lT) lT.innerHTML = icon('stat', 'thirst', '', 'sm');
+    const lHp = document.querySelector('.bar-label[data-stat="hp"]');
+    if (lHp) lHp.innerHTML = '♥';
   }
 
   function renderSlots() {
     ensureEquipment(player);
     const slots = [
-      { slot: 'weapon', id: 'slot-weapon' },
-      { slot: 'armor', id: 'slot-armor' },
-      { slot: 'device', id: 'slot-device' }
+      { slot: 'weapon', label: 'Оружие', icon: '⚔' },
+      { slot: 'armor', label: 'Броня', icon: '🛡' },
+      { slot: 'device', label: 'Прибор', icon: '📡' }
     ];
     slots.forEach(function (s) {
-      const el = document.getElementById(s.id);
-      if (!el) return;
+      const slotEl = document.querySelector('.slot[data-slot="' + s.slot + '"]');
+      if (!slotEl) return;
       const item = player.equipment[s.slot];
-      const slotEl = el.closest('.slot');
       if (item) {
-        el.textContent = item.name;
-        if (slotEl) slotEl.classList.remove('empty');
+        slotEl.classList.remove('empty');
+        slotEl.innerHTML =
+          icon('item', item.name, '', 'lg') +
+          '<div class="slot-label">' + s.label + '</div>' +
+          '<div class="slot-item">' + nameSafe(item.name) + '</div>';
       } else {
-        el.textContent = '—';
-        if (slotEl) slotEl.classList.add('empty');
+        slotEl.classList.add('empty');
+        slotEl.innerHTML =
+          '<div class="slot-icon">' + s.icon + '</div>' +
+          '<div class="slot-label">' + s.label + '</div>' +
+          '<div class="slot-item">—</div>';
       }
     });
   }
@@ -184,7 +198,7 @@
     const atk = document.getElementById('stat-atk');
     if (atk) atk.textContent = player.atk;
     const money = document.getElementById('stat-money');
-    if (money) money.textContent = player.money + ' ◈';
+    if (money) money.innerHTML = icon('stat', 'money', '', 'sm') + ' ' + player.money;
     const maxhp = document.getElementById('stat-maxhp');
     if (maxhp) maxhp.textContent = player.maxHp;
     const sSearch = document.getElementById('skill-search');
@@ -193,23 +207,6 @@
     if (sOrient) sOrient.textContent = player.skills.orient;
     const tCount = document.getElementById('talent-count');
     if (tCount) tCount.textContent = Object.values(player.talents || {}).filter(Boolean).length;
-  }
-
-  function itemIcon(item) {
-    if (!item) return '•';
-    if (item.type === 'equip') {
-      if (item.slot === 'weapon') return '⚔';
-      if (item.slot === 'armor') return '🛡';
-      if (item.slot === 'device') return '📡';
-    }
-    if (item.type === 'heal') return '💊';
-    if (item.type === 'food') return '🥫';
-    if (item.type === 'water') return '💧';
-    if (item.type === 'energy') return '⚡';
-    if (item.type === 'atk') return '🔫';
-    if (item.type === 'money') return '◈';
-    if (item.type === 'ration') return '📦';
-    return '•';
   }
 
   function renderBag() {
@@ -223,7 +220,7 @@
       const cell = document.createElement('div');
       cell.className = 'bag-cell' + (item ? '' : ' empty') + (item && item.rare ? ' rare' : '');
       if (item) {
-        cell.innerHTML = '<div class="item-icon">' + itemIcon(item) + '</div>' +
+        cell.innerHTML = icon('item', item.name, '', 'sm') +
           '<div class="item-name">' + nameSafe(item.name) + '</div>';
         cell.title = item.name + (item.desc ? ' — ' + item.desc : '');
         cell.onclick = function () {
@@ -254,7 +251,6 @@
     } catch (e) { console.warn('[player] updateLinks error:', e); }
   }
 
-  /* === Boot === */
   function boot() {
     try {
       if (!KV7.isOnline()) {
