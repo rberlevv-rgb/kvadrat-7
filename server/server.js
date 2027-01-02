@@ -168,7 +168,7 @@ const cells = new Map();
 function getCellRecord(x, y) {
   const key = cellKey(x, y);
   if (!cells.has(key)) {
-    cells.set(key, { lastSpawn: 0, loot: null, monster: null });
+    cells.set(key, { lastSpawn: 0, loot: null, monster: null, searchedBy: new Set() });
   }
   return cells.get(key);
 }
@@ -421,6 +421,26 @@ function buildPlayerSnapshot(p) {
   };
 }
 
+function sendCellUpdatedFlags(cx, cy, cell) {
+  broadcastAll({
+    type: 'cell-updated',
+    key: cellKey(cx, cy),
+    lastSpawn: cell.lastSpawn,
+    hasLoot: Boolean(cell.loot),
+    hasMonster: Boolean(cell.monster)
+  });
+}
+
+function revealCellToPlayer(p, cx, cy, cell) {
+  send(p.ws, {
+    type: 'cell-revealed',
+    key: cellKey(cx, cy),
+    lastSpawn: cell.lastSpawn,
+    loot: cell.loot || null,
+    monster: cell.monster || null
+  });
+}
+
 wss.on('connection', (ws, req) => {
   const id = makeId();
   const player = {
@@ -546,7 +566,10 @@ wss.on('connection', (ws, req) => {
                 pendingSearch: pl.pendingSearch
               })),
             cells: Array.from(cells.entries()).map(([key, c]) => ({
-              key, lastSpawn: c.lastSpawn, loot: c.loot, monster: c.monster
+              key,
+              lastSpawn: c.lastSpawn,
+              hasLoot: Boolean(c.loot),
+              hasMonster: Boolean(c.monster)
             }))
           });
           broadcast({ type: 'player-joined', id, name: p.name, x: p.x, y: p.y }, id);
@@ -692,13 +715,11 @@ wss.on('connection', (ws, req) => {
 
           cur.pendingSearch = null;
           const updatedCell = performSectorLootGeneration(sx, sy);
-          broadcastAll({
-            type: 'cell-updated',
-            key: cellKey(sx, sy),
-            lastSpawn: updatedCell.lastSpawn,
-            loot: updatedCell.loot,
-            monster: updatedCell.monster
-          });
+          updatedCell.searchedBy.add(id);
+
+          sendCellUpdatedFlags(sx, sy, updatedCell);
+          revealCellToPlayer(cur, sx, sy, updatedCell);
+
           broadcastAll({ type: 'player-search-complete', id, x: sx, y: sy });
           await savePlayerDataForUserId(cur.userId, buildPlayerSnapshot(cur));
         }, totalMs + 20);
@@ -733,13 +754,7 @@ wss.on('connection', (ws, req) => {
         p.bag.push(item);
         p.bagLen = p.bag.length;
 
-        broadcastAll({
-          type: 'cell-updated',
-          key: cellKey(cx, cy),
-          lastSpawn: cell.lastSpawn,
-          loot: null,
-          monster: cell.monster
-        });
+        sendCellUpdatedFlags(cx, cy, cell);
         send(ws, { type: 'loot-taken', item, x: cx, y: cy });
         await savePlayerDataForUserId(p.userId, buildPlayerSnapshot(p));
         break;
@@ -772,24 +787,12 @@ wss.on('connection', (ws, req) => {
           const reward = cell.monster.reward;
           cell.monster = null;
           p.money += Number(reward) || 0;
-          broadcastAll({
-            type: 'cell-updated',
-            key: cellKey(cx, cy),
-            lastSpawn: cell.lastSpawn,
-            loot: cell.loot,
-            monster: null
-          });
+          sendCellUpdatedFlags(cx, cy, cell);
           send(ws, { type: 'monster-killed', name, reward, x: cx, y: cy });
         } else {
           const mAtk = cell.monster.atk;
           p.hp = Math.max(0, p.hp - mAtk);
-          broadcastAll({
-            type: 'cell-updated',
-            key: cellKey(cx, cy),
-            lastSpawn: cell.lastSpawn,
-            loot: cell.loot,
-            monster: cell.monster
-          });
+          sendCellUpdatedFlags(cx, cy, cell);
           send(ws, { type: 'monster-damaged', hp: cell.monster.hp, maxHp: cell.monster.maxHp, atk, monsterAtk: mAtk });
         }
         await savePlayerDataForUserId(p.userId, buildPlayerSnapshot(p));
