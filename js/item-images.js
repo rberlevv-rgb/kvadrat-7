@@ -116,9 +116,23 @@
     if (!src) {
       return '<span class="kv7-icon kv7-icon-' + sz + ' kv7-fallback' + extra + '" aria-hidden="true">' + fb + '</span>';
     }
-    return '<img class="kv7-icon kv7-icon-' + sz + ' kv7-img' + extra + '" src="' + src + '" alt="" loading="lazy" decoding="async" ' +
-      'onerror="this.outerHTML=\'<span class=&quot;kv7-icon kv7-icon-' + sz + ' kv7-fallback' + extra + '&quot; aria-hidden=&quot;true&quot;>' + fb + '</span>\'">';
+    return '<img class="kv7-icon kv7-icon-' + sz + ' kv7-img' + extra + '" src="' + src + '" alt="" loading="lazy" decoding="async" data-fallback="' + fb + '" data-size="' + sz + '" data-extra="' + extra + '">';
   }
+
+  /* Глобальный fallback: если <img> не загрузилась — заменяем на эмодзи.
+     capture=true, потому что событие 'error' не всплывает. */
+  document.addEventListener('error', function (e) {
+    const el = e.target;
+    if (!el || el.tagName !== 'IMG' || !el.classList.contains('kv7-img')) return;
+    const fb = el.getAttribute('data-fallback') || '•';
+    const sz = el.getAttribute('data-size') || 'md';
+    const extra = el.getAttribute('data-extra') || '';
+    const span = document.createElement('span');
+    span.className = 'kv7-icon kv7-icon-' + sz + ' kv7-fallback' + extra;
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = fb;
+    if (el.parentNode) el.parentNode.replaceChild(span, el);
+  }, true);
 
   KV7.images = {
     resolve: resolve,
