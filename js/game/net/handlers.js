@@ -140,6 +140,21 @@
         renderPanels();
         break;
       }
+      case 'player-state': {
+        const s = msg.player || {};
+        if (Number.isFinite(Number(s.hp))) state.player.hp = Number(s.hp);
+        if (Number.isFinite(Number(s.maxHp))) state.player.maxHp = Number(s.maxHp);
+        if (Number.isFinite(Number(s.atk))) state.player.atk = Number(s.atk);
+        if (Number.isFinite(Number(s.bonusAtk))) state.player.bonusAtk = Number(s.bonusAtk);
+        if (Number.isFinite(Number(s.money))) state.player.money = Number(s.money);
+        if (Number.isFinite(Number(s.energy))) state.player.energy = Number(s.energy);
+        if (Number.isFinite(Number(s.hunger))) state.player.hunger = Number(s.hunger);
+        if (Number.isFinite(Number(s.thirst))) state.player.thirst = Number(s.thirst);
+        if (Array.isArray(s.bag)) state.player.bag = s.bag;
+        if (s.equipment) state.player.equipment = s.equipment;
+        renderPanels();
+        break;
+      }
       case 'welcome': {
         state.myServerId = msg.id;
         state.remotePlayers.clear();
@@ -158,8 +173,6 @@
             const cy = Number(parts[1]);
             const targetCell = KV7.game.state.getCellRecord(cx, cy);
             targetCell.lastSpawn = Number(c.lastSpawn) || 0;
-            // Полное содержимое не приходит в welcome — только флаги.
-            // Клетка будет раскрыта через cell-revealed после осмотра.
           });
           state.cell = KV7.game.state.getCellRecord(state.x, state.y);
         }
@@ -251,9 +264,20 @@
         const cy = Number(parts[1]);
         const targetCell = KV7.game.state.getCellRecord(cx, cy);
         targetCell.lastSpawn = Number(msg.lastSpawn) || 0;
-        // Не заполняем loot/monster — они придут только в cell-revealed
+
         if (cx === state.x && cy === state.y) {
+          const cellKey = cx + ',' + cy;
+          const isSearched = KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.isSearched
+            ? KV7.game.ui.panels.isSearched(cellKey)
+            : false;
+          if (isSearched) {
+            if (msg.hasMonster === false) targetCell.monster = null;
+            if (msg.hasLoot === false) targetCell.loot = null;
+          }
           state.cell = targetCell;
+          if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.resetCellSignature) {
+            KV7.game.ui.panels.resetCellSignature();
+          }
           renderPanels();
         }
         break;
