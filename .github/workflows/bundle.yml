@@ -1,0 +1,41 @@
+name: Bundle JS
+
+on:
+  push:
+    paths:
+      - 'js/**'
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install esbuild
+        run: npm install -g esbuild
+
+      - name: Build bundle
+        run: |
+          esbuild js/common.js js/item-images.js js/sounds.js \
+            js/game/constants.js js/game/state.js js/game/time.js js/game/weather.js \
+            js/game/world/terrain.js js/game/world/loot.js \
+            js/game/render/trees.js js/game/render/roads.js js/game/render/ground.js \
+            js/game/render/cells.js js/game/render/minimap.js js/game/render/radar.js \
+            js/game/logic/durations.js js/game/logic/move.js js/game/logic/search.js \
+            js/game/net/ws.js js/game/net/actions.js js/game/net/handlers.js \
+            js/game/ui/radio.js js/game/ui/progress.js js/game/ui/nav.js \
+            js/game/ui/panels.js js/game/main.js \
+            --bundle --minify --outfile=js/game.bundle.js
+
+      - name: Commit bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add js/game.bundle.js
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: rebuild game bundle"
+          git push
