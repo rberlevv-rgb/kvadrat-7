@@ -18,6 +18,8 @@
   const { KEYS, CONST } = KV7;
   const { escapeHtml: nameSafe } = KV7;
 
+  const icon = (kind, name, cls, size) => window.kv7Icon ? window.kv7Icon(kind, name, cls, size) : '•';
+
   let currentLogMsg = 'Выберите предмет для использования или сброса на текущую клетку.';
   let moveTimerId = null;
   let ctx, player, cells, x, y;
@@ -127,7 +129,8 @@
       const row = document.createElement('div');
       row.className = 'bag-item';
       const info = document.createElement('div');
-      info.innerHTML = '<b>' + nameSafe(it.name) + '</b><div class="muted" style="margin-top:2px;">' +
+      info.innerHTML = '<b>' + icon('item', it.name, '', 'sm') + ' ' + nameSafe(it.name) + '</b>' +
+        '<div class="muted" style="margin-top:2px;">' +
         slotNames[slot] + ' — ' + nameSafe(it.desc || '') + '</div>';
       const btn = document.createElement('button');
       btn.className = 'btn btn-sm';
@@ -162,7 +165,10 @@
     const legend = document.getElementById('player-legend');
     if (legend) legend.textContent = 'Рейдер: ' + player.username;
     const badge = document.getElementById('faction-badge');
-    if (badge) badge.textContent = 'Фракция: ' + player.faction;
+    if (badge) {
+      badge.innerHTML = icon('faction', player.faction || 'Свободные', '', 'sm') +
+        ' ' + nameSafe(player.faction || 'Свободные');
+    }
     const locInfo = document.getElementById('loc-info');
     if (locInfo) {
       locInfo.textContent = 'Клетка [' + x + ', ' + y + '] • штраф веса: +' + bagPenaltySec + ' с' +
@@ -208,7 +214,8 @@
       const row = document.createElement('div');
       row.className = 'bag-item';
       const info = document.createElement('div');
-      info.innerHTML = '<b>' + nameSafe(item.name) + '</b><div class="muted" style="margin-top:2px;">' +
+      info.innerHTML = '<b>' + icon('item', item.name, '', 'sm') + ' ' + nameSafe(item.name) + '</b>' +
+        '<div class="muted" style="margin-top:2px;">' +
         nameSafe(item.desc || '') + '</div>';
       const actions = document.createElement('div');
       actions.className = 'bag-actions';
