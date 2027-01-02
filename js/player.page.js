@@ -205,34 +205,15 @@
         return;
       }
 
-      ctx = safe();
-      if (!ctx.currentUsername) {
-        const next = encodeURIComponent(window.location.pathname + window.location.search);
-        window.location.replace('auth.html?next=' + next);
-        return;
-      }
+      player = KV7.normalizePlayer(null, null);
+      ctx = { player: player, users: {}, currentUsername: null, isGuestFallback: false };
 
-      player = ctx.player;
-      ensureEquipment(player);
-      recalcStats(player);
-      updateLinks();
       renderAll();
-      persistLocal();
 
       KV7.onStateChange(function (payload) {
         if (payload && payload.type === 'logout') {
           window.location.replace('auth.html');
           return;
-        }
-        try {
-          const fresh = safe();
-          Object.assign(player, fresh.player);
-          ctx.users = fresh.users;
-          ctx.currentUsername = fresh.currentUsername;
-          updateLinks();
-          renderAll();
-        } catch (e) {
-          console.error('[player] onStateChange error:', e);
         }
       });
 
@@ -241,20 +222,11 @@
         logoutEl.addEventListener('click', async function (e) {
           e.preventDefault();
           try {
-            KV7.flushPendingSave();
-            persistLocal();
             await KV7.apiLogout();
           } catch (_) {}
           window.location.replace('auth.html');
         });
       }
-
-      window.addEventListener('pagehide', function () {
-        try { KV7.flushPendingSave(); persistLocal(); } catch (_) {}
-      });
-      window.addEventListener('visibilitychange', function () {
-        if (document.hidden) { try { KV7.flushPendingSave(); } catch (_) {} }
-      });
 
       (async function guardSession() {
         try {
@@ -265,35 +237,33 @@
             return;
           }
           if (me === undefined) {
-            const next = encodeURIComponent(window.location.pathname + window.location.search);
-            window.location.replace('auth.html?next=' + next + '&reason=offline');
+            setTimeout(guardSession, 2000);
             return;
           }
-          if (me && me.displayName) {
-            const el = document.getElementById('top-username');
-            if (el) el.textContent = me.displayName;
-            const sp = await KV7.apiGetPlayer();
-            if (sp === null) {
-              const next = encodeURIComponent(window.location.pathname + window.location.search);
-              window.location.replace('auth.html?next=' + next + '&reason=expired');
-              return;
-            }
-            if (sp && typeof sp === 'object') {
-              sp.username = me.displayName;
-              const usersMap = KV7.readJson(KV7.KEYS.USERS, {});
-              usersMap[me.displayName] = sp;
-              KV7.writeJson(KV7.KEYS.USERS, usersMap);
-              KV7.writeString(KV7.KEYS.CURRENT_USER, me.displayName);
-              const fresh = safe();
-              Object.assign(player, fresh.player);
-              ctx.users = fresh.users;
-              ctx.currentUsername = fresh.currentUsername;
-              ensureEquipment(player);
-              recalcStats(player);
-              updateLinks();
-              renderAll();
-            }
+          const el = document.getElementById('top-username');
+          if (el) el.textContent = me.displayName;
+
+          const sp = await KV7.apiGetPlayer();
+          if (sp === null) {
+            const next = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.replace('auth.html?next=' + next + '&reason=expired');
+            return;
           }
+          if (sp === undefined) {
+            setTimeout(guardSession, 2000);
+            return;
+          }
+
+          const normalized = KV7.normalizePlayer(sp, me.displayName);
+          normalized.username = me.displayName;
+          player = normalized;
+          ctx.player = player;
+          ctx.currentUsername = me.displayName;
+
+          ensureEquipment(player);
+          recalcStats(player);
+          updateLinks();
+          renderAll();
         } catch (e) {
           console.error('[player] guardSession error:', e);
         }
