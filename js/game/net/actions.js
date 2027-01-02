@@ -42,13 +42,7 @@
     const player = state.player;
     const ctx = state.ctx;
     const cells = state.cells;
-    const snapshot = Object.assign({}, player);
-    if (player.pendingMove && typeof player.pendingMove === 'object') {
-      snapshot.x = player.pendingMove.toX;
-      snapshot.y = player.pendingMove.toY;
-    }
     KV7.savePlayer(ctx, { cells: cells });
-    KV7.apiSavePlayerDebounced(snapshot);
     KV7.broadcastStateChange('game');
   }
 
@@ -74,22 +68,9 @@
     if (!isAdjacentOrSame(targetX, targetY, state.x, state.y)) return;
     if (targetX === state.x && targetY === state.y) return;
 
-    const energyCost = 5;
-    const prevEnergy = Number(player.energy) || 0;
-    if (prevEnergy < energyCost) {
-      applyAction('Недостаточно энергии для перехода. Отдохните (↻) или используйте энергетик.');
-      return;
-    }
-
     const nowMs = Date.now();
     if (nowMs - state.lastMoveSendAt < 220) return;
     state.lastMoveSendAt = nowMs;
-
-    // Оптимистичное списание энергии на клиенте
-    player.energy = Math.max(0, prevEnergy - energyCost);
-    if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
-      KV7.game.ui.panels.render();
-    }
 
     if (state.socketConnected && sendToServer({
       type: 'move-start',
@@ -101,22 +82,7 @@
       return;
     }
 
-    const moveInfo = KV7.game.logic.durations.getMoveTimeDetails(targetX, targetY, player.bag.length);
-    const now = Date.now();
-    runWithStableScroll(function () {
-      clearFlashMessage();
-      player.pendingMove = {
-        toX: targetX,
-        toY: targetY,
-        startedAt: now,
-        endsAt: now + moveInfo.totalMs
-      };
-      persistOnly();
-      if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
-        KV7.game.ui.panels.render();
-      }
-    });
-    KV7.game.logic.move.startMoveTimer();
+    applyAction('Нет соединения с сервером — переход недоступен.');
   }
 
   function startSearch() {
@@ -125,33 +91,11 @@
     if (KV7.game.state.getActiveMove() || KV7.game.state.getActiveSearch()) return;
     if (!KV7.game.state.canSearchCell(state.cell)) return;
 
-    const energyCost = 3;
-    const prevEnergy = Number(player.energy) || 0;
-    if (prevEnergy < energyCost) {
-      applyAction('Недостаточно энергии для осмотра. Отдохните (↻).');
-      return;
-    }
-
-    // Оптимистичное списание энергии на клиенте
-    player.energy = Math.max(0, prevEnergy - energyCost);
-    if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
-      KV7.game.ui.panels.render();
-    }
-
     if (state.socketConnected && sendToServer({ type: 'search-start', x: state.x, y: state.y })) {
       return;
     }
 
-    const details = KV7.game.logic.durations.getSearchTimeDetails(state.x, state.y);
-    const now = Date.now();
-    runWithStableScroll(function () {
-      player.pendingSearch = { x: state.x, y: state.y, startedAt: now, endsAt: now + details.totalMs };
-      persistOnly();
-      if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
-        KV7.game.ui.panels.render();
-      }
-    }, document.getElementById('btn-search') ? document.getElementById('btn-search').closest('fieldset.box') : null);
-    KV7.game.logic.search.startSearchTimer();
+    applyAction('Нет соединения с сервером — осмотр недоступен.');
   }
 
   function stayAndRefresh() {
@@ -173,6 +117,16 @@
         (KV7.game.state.canSearchCell(state.cell)
           ? DEFAULT_CELL_MSG
           : 'Сектор недавно осмотрен. Подождите обновления.');
+
+      if (state.socketConnected) {
+        sendToServer({
+          type: 'vitals-sync',
+          energy: player.energy,
+          hunger: player.hunger,
+          thirst: player.thirst
+        });
+      }
+
       persistOnly();
       if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
         KV7.game.ui.panels.render();
@@ -186,30 +140,12 @@
     if (!cell || !cell.monster) return;
     if (KV7.game.state.getActiveMove() || KV7.game.state.getActiveSearch()) return;
 
-    const div = document.querySelector('#cell-content .entity');
-    const anchor = div ? div.closest('fieldset.box') : null;
-
     if (state.socketConnected && sendToServer({ type: 'cell-attack', x: state.x, y: state.y, atk: player.atk })) {
       playSound('shot');
       return;
     }
 
-    playSound('shot');
-    const m = cell.monster;
-    m.hp -= player.atk;
-    if (m.hp <= 0) {
-      const name = m.name;
-      const reward = m.reward;
-      cell.monster = null;
-      player.money += reward;
-      if (KV7.ui && KV7.ui.radio) {
-        KV7.ui.radio.pushRadio('Система', player.username + ' зачистил клетку [' + state.x + ',' + state.y + '] от «' + name + '».');
-      }
-      applyAction('Цель устранена: ' + name + ' (+' + reward + ' ◈).', anchor);
-    } else {
-      player.hp = Math.max(0, player.hp - m.atk);
-      applyAction('Удар по ' + nameSafe(m.name) + ' (-' + player.atk + '). В ответ получено -' + m.atk + ' HP.', anchor);
-    }
+    applyAction('Нет соединения с сервером — атака недоступна.');
   }
 
   function takeLoot() {
@@ -218,11 +154,8 @@
     if (!cell || !cell.loot) return;
     if (KV7.game.state.getActiveMove() || KV7.game.state.getActiveSearch()) return;
 
-    const div = document.querySelector('#cell-content .entity');
-    const anchor = div ? div.closest('fieldset.box') : null;
-
     if (player.bag.length >= BAG_CAPACITY) {
-      applyAction('Рюкзак полон — освободите слот на странице инвентаря.', anchor);
+      applyAction('Рюкзак полон — освободите слот на странице инвентаря.');
       return;
     }
 
@@ -231,43 +164,16 @@
       return;
     }
 
-    playSound('loot');
-    const name = cell.loot.name;
-    player.bag.push(Object.assign({}, cell.loot));
-    cell.loot = null;
-    applyAction('Положил в рюкзак: ' + name + '.', anchor);
+    applyAction('Нет соединения с сервером — взять лут недоступно.');
   }
 
   function respawnPlayer() {
     const player = state.player;
-    const anchorEl = document.querySelector('#cell-content .entity');
-    const anchor = anchorEl ? anchorEl.closest('fieldset.box') : null;
-
-    KV7.game.state.clearMoveTimer();
-    KV7.game.state.clearSearchTimer();
-
-    runWithStableScroll(function () {
-      player.hp = player.maxHp;
-      player.pendingMove = null;
-      player.pendingSearch = null;
-      player.energy = 100;
-      player.hunger = 100;
-      player.thirst = 100;
-      player.lastVitalAt = Date.now();
-      state.x = 0;
-      state.y = 0;
-      player.x = 0;
-      player.y = 0;
-      state.currentLogMsg = 'Медики периметра вернули вас в строй.';
-      state.cell = KV7.game.state.getCellRecord(0, 0);
-      persistOnly();
-      KV7.flushPendingSave();
-      try { history.replaceState(null, '', KV7.buildSectorUrl(0, 0)); } catch (_) {}
-      if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.render) {
-        KV7.game.ui.panels.render();
-      }
-      if (state.socketConnected) sendToServer({ type: 'respawn' });
-    }, anchor);
+    if (!state.socketConnected) {
+      applyAction('Нет соединения с сервером — возрождение недоступно.');
+      return;
+    }
+    sendToServer({ type: 'respawn' });
   }
 
   function sendRadio(text) {
