@@ -755,6 +755,7 @@ wss.on('connection', (ws, req) => {
         p.bagLen = p.bag.length;
 
         sendCellUpdatedFlags(cx, cy, cell);
+        revealCellToPlayer(p, cx, cy, cell);
         send(ws, { type: 'loot-taken', item, x: cx, y: cy });
         await savePlayerDataForUserId(p.userId, buildPlayerSnapshot(p));
         break;
@@ -787,12 +788,16 @@ wss.on('connection', (ws, req) => {
           const reward = cell.monster.reward;
           cell.monster = null;
           p.money += Number(reward) || 0;
+
           sendCellUpdatedFlags(cx, cy, cell);
+          revealCellToPlayer(p, cx, cy, cell);
           send(ws, { type: 'monster-killed', name, reward, x: cx, y: cy });
         } else {
           const mAtk = cell.monster.atk;
           p.hp = Math.max(0, p.hp - mAtk);
+
           sendCellUpdatedFlags(cx, cy, cell);
+          revealCellToPlayer(p, cx, cy, cell);
           send(ws, { type: 'monster-damaged', hp: cell.monster.hp, maxHp: cell.monster.maxHp, atk, monsterAtk: mAtk });
         }
         await savePlayerDataForUserId(p.userId, buildPlayerSnapshot(p));
