@@ -1,6 +1,9 @@
 (function () {
   'use strict';
 
+  /* ============================================================
+     ПРОВЕРКА common.js — мягкая деградация
+     ============================================================ */
   if (typeof KV7 === 'undefined') {
     console.error('[auth] KV7 не определён. Проверьте, что common.js загружен ДО auth.client.js и выставляет window.KV7.');
     const fatal = document.createElement('div');
@@ -10,6 +13,9 @@
     document.body.appendChild(fatal);
   }
 
+  /* ============================================================
+     КОНФИГ
+     ============================================================ */
   const TIMEOUTS = {
     login: 10000,
     me: 5000,
@@ -43,6 +49,9 @@
     ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
   };
 
+  /* ============================================================
+     УТИЛИТЫ
+     ============================================================ */
   const $ = (id) => document.getElementById(id);
   const storage = {
     get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
@@ -70,6 +79,9 @@
   }
   function isAbort(err) { return err && err.name === 'AbortError'; }
 
+  /* ============================================================
+     FADE-РЕДИРЕКТ
+     ============================================================ */
   function fadeRedirect(url, delay) {
     var d = typeof delay === 'number' ? delay : 0;
     var go = function () {
@@ -80,6 +92,9 @@
     else go();
   }
 
+  /* ============================================================
+     СОСТОЯНИЕ
+     ============================================================ */
   const state = {
     mode: 'login',
     submitting: false,
@@ -102,6 +117,9 @@
     autoSubmitTimer: null
   };
 
+  /* ============================================================
+     DOM-ССЫЛКИ
+     ============================================================ */
   const form = $('form'), msg = $('msg'), btn = $('submitBtn');
   const regNameField = $('reg-name-field');
   const passwordInput = $('password'), displayNameInput = $('displayName'), emailInput = $('email');
@@ -130,6 +148,9 @@
   const canHover = window.matchMedia('(hover: hover)').matches;
   const hasGyro = 'DeviceOrientationEvent' in window;
 
+  /* ============================================================
+     ВКЛАДКИ
+     ============================================================ */
   tabButtons.forEach((t) => t.addEventListener('click', () => switchMode(t.dataset.tab)));
   if (tabsWrapEl) {
     tabsWrapEl.addEventListener('keydown', (e) => {
@@ -142,6 +163,9 @@
     });
   }
 
+  /* ============================================================
+     RETURN_TO
+     ============================================================ */
   function getReturnTo() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -158,6 +182,9 @@
   }
   const RETURN_TO = getReturnTo();
 
+  /* ============================================================
+     АВТО-РЕДИРЕКТ ПРИ ЖИВОЙ СЕССИИ + ?reason=expired/offline + ?error=
+     ============================================================ */
   (function handleQueryAndSession() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -189,12 +216,15 @@
     } catch (_) {}
 
     (async function autoRedirect() {
+      let showChecking = false;
       try {
         if (!KV7 || typeof KV7.apiMe !== 'function') {
-          if (checking) checking.classList.remove('show');
           return;
         }
-        if (checking) checking.classList.add('show');
+        if (checking) {
+          checking.classList.add('show');
+          showChecking = true;
+        }
         const me = await Promise.race([
           KV7.apiMe(),
           new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), TIMEOUTS.me))
@@ -203,11 +233,19 @@
           fadeRedirect(RETURN_TO);
           return;
         }
-      } catch (_) {}
-      if (checking) checking.classList.remove('show');
+      } catch (_) {
+        // таймаут/ошибка — просто скрываем оверлей
+      } finally {
+        if (showChecking && checking) {
+          checking.classList.remove('show');
+        }
+      }
     })();
   })();
 
+  /* ============================================================
+     АНИМАЦИЯ КАРТОЧКИ
+     ============================================================ */
   function finishCardIn() {
     clearTimeout(state.cardInFallbackTimer); state.cardInFallbackTimer = null;
     if (!card) return;
@@ -226,6 +264,9 @@
     }
   }
 
+  /* ============================================================
+     TILT-ЭФФЕКТ
+     ============================================================ */
   if (card && !reduceMotion && canHover) {
     let cardRect = null, rafId = null;
     card.addEventListener('mouseenter', () => {
@@ -265,6 +306,9 @@
     });
   }
 
+  /* ============================================================
+     TOUCH + GYRO
+     ============================================================ */
   if (card && !reduceMotion && !canHover) {
     let touchRect = null, gyroEnabled = false, gyroAttempts = 0, gyroFallbackTimer = null, gyroRetryTimer = null, gyroRaf = null, lastGyroAt = 0, onOrientation = null;
     const MAX_GYRO_ATTEMPTS = 3;
@@ -349,6 +393,9 @@
     });
   }
 
+  /* ============================================================
+     CAPS LOCK
+     ============================================================ */
   function updateCaps(e) {
     if (!e || !e.getModifierState) return;
     const on = e.getModifierState('CapsLock');
@@ -398,6 +445,9 @@
     }
   });
 
+  /* ============================================================
+     ВОССТАНОВЛЕНИЕ СОХРАНЁННОГО EMAIL
+     ============================================================ */
   (function restoreRememberedEmail() {
     if (!emailInput || !rememberMe) return;
     const saved = storage.get(REMEMBER_KEY);
@@ -413,6 +463,9 @@
     });
   }
 
+  /* ============================================================
+     КАПЧА
+     ============================================================ */
   function setCaptchaQuestion(text, ariaText) {
     if (!captchaQText || !captchaQ) return;
     captchaQText.textContent = text;
@@ -472,6 +525,9 @@
   }
   if (captchaQ) captchaQ.addEventListener('click', () => loadCaptcha(true));
 
+  /* ============================================================
+     ВАЛИДАЦИЯ / СОСТОЯНИЕ КНОПКИ
+     ============================================================ */
   function updateSubmitState() {
     if (!btn || !emailInput || !passwordInput || !displayNameInput || !captchaInput) return;
     const emailOk = emailInput.value.trim().length > 0 && emailInput.checkValidity();
@@ -499,6 +555,9 @@
     twofaSubmit.disabled = twofaCode.value.length !== 6 || busy;
   }
 
+  /* ============================================================
+     ПОКАЗ ПАРОЛЯ
+     ============================================================ */
   if (togglePass && passwordInput) {
     togglePass.addEventListener('click', () => {
       const shown = passwordInput.type === 'text';
@@ -513,6 +572,9 @@
     });
   }
 
+  /* ============================================================
+     СООБЩЕНИЯ И ОШИБКИ ПОЛЕЙ
+     ============================================================ */
   function setMsg(text, kind) {
     if (!msg) return;
     if (!text) {
@@ -561,6 +623,9 @@
     markInvalid(input, Boolean(message)); setFieldError(errEl, message || '');
   }
 
+  /* ============================================================
+     ИНДИКАТОР НАДЁЖНОСТИ ПАРОЛЯ
+     ============================================================ */
   function updateStrength() {
     if (!strength || !strengthLabel || !passwordInput) return;
     const val = passwordInput.value;
@@ -587,6 +652,9 @@
     }
   }
 
+  /* ============================================================
+     ОБРАБОТЧИКИ ПОЛЕЙ
+     ============================================================ */
   [emailInput, passwordInput, displayNameInput].forEach((el) => {
     if (!el) return;
     el.addEventListener('input', () => {
@@ -612,6 +680,9 @@
     });
   }
 
+  /* ============================================================
+     ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+     ============================================================ */
   function moveTabIndicator() {
     if (!tabIndicator) return;
     tabIndicator.style.transform = state.mode === 'register' ? 'translateX(calc(100% + 6px))' : 'translateX(0)';
@@ -698,6 +769,9 @@
     });
   }
 
+  /* ============================================================
+     OAUTH
+     ============================================================ */
   function goOAuth(provider, buttonEl) {
     const next = encodeURIComponent(RETURN_TO);
     if (buttonEl) buttonEl.setAttribute('aria-busy', 'true');
@@ -712,6 +786,9 @@
   if (oauthGoogle) oauthGoogle.addEventListener('click', () => goOAuth('google', oauthGoogle));
   if (oauthGithub) oauthGithub.addEventListener('click', () => goOAuth('github', oauthGithub));
 
+  /* ============================================================
+     2FA
+     ============================================================ */
   function resetResendButton() {
     if (!twofaResend) return;
     clearInterval(state.resendTimer); state.resendTimer = null;
@@ -947,6 +1024,9 @@
     }
   });
 
+  /* ============================================================
+     ABORT PENDING
+     ============================================================ */
   function abortPending(showMsgFlag) {
     if (state.ctrl) { try { state.ctrl.abort(); } catch (_) {} state.ctrl = null; }
     if (state.twofaCtrl) { try { state.twofaCtrl.abort(); } catch (_) {} state.twofaCtrl = null; }
@@ -956,6 +1036,9 @@
     if (showMsgFlag) setMsg('');
   }
 
+  /* ============================================================
+     ОТПРАВКА ФОРМЫ
+     ============================================================ */
   if (form) form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (state.submitting || state.redirecting) return;
@@ -1089,6 +1172,9 @@
     }
   });
 
+  /* ============================================================
+     ОЧИСТКА ТАЙМЕРОВ ПРИ УХОДЕ
+     ============================================================ */
   window.addEventListener('pagehide', () => {
     clearTimeout(state.redirectTimer);
     clearTimeout(state.redirectFallbackTimer);
@@ -1098,6 +1184,9 @@
     abortPending(false);
   });
 
+  /* ============================================================
+     СТАРТОВАЯ ИНИЦИАЛИЗАЦИЯ
+     ============================================================ */
   updateSubmitButtonText();
   updateSubmitState();
   moveTabIndicator();
