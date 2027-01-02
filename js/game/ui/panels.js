@@ -64,6 +64,8 @@
   const completePendingSearch = KV7.game.logic.search.completePendingSearch;
 
   let lastCellSignature = '';
+  let searchedCellKey = '';
+  let lastRenderedCellKey = '';
 
   function ensureCooldownWatcher() {
     const cell = state.cell;
@@ -123,7 +125,8 @@
     const ps = KV7.game.state.getActiveSearch();
     const isBusy = Boolean(pm || ps);
 
-    const wasSearched = Number(cell.lastSpawn) > 0;
+    const cellKey = state.x + ',' + state.y;
+    const wasSearched = searchedCellKey === cellKey;
 
     const monsterSig = (wasSearched && cell.monster)
       ? (cell.monster.name + ':' + cell.monster.hp + ':' + cell.monster.maxHp + ':' + cell.monster.atk)
@@ -235,6 +238,13 @@
   function render() {
     const player = state.player;
     if (!player) return;
+
+    const curCellKey = state.x + ',' + state.y;
+    if (lastRenderedCellKey !== curCellKey) {
+      lastRenderedCellKey = curCellKey;
+      searchedCellKey = '';
+      lastCellSignature = '';
+    }
 
     const pm = KV7.game.state.getActiveMove();
     const ps = KV7.game.state.getActiveSearch();
@@ -413,6 +423,10 @@
     renderRemotePlayers: renderRemotePlayers,
     buildCellContent: buildCellContent,
     ensureCooldownWatcher: ensureCooldownWatcher,
-    resetCellSignature: function () { lastCellSignature = ''; }
+    resetCellSignature: function () { lastCellSignature = ''; },
+    markSearched: function () {
+      searchedCellKey = state.x + ',' + state.y;
+      lastCellSignature = '';
+    }
   };
 })();
