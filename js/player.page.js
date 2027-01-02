@@ -35,11 +35,10 @@
     try { KV7.recalcStatsFromEquipment(p); } catch (e) { console.warn('[player] recalcStats error:', e); }
   }
 
-  function persist() {
+  function persistLocal() {
     try {
       const cells = KV7.readJson(CELLS_KEY, {});
       KV7.savePlayer(ctx, { cells: cells });
-      KV7.apiSavePlayerDebounced(player);
       KV7.broadcastStateChange('player');
     } catch (e) { console.warn('[player] persist error:', e); }
   }
@@ -47,6 +46,46 @@
   function setLog(text) {
     const el = document.getElementById('player-log');
     if (el) el.textContent = text;
+  }
+
+  function sendPlayerAction(action, payload) {
+    if (!KV7.isOnline || !KV7.isOnline()) {
+      setLog('Нет соединения с сервером.');
+      return;
+    }
+    fetch('/api/player-action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+      credentials: 'include'
+    }).then(function (r) {
+      return r.json().then(function (data) { return { ok: r.ok, data: data }; });
+    }).then(function (res) {
+      if (!res.ok) {
+        const m = (res.data && res.data.error) || 'action_failed';
+        const map = {
+          no_item: 'Предмет не найден.',
+          hp_full: 'Здоровье уже полное.',
+          hunger_full: 'Голод не чувствуется.',
+          thirst_full: 'Жажда не мучает.',
+          energy_full: 'Энергия уже полная.',
+          bag_full: 'Рюкзак полон.',
+          full: 'Показатели уже полные.'
+        };
+        setLog(map[m] || 'Действие отклонено сервером.');
+        return;
+      }
+      if (res.data && res.data.player) {
+        Object.assign(player, res.data.player);
+        ensureEquipment(player);
+        recalcStats(player);
+      }
+      setLog((res.data && res.data.message) || 'Готово.');
+      renderAll();
+      persistLocal();
+    }).catch(function () {
+      setLog('Нет соединения с сервером.');
+    });
   }
 
   function renderStats() {
@@ -94,8 +133,7 @@
       btn.className = 'btn btn-sm';
       btn.textContent = 'Снять';
       btn.onclick = function () {
-        if (unequipItem(slot)) { setLog('Снято: ' + item.name + '.'); renderAll(); }
-        else setLog('Рюкзак полон — некуда снять предмет.');
+        sendPlayerAction('unequip', { slot: slot });
       };
       row.appendChild(info); row.appendChild(btn); box.appendChild(row);
     });
@@ -130,88 +168,13 @@
       btn.className = 'btn btn-sm';
       if (item.type === 'equip') {
         btn.textContent = 'Надеть';
-        btn.onclick = function () {
-          if (equipItem(idx)) { setLog('Надето: ' + item.name + '.'); renderAll(); }
-          else setLog('Не удалось надеть предмет.');
-        };
+        btn.onclick = function () { sendPlayerAction('use-item', { index: idx }); };
       } else {
         btn.textContent = 'Использовать';
-        btn.onclick = function () {
-          const name = item.name;
-          if (useItem(idx)) { setLog('Использовано: ' + name + '.'); renderAll(); }
-          else setLog('Предмет не сработал (показатель уже полон?).');
-        };
+        btn.onclick = function () { sendPlayerAction('use-item', { index: idx }); };
       }
       row.appendChild(info); row.appendChild(btn); box.appendChild(row);
     });
-  }
-
-  function equipItem(bagIndex) {
-    ensureEquipment(player);
-    const item = player.bag[bagIndex];
-    if (!item || item.type !== 'equip' || !item.slot) return false;
-    const slot = item.slot;
-    const previous = player.equipment[slot];
-    if (previous) player.bag.push(previous);
-    player.equipment[slot] = item;
-    player.bag.splice(bagIndex, 1);
-    recalcStats(player);
-    persist();
-    return true;
-  }
-
-  function unequipItem(slot) {
-    ensureEquipment(player);
-    const item = player.equipment[slot];
-    if (!item) return false;
-    if (player.bag.length >= BAG_CAPACITY) return false;
-    player.equipment[slot] = null;
-    player.bag.push(item);
-    recalcStats(player);
-    persist();
-    return true;
-  }
-
-  function useItem(bagIndex) {
-    const item = player.bag[bagIndex];
-    if (!item || item.type === 'equip') return false;
-    let consumed = false;
-    if (item.type === 'heal') {
-      const before = player.hp;
-      player.hp = Math.min(player.maxHp, player.hp + (Number(item.val) || 0));
-      consumed = player.hp !== before;
-    } else if (item.type === 'money') {
-      player.money = (Number(player.money) || 0) + (Number(item.val) || 0);
-      consumed = true;
-    } else if (item.type === 'atk') {
-      player.bonusAtk = (Number(player.bonusAtk) || 0) + (Number(item.val) || 0);
-      KV7.recalcStatsFromEquipment(player);
-      consumed = true;
-    } else if (item.type === 'food') {
-      const before = Number(player.hunger) || 0;
-      player.hunger = Math.min(100, before + (Number(item.val) || 0));
-      consumed = player.hunger !== before;
-    } else if (item.type === 'water') {
-      const before = Number(player.thirst) || 0;
-      player.thirst = Math.min(100, before + (Number(item.val) || 0));
-      consumed = player.thirst !== before;
-    } else if (item.type === 'energy') {
-      const before = Number(player.energy) || 0;
-      player.energy = Math.min(100, before + (Number(item.val) || 0));
-      consumed = player.energy !== before;
-    } else if (item.type === 'ration') {
-      const h0 = Number(player.hunger) || 0;
-      const t0 = Number(player.thirst) || 0;
-      player.hunger = Math.min(100, h0 + 50);
-      player.thirst = Math.min(100, t0 + 30);
-      consumed = (player.hunger !== h0) || (player.thirst !== t0);
-    }
-    if (consumed) {
-      player.bag.splice(bagIndex, 1);
-      recalcStats(player);
-      persist();
-    }
-    return consumed;
   }
 
   function renderAll() {
@@ -254,7 +217,7 @@
       recalcStats(player);
       updateLinks();
       renderAll();
-      persist();
+      persistLocal();
 
       KV7.onStateChange(function (payload) {
         if (payload && payload.type === 'logout') {
@@ -279,7 +242,7 @@
           e.preventDefault();
           try {
             KV7.flushPendingSave();
-            persist();
+            persistLocal();
             await KV7.apiLogout();
           } catch (_) {}
           window.location.replace('auth.html');
@@ -287,7 +250,7 @@
       }
 
       window.addEventListener('pagehide', function () {
-        try { KV7.flushPendingSave(); persist(); } catch (_) {}
+        try { KV7.flushPendingSave(); persistLocal(); } catch (_) {}
       });
       window.addEventListener('visibilitychange', function () {
         if (document.hidden) { try { KV7.flushPendingSave(); } catch (_) {} }
