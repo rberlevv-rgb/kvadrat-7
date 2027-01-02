@@ -101,6 +101,37 @@ async function requireSession(req, res, next) {
   }
 }
 
+function createDefaultPlayer(username, faction) {
+  const f = faction || 'Свободные';
+  let maxHp = BASE_MAX_HP, atk = BASE_ATK, money = 20;
+  if (f === 'Контур') maxHp = 120;
+  if (f === 'Искры') atk = 18;
+  if (f === 'Тень') money = 100;
+  return {
+    username: username || 'Гость',
+    faction: f,
+    hp: maxHp,
+    maxHp: maxHp,
+    atk: atk,
+    bonusAtk: 0,
+    money: money,
+    energy: 100,
+    hunger: 100,
+    thirst: 100,
+    lastVitalAt: Date.now(),
+    x: 0,
+    y: 0,
+    bag: [],
+    equipment: { weapon: null, armor: null, device: null },
+    skills: { search: 1, searchXp: 0, orient: 1, orientXp: 0 },
+    talents: { pathfinder: false, scavenger: false, keenEye: false },
+    talentPoints: 1,
+    pendingMove: null,
+    pendingSearch: null,
+    savedAt: Date.now()
+  };
+}
+
 function recalcDerivedStats(player) {
   const faction = player.faction || 'Свободные';
   let atk = BASE_ATK;
@@ -272,7 +303,6 @@ const savePlayerHandler = async (req, res) => {
   }
 };
 
-/* === PLAYER ACTION (server-authoritative) === */
 const playerActionHandler = async (req, res) => {
   try {
     const d = req.body || {};
@@ -285,6 +315,8 @@ const playerActionHandler = async (req, res) => {
     let player = {};
     if (r.rows.length > 0) {
       try { player = JSON.parse(r.rows[0].data) || {}; } catch (_) { player = {}; }
+    } else {
+      player = createDefaultPlayer(req.user.display_name, 'Свободные');
     }
     if (!Array.isArray(player.bag)) player.bag = [];
     if (!player.equipment || typeof player.equipment !== 'object') {
@@ -422,13 +454,15 @@ function makeAuthRouter() {
 
   router.post('/api/register', async (req, res) => {
     try {
-      const { email, password, displayName } = req.body || {};
+      const { email, password, displayName, faction } = req.body || {};
       const em = String(email || '').trim().toLowerCase();
       if (!em || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))
         return res.status(400).json({ error: 'bad_email' });
       if (!password || String(password).length < 8)
         return res.status(400).json({ error: 'weak_password' });
       const name = String(displayName || em.split('@')[0]).trim().slice(0, 32) || 'Игрок';
+      const fac = ['Свободные', 'Контур', 'Искры', 'Тень'].includes(String(faction))
+        ? String(faction) : 'Свободные';
 
       const exists = await db.execute({
         sql: 'SELECT id FROM users WHERE email = ?',
@@ -443,9 +477,18 @@ function makeAuthRouter() {
       });
 
       const userId = Number(info.lastInsertRowid);
+
+      // Создаём игрока сразу при регистрации
+      const player = createDefaultPlayer(name, fac);
+      await db.execute({
+        sql: `INSERT INTO players (user_id, data, updated_at) VALUES (?, ?, ?)
+              ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+        args: [userId, JSON.stringify(player), Date.now()]
+      });
+
       const token = await createSession(userId);
       res.cookie(COOKIE_NAME, token, COOKIE_OPTS);
-      res.json({ id: userId, email: em, displayName: name });
+      res.json({ id: userId, email: em, displayName: name, player });
     } catch (e) {
       console.error('[register]', e);
       res.status(500).json({ error: 'server_error' });
@@ -496,7 +539,15 @@ function makeAuthRouter() {
         sql: 'SELECT data FROM players WHERE user_id = ?',
         args: [req.user.id]
       });
-      if (r.rows.length === 0) return res.json({ player: null });
+      if (r.rows.length === 0) {
+        const player = createDefaultPlayer(req.user.display_name, 'Свободные');
+        await db.execute({
+          sql: `INSERT INTO players (user_id, data, updated_at) VALUES (?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+          args: [req.user.id, JSON.stringify(player), Date.now()]
+        });
+        return res.json({ player });
+      }
       let parsed = null;
       try { parsed = JSON.parse(r.rows[0].data); } catch (_) {}
       res.json({ player: parsed });
