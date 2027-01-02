@@ -59,7 +59,7 @@
       <legend>Радиоканал 141.8 МГц</legend>
       <div class="radio-log" id="radio-log"></div>
       <form class="radio-form" id="radio-form">
-        <input type="text" id="radio-input" maxlength="120" placeholder="Передать в эфир..." />
+        <input type="text" id="radio-input" maxlength="120" placeholder="Передать в эфир..." aria-label="Сообщение в эфир" />
         <button type="submit" class="btn btn-gold btn-sm btn-radio-send" aria-label="Передать">▶</button>
       </form>
     </fieldset>
@@ -84,7 +84,7 @@
       <button type="button" class="btn btn-dir" id="btn-n" aria-label="Север">▲ С</button>
       <button type="button" class="btn btn-util" id="btn-to-radar" aria-label="Показать радар">🎯 Радар</button>
       <button type="button" class="btn btn-dir" id="btn-w" aria-label="Запад">◀ З</button>
-      <button type="button" class="btn btn-core" id="btn-stay" title="Отдых / обновить сектор" aria-label="Отдых">↻</button>
+      <button type="button" class="btn btn-core" id="btn-stay" aria-label="Отдых / обновить сектор">↻</button>
       <button type="button" class="btn btn-dir" id="btn-e" aria-label="Восток">▶ В</button>
       <a href="inventory.html" class="btn btn-util" id="nav-link-bag" title="Открыть рюкзак" aria-label="Рюкзак">🎒 Рюкзак</a>
       <button type="button" class="btn btn-dir" id="btn-s" aria-label="Юг">▼ Ю</button>
@@ -99,31 +99,6 @@
     </div>
   </div>
 
-  <script src="js/common.js"></script>
-  <script src="js/item-images.js"></script>
-  <script src="js/sounds.js"></script>
-  <script src="js/game/constants.js"></script>
-  <script src="js/game/state.js"></script>
-  <script src="js/game/time.js"></script>
-  <script src="js/game/weather.js"></script>
-  <script src="js/game/world/terrain.js"></script>
-  <script src="js/game/world/loot.js"></script>
-  <script src="js/game/render/trees.js"></script>
-  <script src="js/game/render/roads.js"></script>
-  <script src="js/game/render/ground.js"></script>
-  <script src="js/game/render/cells.js"></script>
-  <script src="js/game/render/minimap.js"></script>
-  <script src="js/game/render/radar.js"></script>
-  <script src="js/game/logic/durations.js"></script>
-  <script src="js/game/logic/move.js"></script>
-  <script src="js/game/logic/search.js"></script>
-  <script src="js/game/net/ws.js"></script>
-  <script src="js/game/net/actions.js"></script>
-  <script src="js/game/net/handlers.js"></script>
-  <script src="js/game/ui/radio.js"></script>
-  <script src="js/game/ui/progress.js"></script>
-  <script src="js/game/ui/nav.js"></script>
-  <script src="js/game/ui/panels.js"></script>
-  <script src="js/game/main.js"></script>
+    <script src="js/game.bundle.js"></script>
 </body>
 </html>
