@@ -88,23 +88,105 @@
     });
   }
 
+  /* === Аватар === */
+  function hashString(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function renderAvatar(name) {
+    const el = document.getElementById('avatar');
+    if (!el) return;
+    const h = hashString(String(name || 'Рейдер'));
+    const hue = h % 360;
+    const colorA = 'hsl(' + hue + ', 35%, 38%)';
+    const colorB = 'hsl(' + ((hue + 40) % 360) + ', 30%, 22%)';
+    const eye = 'hsl(' + ((hue + 180) % 360) + ', 70%, 60%)';
+    el.innerHTML =
+      '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+      '<radialGradient id="bg" cx="30%" cy="30%" r="80%">' +
+      '<stop offset="0%" stop-color="' + colorA + '"/>' +
+      '<stop offset="100%" stop-color="' + colorB + '"/>' +
+      '</radialGradient>' +
+      '</defs>' +
+      '<rect width="64" height="64" fill="url(#bg)"/>' +
+      '<path d="M8 64 C8 48, 20 42, 32 42 C44 42, 56 48, 56 64 Z" fill="#2a2f24"/>' +
+      '<path d="M32 8 C22 8, 17 15, 17 24 C17 31, 21 37, 27 39 L37 39 C43 37, 47 31, 47 24 C47 15, 42 8, 32 8 Z" fill="#3d4434"/>' +
+      '<path d="M32 12 C24 12, 21 17, 21 24 C21 30, 24 35, 29 37 L35 37 C40 35, 43 30, 43 24 C43 17, 40 12, 32 12 Z" fill="#151813"/>' +
+      '<path d="M24 22 C24 20, 40 20, 40 22 L39 30 C38 33, 36 35, 32 35 C28 35, 26 33, 25 30 Z" fill="#22261e"/>' +
+      '<circle cx="27" cy="24" r="3" fill="' + eye + '"/>' +
+      '<circle cx="37" cy="24" r="3" fill="' + eye + '"/>' +
+      '<circle cx="26.2" cy="23.2" r="0.9" fill="#fff"/>' +
+      '<circle cx="36.2" cy="23.2" r="0.9" fill="#fff"/>' +
+      '<circle cx="32" cy="33" r="4" fill="#3a4032"/>' +
+      '<circle cx="32" cy="33" r="1.8" fill="#0e100c"/>' +
+      '</svg>';
+  }
+
+  /* === Рендер === */
+  function renderHeader() {
+    const nameEl = document.getElementById('top-username');
+    if (nameEl) nameEl.textContent = player.username || 'Игрок';
+    const metaEl = document.getElementById('player-meta');
+    if (metaEl) metaEl.textContent = 'Сектор [' + player.x + ', ' + player.y + '] • Фракция: ' + (player.faction || '—');
+    const badge = document.getElementById('faction-badge');
+    if (badge) badge.textContent = player.faction || 'Свободные';
+    renderAvatar(player.username || 'Рейдер');
+  }
+
+  function renderBars() {
+    const hpPct = Math.max(0, Math.min(100, (Number(player.hp) || 0) / Math.max(1, Number(player.maxHp) || 1) * 100));
+    const ePct = Math.max(0, Math.min(100, Number(player.energy) || 0));
+    const hPct = Math.max(0, Math.min(100, Number(player.hunger) || 0));
+    const tPct = Math.max(0, Math.min(100, Number(player.thirst) || 0));
+    const setBar = function (id, val) {
+      const el = document.getElementById(id);
+      if (el) el.style.width = val + '%';
+    };
+    setBar('bar-hp', hpPct);
+    setBar('bar-energy', ePct);
+    setBar('bar-hunger', hPct);
+    setBar('bar-thirst', tPct);
+    const sHp = document.getElementById('stat-hp');
+    if (sHp) sHp.textContent = player.hp + '/' + player.maxHp;
+    const sE = document.getElementById('stat-energy');
+    if (sE) sE.textContent = Math.round(Number(player.energy) || 0);
+    const sH = document.getElementById('stat-hunger');
+    if (sH) sH.textContent = Math.round(Number(player.hunger) || 0);
+    const sT = document.getElementById('stat-thirst');
+    if (sT) sT.textContent = Math.round(Number(player.thirst) || 0);
+  }
+
+  function renderSlots() {
+    ensureEquipment(player);
+    const slots = [
+      { slot: 'weapon', id: 'slot-weapon' },
+      { slot: 'armor', id: 'slot-armor' },
+      { slot: 'device', id: 'slot-device' }
+    ];
+    slots.forEach(function (s) {
+      const el = document.getElementById(s.id);
+      if (!el) return;
+      const item = player.equipment[s.slot];
+      const slotEl = el.closest('.slot');
+      if (item) {
+        el.textContent = item.name;
+        if (slotEl) slotEl.classList.remove('empty');
+      } else {
+        el.textContent = '—';
+        if (slotEl) slotEl.classList.add('empty');
+      }
+    });
+  }
+
   function renderStats() {
-    const elMeta = document.getElementById('player-meta');
-    if (elMeta) elMeta.textContent = 'Сектор [' + player.x + ', ' + player.y + '] • Фракция: ' + (player.faction || '—');
-    const topUser = document.getElementById('top-username');
-    if (topUser) topUser.textContent = player.username || 'Игрок';
-    const hp = document.getElementById('stat-hp');
-    if (hp) hp.textContent = player.hp + '/' + player.maxHp;
     const atk = document.getElementById('stat-atk');
     if (atk) atk.textContent = player.atk;
     const money = document.getElementById('stat-money');
     if (money) money.textContent = player.money + ' ◈';
-    const energy = document.getElementById('stat-energy');
-    if (energy) energy.textContent = Math.round(Number(player.energy) || 0) + '/100';
-    const hunger = document.getElementById('stat-hunger');
-    if (hunger) hunger.textContent = Math.round(Number(player.hunger) || 0) + '/100';
-    const thirst = document.getElementById('stat-thirst');
-    if (thirst) thirst.textContent = Math.round(Number(player.thirst) || 0) + '/100';
+    const maxhp = document.getElementById('stat-maxhp');
+    if (maxhp) maxhp.textContent = player.maxHp;
     const sSearch = document.getElementById('skill-search');
     if (sSearch) sSearch.textContent = player.skills.search;
     const sOrient = document.getElementById('skill-orient');
@@ -113,36 +195,21 @@
     if (tCount) tCount.textContent = Object.values(player.talents || {}).filter(Boolean).length;
   }
 
-  function renderEquipment() {
-    ensureEquipment(player);
-    const box = document.getElementById('equipment-list');
-    if (!box) return;
-    box.innerHTML = '';
-    const slotNames = { weapon: 'Оружие', armor: 'Броня', device: 'Прибор' };
-    let any = false;
-    ['weapon', 'armor', 'device'].forEach(function (slot) {
-      const item = player.equipment[slot];
-      if (!item) return;
-      any = true;
-      const row = document.createElement('div');
-      row.className = 'row-card';
-      const info = document.createElement('div');
-      info.innerHTML = '<div>' + nameSafe(item.name) + ' <span class="row-sub">(' + slotNames[slot] + ')</span></div>' +
-        '<div class="row-sub">' + nameSafe(item.desc || '') + '</div>';
-      const btn = document.createElement('button');
-      btn.className = 'btn btn-sm';
-      btn.textContent = 'Снять';
-      btn.onclick = function () {
-        sendPlayerAction('unequip', { slot: slot });
-      };
-      row.appendChild(info); row.appendChild(btn); box.appendChild(row);
-    });
-    if (!any) {
-      const empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.textContent = '— пусто —';
-      box.appendChild(empty);
+  function itemIcon(item) {
+    if (!item) return '•';
+    if (item.type === 'equip') {
+      if (item.slot === 'weapon') return '⚔';
+      if (item.slot === 'armor') return '🛡';
+      if (item.slot === 'device') return '📡';
     }
+    if (item.type === 'heal') return '💊';
+    if (item.type === 'food') return '🥫';
+    if (item.type === 'water') return '💧';
+    if (item.type === 'energy') return '⚡';
+    if (item.type === 'atk') return '🔫';
+    if (item.type === 'money') return '◈';
+    if (item.type === 'ration') return '📦';
+    return '•';
   }
 
   function renderBag() {
@@ -151,37 +218,31 @@
     const meta = document.getElementById('bag-meta');
     if (meta) meta.textContent = player.bag.length + ' / ' + BAG_CAPACITY;
     box.innerHTML = '';
-    if (!player.bag.length) {
-      const empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.textContent = 'Рюкзак пуст.';
-      box.appendChild(empty);
-      return;
-    }
-    player.bag.forEach(function (item, idx) {
-      const row = document.createElement('div');
-      row.className = 'row-card';
-      const info = document.createElement('div');
-      info.innerHTML = '<div>' + nameSafe(item.name) + (item.rare ? ' ★' : '') + '</div>' +
-        '<div class="row-sub">' + nameSafe(item.desc || '') + '</div>';
-      const btn = document.createElement('button');
-      btn.className = 'btn btn-sm';
-      if (item.type === 'equip') {
-        btn.textContent = 'Надеть';
-        btn.onclick = function () { sendPlayerAction('use-item', { index: idx }); };
+    for (let i = 0; i < BAG_CAPACITY; i++) {
+      const item = player.bag[i];
+      const cell = document.createElement('div');
+      cell.className = 'bag-cell' + (item ? '' : ' empty') + (item && item.rare ? ' rare' : '');
+      if (item) {
+        cell.innerHTML = '<div class="item-icon">' + itemIcon(item) + '</div>' +
+          '<div class="item-name">' + nameSafe(item.name) + '</div>';
+        cell.title = item.name + (item.desc ? ' — ' + item.desc : '');
+        cell.onclick = function () {
+          sendPlayerAction('use-item', { index: i });
+        };
       } else {
-        btn.textContent = 'Использовать';
-        btn.onclick = function () { sendPlayerAction('use-item', { index: idx }); };
+        cell.innerHTML = '<div class="item-icon">·</div>';
       }
-      row.appendChild(info); row.appendChild(btn); box.appendChild(row);
-    });
+      box.appendChild(cell);
+    }
   }
 
   function renderAll() {
     ensureEquipment(player);
     recalcStats(player);
+    renderHeader();
+    renderBars();
+    renderSlots();
     renderStats();
-    renderEquipment();
     renderBag();
   }
 
@@ -190,13 +251,10 @@
       const sectorUrl = KV7.buildSectorUrl(player.x, player.y);
       const back = document.getElementById('link-back');
       if (back) back.href = sectorUrl;
-      const tabSector = document.getElementById('tab-sector');
-      if (tabSector) tabSector.href = sectorUrl;
-      const tabInv = document.getElementById('tab-inventory');
-      if (tabInv) tabInv.href = 'inventory.html';
     } catch (e) { console.warn('[player] updateLinks error:', e); }
   }
 
+  /* === Boot === */
   function boot() {
     try {
       if (!KV7.isOnline()) {
