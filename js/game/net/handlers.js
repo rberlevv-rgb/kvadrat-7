@@ -158,8 +158,8 @@
             const cy = Number(parts[1]);
             const targetCell = KV7.game.state.getCellRecord(cx, cy);
             targetCell.lastSpawn = Number(c.lastSpawn) || 0;
-            targetCell.loot = c.loot || null;
-            targetCell.monster = c.monster || null;
+            // Полное содержимое не приходит в welcome — только флаги.
+            // Клетка будет раскрыта через cell-revealed после осмотра.
           });
           state.cell = KV7.game.state.getCellRecord(state.x, state.y);
         }
@@ -251,10 +251,26 @@
         const cy = Number(parts[1]);
         const targetCell = KV7.game.state.getCellRecord(cx, cy);
         targetCell.lastSpawn = Number(msg.lastSpawn) || 0;
+        // Не заполняем loot/monster — они придут только в cell-revealed
+        if (cx === state.x && cy === state.y) {
+          state.cell = targetCell;
+          renderPanels();
+        }
+        break;
+      }
+      case 'cell-revealed': {
+        const parts = msg.key.split(',');
+        const cx = Number(parts[0]);
+        const cy = Number(parts[1]);
+        const targetCell = KV7.game.state.getCellRecord(cx, cy);
+        targetCell.lastSpawn = Number(msg.lastSpawn) || 0;
         targetCell.loot = msg.loot || null;
         targetCell.monster = msg.monster || null;
         if (cx === state.x && cy === state.y) {
           state.cell = targetCell;
+          if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.markSearched) {
+            KV7.game.ui.panels.markSearched();
+          }
           if (KV7.game.ui && KV7.game.ui.panels && KV7.game.ui.panels.resetCellSignature) {
             KV7.game.ui.panels.resetCellSignature();
           }
