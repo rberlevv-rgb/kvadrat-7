@@ -56,12 +56,31 @@
 
         <h2 class="legend">Вход в Сектор</h2>
         <p class="hint">
-          Для игры нужен аккаунт. Нажмите «Войти» — откроется форма входа / регистрации.
+          Для игры нужен аккаунт и подключение к интернету. Нажмите «Войти» — откроется форма входа / регистрации.
         </p>
         <a href="auth.html" class="btn btn-gold">Войти в Сектор</a>
       </div>
       <div class="bottom-link">
         <a href="radio.html">Радиоканал периметра: КВАДРАТ-7</a>
+      </div>
+    </div>
+
+    <div id="offline-view" class="hidden">
+      <div class="glass-card">
+        <span class="glass-perimeter" aria-hidden="true"></span>
+        <span class="glass-glow" aria-hidden="true"></span>
+        <span class="glass-noise" aria-hidden="true"></span>
+        <span class="glass-scan" aria-hidden="true"></span>
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+
+        <h2 class="legend">Нет связи с сервером</h2>
+        <p class="hint">
+          Игра требует подключения к интернету. Проверьте соединение и обновите страницу.
+        </p>
+        <button type="button" class="btn btn-gold" id="btn-retry">Обновить</button>
       </div>
     </div>
 
@@ -81,18 +100,6 @@
         <button type="button" class="btn btn-gold" id="btn-enter-game">Войти в Сектор</button>
         <button type="button" class="btn btn-dark" id="btn-logout">Сменить аккаунт</button>
       </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop hidden" id="doc-modal" role="dialog" aria-modal="true" aria-labelledby="doc-title">
-    <div class="modal-card">
-      <span class="corner tl" aria-hidden="true"></span>
-      <span class="corner tr" aria-hidden="true"></span>
-      <span class="corner bl" aria-hidden="true"></span>
-      <span class="corner br" aria-hidden="true"></span>
-      <div class="modal-title" id="doc-title"></div>
-      <div class="modal-body" id="doc-body"></div>
-      <button type="button" class="btn btn-dark" id="btn-close-doc">Закрыть</button>
     </div>
   </div>
 
