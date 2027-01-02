@@ -156,10 +156,6 @@
         '] заблокирован: можно идти только на соседнюю клетку.');
       player.x = state.baseX;
       player.y = state.baseY;
-      if (state.currentUsername) {
-        state.users[state.currentUsername] = player;
-        KV7.writeJson(KV7.KEYS.USERS, state.users);
-      }
       if (window.location.search !== '?x=' + state.baseX + '&y=' + state.baseY) {
         state.isRedirecting = true;
         window.location.replace(buildPageUrl(state.baseX, state.baseY));
@@ -205,86 +201,24 @@
       return;
     }
 
-    const ctx = KV7.loadPlayer();
-    state.ctx = ctx;
-    state.player = ctx.player;
-    state.users = ctx.users;
-    state.currentUsername = ctx.currentUsername;
-    state.isGuestFallback = false;
+    // player будет заполнен в checkAuth() из ответа сервера
+    state.player = KV7.normalizePlayer(null, null);
+    state.currentUsername = null;
+    state.baseX = 0;
+    state.baseY = 0;
 
-    if (!state.currentUsername) {
-      const next = encodeURIComponent(window.location.pathname + window.location.search);
-      window.location.replace('auth.html?next=' + next);
-      return;
-    }
-
-    if (window.__KV7_AUTH_USER && window.__KV7_AUTH_USER.displayName) {
-      state.player.username = window.__KV7_AUTH_USER.displayName;
-    }
-
-    state.baseX = state.player.x;
-    state.baseY = state.player.y;
-
-    restorePositionAndPending();
-
-    if (!state.isRedirecting) {
-      try {
-        state.cell = KV7.game.state.getCellRecord(state.x, state.y);
-        restorePendingSearch();
-        persistOnly();
-        if (window.scrollY < 10) restoreScrollPosition();
-        renderPanels();
-        if (KV7.game.state.getActiveMove()) startMoveTimer();
-        else if (KV7.game.state.getActiveSearch()) startSearchTimer();
-        requestAnimationFrame(function () {
-          if (!isRadarGliding()) drawRadarCanvas(0, 0);
-        });
-      } catch (err) {
-        const locInfo = document.getElementById('loc-info');
-        if (locInfo) {
-          locInfo.textContent = 'Ошибка инициализации: ' + (err && err.message ? err.message : err);
-        }
-      }
-    }
+    state.cell = KV7.game.state.getCellRecord(0, 0);
+    renderPanels();
+    requestAnimationFrame(function () {
+      if (!isRadarGliding()) drawRadarCanvas(0, 0);
+    });
   }
 
   function syncFromStorage() {
-    const freshCtx = KV7.loadPlayer();
-    const freshPlayer = freshCtx.player;
-    const keepMove = state.player.pendingMove;
-    const keepSearch = state.player.pendingSearch;
-    const keepSavedAt = state.player.savedAt;
-
-    Object.assign(state.player, freshPlayer);
-    if (keepMove && freshPlayer.savedAt <= keepSavedAt && !state.player.pendingMove) {
-      state.player.pendingMove = keepMove;
-    }
-    if (keepSearch && freshPlayer.savedAt <= keepSavedAt && !state.player.pendingSearch) {
-      state.player.pendingSearch = keepSearch;
-    }
-
-    state.ctx.users = freshCtx.users;
-    state.ctx.currentUsername = freshCtx.currentUsername;
-
+    // Прогресс на сервере; синхронизация между вкладками — только для cells/radio/settings.
     const freshCells = KV7.readJson(KV7.KEYS.CELLS, {});
     Object.keys(state.cells).forEach(function (k) { delete state.cells[k]; });
     Object.assign(state.cells, freshCells);
-
-    state.x = state.player.x;
-    state.y = state.player.y;
-    state.cell = KV7.game.state.getCellRecord(state.x, state.y);
-
-    if (KV7.game.state.getActiveMove()) {
-      if (state.moveTimerId === null) startMoveTimer();
-    } else {
-      KV7.game.state.clearMoveTimer();
-    }
-    if (KV7.game.state.getActiveSearch()) {
-      if (state.searchTimerId === null) startSearchTimer();
-    } else {
-      KV7.game.state.clearSearchTimer();
-    }
-
     renderPanels();
   }
 
@@ -294,6 +228,7 @@
       window.location.replace('auth.html?next=' + next + '&reason=offline');
       return;
     }
+
     const me = await KV7.apiMe();
     if (me === null) {
       const next = encodeURIComponent(window.location.pathname + window.location.search);
@@ -301,10 +236,12 @@
       return;
     }
     if (me === undefined) {
-      const next = encodeURIComponent(window.location.pathname + window.location.search);
-      window.location.replace('auth.html?next=' + next + '&reason=offline');
+      state.currentLogMsg = 'Проверка сессии…';
+      renderPanels();
+      setTimeout(checkAuth, 2000);
       return;
     }
+
     window.__KV7_AUTH_USER = me;
 
     const serverPlayer = await KV7.apiGetPlayer();
@@ -313,26 +250,28 @@
       window.location.replace('auth.html?next=' + next + '&reason=expired');
       return;
     }
-    if (serverPlayer && typeof serverPlayer === 'object') {
-      serverPlayer.username = me.displayName;
-      const usersMap = KV7.readJson(KV7.KEYS.USERS, {});
-      usersMap[me.displayName] = serverPlayer;
-      KV7.writeJson(KV7.KEYS.USERS, usersMap);
-      KV7.writeString(KV7.KEYS.CURRENT_USER, me.displayName);
-
-      const fresh = KV7.loadPlayer();
-      Object.assign(state.player, fresh.player);
-      state.ctx.users = fresh.users;
-      state.ctx.currentUsername = fresh.currentUsername;
-      state.player.username = me.displayName;
-      state.x = state.player.x;
-      state.y = state.player.y;
-      state.cell = KV7.game.state.getCellRecord(state.x, state.y);
+    if (serverPlayer === undefined) {
+      state.currentLogMsg = 'Проверка прогресса…';
       renderPanels();
+      setTimeout(checkAuth, 2000);
+      return;
+    }
 
-      if (state.socketConnected && !KV7.game.state.getActiveMove() && !KV7.game.state.getActiveSearch()) {
-        sendToServer({ type: 'move', x: state.x, y: state.y });
-      }
+    const normalized = KV7.normalizePlayer(serverPlayer, me.displayName);
+    normalized.username = me.displayName;
+    state.player = normalized;
+    state.currentUsername = me.displayName;
+    state.baseX = state.player.x;
+    state.baseY = state.player.y;
+
+    restorePositionAndPending();
+    state.cell = KV7.game.state.getCellRecord(state.x, state.y);
+    restorePendingSearch();
+
+    renderPanels();
+
+    if (state.socketConnected && !KV7.game.state.getActiveMove() && !KV7.game.state.getActiveSearch()) {
+      sendToServer({ type: 'move', x: state.x, y: state.y });
     }
   }
 
