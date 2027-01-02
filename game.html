@@ -17,7 +17,6 @@
 
   <div class="wrap">
 
-    <!-- ВЕРХНИЙ HUD -->
     <div class="hud-top">
       <div class="hud-coords">
         <span class="hud-label">Сектор</span>
@@ -33,21 +32,17 @@
       </div>
     </div>
 
-    <!-- КОМПАКТНАЯ ПАНЕЛЬ КЛЕТКИ -->
     <fieldset class="box box-cell">
       <legend id="sector-legend">Сектор</legend>
       <div class="meta" id="loc-info">Загрузка сектора...</div>
-
       <div class="search-track" aria-hidden="true">
         <div class="search-fill" id="search-fill"></div>
       </div>
-
       <div class="log" id="search-log" aria-live="polite"></div>
       <div id="cell-content"></div>
       <div class="muted" id="spawn-timer" aria-live="polite"></div>
     </fieldset>
 
-    <!-- РАДАР -->
     <fieldset class="box box-radar" id="radar-box">
       <legend>Радар сектора</legend>
       <div class="radar-caption">
@@ -60,7 +55,6 @@
       </div>
     </fieldset>
 
-    <!-- РАДИО -->
     <fieldset class="box box-radio">
       <legend>Радиоканал 141.8 МГц</legend>
       <div class="radio-log" id="radio-log"></div>
@@ -72,7 +66,6 @@
 
   </div>
 
-  <!-- НИЖНИЙ ПУЛЬТ -->
   <div class="fixed-nav" role="toolbar" aria-label="Панель управления игроком">
     <div class="fixed-nav-meta">
       <div class="nav-signal">
@@ -107,6 +100,7 @@
   </div>
 
   <script src="js/common.js"></script>
+  <script src="js/item-images.js"></script>
   <script src="js/sounds.js"></script>
   <script src="js/game/constants.js"></script>
   <script src="js/game/state.js"></script>
